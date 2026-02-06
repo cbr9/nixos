@@ -19,6 +19,20 @@ in
     home.sessionVariables = lib.optionalAttrs cfg.enable {
       SSH_AUTH_SOCK = agent;
     };
-    programs.ssh.extraConfig = lib.optionalString cfg.enable "IdentityAgent \"${agent}\"";
+
+    programs.ssh = {
+      enable = true;
+      enableDefaultConfig = false;
+      matchBlocks = {
+        "*" = {
+          forwardAgent = true;
+        };
+        kamino-open-toadfish = {
+          user = "cabero";
+          hostname = "kamino-open-toadfish";
+        };
+      };
+      extraConfig = lib.optionalString cfg.enable "IdentityAgent \"${agent}\"";
+    };
   };
 }
