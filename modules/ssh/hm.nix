@@ -30,10 +30,6 @@ in
         user = "cabero";
         hostname = "kamino-open-toadfish";
       };
-      kamino-enjoyed-quetzal = {
-        user = "cabero";
-        hostname = "kamino-enjoyed-quetzal";
-      };
       "*" = {
         forwardAgent = true;
         identityAgent = lib.mkIf (agent != "") [
