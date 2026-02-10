@@ -64,6 +64,7 @@
           hostname,
           extraOverlays ? [ ],
           extraModules ? [ ],
+          extraSpecialArgs ? { },
         }:
         inputs.home-manager.lib.homeManagerConfiguration {
           inherit lib;
@@ -87,7 +88,8 @@
             flakePath = "/home/cabero/Code/nixos";
             nixosConfig = null;
             darwinConfig = null;
-          };
+          }
+          // extraSpecialArgs;
           modules = [
             inputs.nix-index-database.homeModules.nix-index
             ./hosts/${hostname}
@@ -141,13 +143,25 @@
       };
 
       homeConfigurations = {
-        kamino-open-toadfish = mkHomeManagerHost {
+        kamino-full = mkHomeManagerHost {
           system = "x86_64-linux";
-          hostname = "kamino";
           extraOverlays = [
             inputs.helix.overlays.default
             inputs.yazi.overlays.default
           ];
+          extraSpecialArgs = {
+            minimal = false;
+          };
+        };
+        kamino-minimal = mkHomeManagerHost {
+          system = "x86_64-linux";
+          extraOverlays = [
+            inputs.helix.overlays.default
+            inputs.yazi.overlays.default
+          ];
+          extraSpecialArgs = {
+            minimal = true;
+          };
         };
       };
 
