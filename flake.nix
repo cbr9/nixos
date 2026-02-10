@@ -62,18 +62,16 @@
         {
           system,
           hostname,
-          extraOverlays ? [ ],
           extraModules ? [ ],
           extraSpecialArgs ? { },
-          includeAppOverlays ? true,
         }:
         inputs.home-manager.lib.homeManagerConfiguration {
           inherit lib;
           pkgs = import ./modules/nix/mkPkgs.nix {
-            inherit inputs system extraOverlays includeAppOverlays;
+            inherit inputs system;
           };
           extraSpecialArgs = {
-            inherit inputs system includeAppOverlays;
+            inherit inputs system;
             isLinux = lib.isLinux system;
             isDarwin = lib.isDarwin system;
             flakePath = "/home/cabero/Code/nixos";
@@ -134,14 +132,9 @@
       };
 
       homeConfigurations = {
-        kamino-full = mkHomeManagerHost {
+        kamino = mkHomeManagerHost {
           system = "x86_64-linux";
           hostname = "kamino";
-        };
-        kamino-minimal = mkHomeManagerHost {
-          system = "x86_64-linux";
-          hostname = "kamino";
-          includeAppOverlays = false;
         };
       };
 
