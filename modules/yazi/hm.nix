@@ -2,15 +2,25 @@
   pkgs,
   lib,
   config,
+  isDarwin ? false,
+  darwinConfig ? null,
+  nixosConfig ? null,
   ...
 }:
 let
   sshMatchBlocks = config.programs.ssh.matchBlocks;
 
   # Check if the "*" block actually contains identityAgent
-  wildcardBlock = sshMatchBlocks."*".data or { };
-  identityAgent =
-    if wildcardBlock.identityAgent == [ ] then null else builtins.elemAt wildcardBlock.identityAgent 0;
+  systemConfig = if isDarwin then darwinConfig else nixosConfig;
+  cfg = systemConfig.programs._1password;
+  homeDir = config.home.homeDirectory;
+  agent =
+    if darwinConfig != null && cfg.enable then
+      "${homeDir}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+    else if nixosConfig != null && cfg.enable then
+      "${homeDir}/.1password/agent.sock"
+    else
+      "";
 
   # Filter out wildcard hosts (containing * or ?)
   isWildcard = name: lib.hasInfix "*" name || lib.hasInfix "?" name;
@@ -46,9 +56,7 @@ let
       host = "${host}"
       user = "${user}"
       port = ${toString port}
-    ''
-    + lib.optionalString (identityAgent != null) ''
-      identity_agent = ${identityAgent}
+      identity_agent = "${agent}"
     '';
 
   dynamicKeymaps = lib.mapAttrsToList hostToKeybinding filteredHosts;
