@@ -1,11 +1,18 @@
-{ inputs, lib, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [
     inputs.nixos-hardware.nixosModules.raspberry-pi-4
+    ./fan-control
   ];
 
-  hardware.raspberry-pi."4".fkms-3d.enable = true;
-  hardware.graphics.enable = true;
+  services.fan-control = {
+    enable = true;
+  };
 
   fileSystems."/" = {
     device = "/dev/disk/by-label/NIXOS_SD";

@@ -131,6 +131,7 @@
     wget
     killall
     htop
+    libraspberrypi
   ];
 
   # Graphical specialisation
