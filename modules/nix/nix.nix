@@ -31,6 +31,7 @@
       trusted-users = [
         "@wheel"
         "cabero"
+        "root"
       ];
 
       # Add community Cachix to binary cache
