@@ -1,7 +1,6 @@
 {
   inputs,
   lib,
-  pkgs,
   ...
 }:
 {
@@ -10,9 +9,7 @@
     ./fan-control
   ];
 
-  services.fan-control = {
-    enable = true;
-  };
+  services.fan-control.enable = true;
 
   fileSystems."/" = {
     device = "/dev/disk/by-label/NIXOS_SD";
@@ -25,6 +22,5 @@
   };
 
   swapDevices = [ ];
-
   nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
 }

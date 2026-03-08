@@ -143,6 +143,8 @@
       ../naboo/desktop/wpaperd
     ];
 
+    hardware.raspberry-pi."4".fkms-3d.enable = true;
+    hardware.graphics.enable = true;
     programs.niri.enable = true;
     services.displayManager.defaultSession = "niri";
     services.greetd = {
