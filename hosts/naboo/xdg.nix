@@ -1,10 +1,9 @@
-{
-  lib,
-  pkgs,
-  ...
-}:
+{ lib, ... }:
 with lib;
 let
+  userName = "cabero";
+  baseDataPath = "/data/${userName}";
+
   defaultApplications = {
     browser = "google-chrome.desktop";
     videoPlayer = "vlc.desktop";
@@ -13,54 +12,6 @@ let
     fileManager = "yazi.desktop";
     imageViewer = "loupe.desktop";
   };
-  generateUserDirs =
-    folderNames:
-    let
-      # Maps common folder names (capitalized) to their XDG attribute names (lowercase, often singular).
-      # "Code" is not a standard XDG directory, so it's not included here.
-      xdgAttributeMapping = {
-        Downloads = "download";
-        Documents = "documents";
-        Pictures = "pictures";
-        Desktop = "desktop";
-        Music = "music";
-        Public = "publicShare";
-        Templates = "templates";
-        Videos = "videos";
-      };
-    in
-    builtins.listToAttrs (
-      builtins.map (
-        folderName:
-        let
-          # Get the corresponding XDG attribute name if it's a standard XDG dir
-          xdgAttr = xdgAttributeMapping.${folderName} or null;
-        in
-        # Only generate an attribute if it's a standard XDG directory
-        if xdgAttr != null then
-          {
-            name = xdgAttr;
-            value = "/data/cabero/${folderName}";
-          }
-        else
-          null # Filter out non-standard XDG folders like "Code" here
-      ) (builtins.filter (folderName: xdgAttributeMapping ? ${folderName}) folderNames) # Filter input list to only include standard XDG dirs
-    );
-
-  generateTmpfilesRules =
-    folderNames:
-    builtins.map (folderName: "L %h/${folderName} - - - - /data/cabero/${folderName}") folderNames;
-
-  # Function to generate systemd.tmpfiles.rules for creating /data/<username>/<folder> directories
-  generateDataFolders =
-    folderNames:
-    let
-      # Prepare rules for /data/cabero and /data/cabero/folderName
-      # Assumes 'cabero' user and 'users' group exist
-      baseRule = "d /data/cabero 0755 cabero users -";
-    in
-    [ baseRule ]
-    ++ (builtins.map (folderName: "d /data/cabero/${folderName} 0755 cabero users -") folderNames);
 
   userDirs = [
     "Code"
@@ -73,97 +24,112 @@ let
     "Templates"
     "Videos"
   ];
+
+  # 1. System Level: Create the physical directories on the disk
+  # This must be in systemd.tmpfiles (root) not systemd.user.tmpfiles
+  generateDataFolders =
+    folderNames:
+    let
+      baseRule = [ "d ${baseDataPath} 0755 ${userName} users -" ];
+      childRules = map (name: "d ${baseDataPath}/${name} 0755 ${userName} users -") folderNames;
+    in
+    baseRule ++ childRules;
+
+  # 2. User Level: Create symlinks in Home pointing to Data
+  generateHomeSymlinks =
+    folderNames: map (name: "L %h/${name} - - - - ${baseDataPath}/${name}") folderNames;
+
+  # 3. XDG Config: Tell apps where these folders live
+  generateUserDirs =
+    folderNames:
+    let
+      xdgAttributeMapping = {
+        Downloads = "download";
+        Documents = "documents";
+        Pictures = "pictures";
+        Desktop = "desktop";
+        Music = "music";
+        Public = "publicShare";
+        Templates = "templates";
+        Videos = "videos";
+      };
+    in
+    builtins.listToAttrs (
+      builtins.concatLists (
+        map (
+          name:
+          if xdgAttributeMapping ? ${name} then
+            [
+              {
+                name = xdgAttributeMapping.${name};
+                value = "${baseDataPath}/${name}";
+              }
+            ]
+          else
+            [ ]
+        ) folderNames
+      )
+    );
+
 in
 {
+  # --- SYSTEM CONFIGURATION ---
+  # This runs as root and fixes your permission error
+  systemd.tmpfiles.rules = generateDataFolders userDirs;
 
-  home-manager.users.cabero = {
-    systemd.user.tmpfiles.rules = (generateDataFolders userDirs) ++ (generateTmpfilesRules userDirs);
+  # --- HOME MANAGER CONFIGURATION ---
+  home-manager.users.${userName} = {
+    # Create the symlinks in the user's home directory
+    systemd.user.tmpfiles.rules = generateHomeSymlinks userDirs;
+
     xdg = {
       enable = true;
       userDirs = (generateUserDirs userDirs) // {
         enable = true;
-        createDirectories = true;
+        # Set to false because we are managing the symlinks via tmpfiles
+        # and we don't want XDG to try (and fail) to create physical folders.
+        createDirectories = false;
       };
 
-      mimeApps =
-        let
-          browserMimeTypes = (
-            [ "text/html" ]
-            ++ lib.lists.forEach [ "http" "https" "about" "unknown" ] (x: "x-scheme-handler/" + x)
-          );
-          videoMimeTypes = [
-            "video/x-matroska"
-            "video/mp4"
-            "video/webm"
-            "video/*"
+      mimeApps = {
+        enable = true;
+        defaultApplications =
+          let
+            browserMimeTypes = [
+              "text/html"
+              "x-scheme-handler/http"
+              "x-scheme-handler/https"
+              "x-scheme-handler/about"
+              "x-scheme-handler/unknown"
+            ];
+            videoMimeTypes = [
+              "video/x-matroska"
+              "video/mp4"
+              "video/webm"
+              "video/*"
+            ];
+            documentTypes = [ "application/pdf" ];
+            textTypes = [
+              "application/json"
+              "text/plain"
+              "text/markdown"
+            ];
+            imageTypes = [
+              "image/jpeg"
+              "image/png"
+              "image/*"
+            ];
+            folderTypes = [ "inode/directory" ];
+          in
+          mkMerge [
+            (genAttrs videoMimeTypes (name: defaultApplications.videoPlayer))
+            (genAttrs browserMimeTypes (name: defaultApplications.browser))
+            (genAttrs documentTypes (name: defaultApplications.documentViewer))
+            (genAttrs textTypes (name: defaultApplications.textEditor))
+            (genAttrs folderTypes (name: defaultApplications.fileManager))
+            (genAttrs imageTypes (name: defaultApplications.imageViewer))
           ];
-          documentTypes = [ "application/pdf" ];
-          textTypes = [
-            "application/json"
-            "text/plain"
-            "text/markdown"
-          ];
-          imageTypes = [
-            "image/jpeg"
-            "image/png"
-            "image/*"
-          ];
-          folderTypes = [ "inode/directory" ];
-        in
-        {
-          enable = true;
-          defaultApplications = mkMerge [
-            (lib.attrsets.genAttrs videoMimeTypes (name: defaultApplications.videoPlayer))
-            (lib.attrsets.genAttrs browserMimeTypes (name: defaultApplications.browser))
-            (lib.attrsets.genAttrs documentTypes (name: defaultApplications.documentViewer))
-            (lib.attrsets.genAttrs textTypes (name: defaultApplications.textEditor))
-            (lib.attrsets.genAttrs folderTypes (name: defaultApplications.fileManager))
-            (lib.attrsets.genAttrs imageTypes (name: defaultApplications.imageViewer))
-          ];
-        };
+      };
     };
   };
 }
-#     xdg.userDirs = (generateUserDirs userDirs) // {
-#       enable = true;
-#       createDirectories = true;
-#     };
-#   };
-
-#   xdg.mime =
-#     let
-#       browserMimeTypes = (
-#         [ "text/html" ]
-#         ++ lib.lists.forEach [ "http" "https" "about" "unknown" ] (x: "x-scheme-handler/" + x)
-#       );
-#       videoMimeTypes = [
-#         "video/x-matroska"
-#         "video/mp4"
-#         "video/webm"
-#         "video/*"
-#       ];
-#       imageTypes = [
-#         "image/jpeg"
-#         "image/png"
-#         "image/*"
-#       ];
-#       documentTypes = [ "application/pdf" ];
-#       textTypes = [
-#         "application/json"
-#         "text/plain"
-#         "text/markdown"
-#       ];
-#       folderTypes = [ "inode/directory" ];
-#     in
-#     {
-#       enable = true;
-#       defaultApplications = mkMerge [
-#         (lib.attrsets.genAttrs videoMimeTypes (name: defaultApplications.videoPlayer))
-#         (lib.attrsets.genAttrs browserMimeTypes (name: defaultApplications.browser))
-#         (lib.attrsets.genAttrs documentTypes (name: defaultApplications.documentViewer))
-#         (lib.attrsets.genAttrs textTypes (name: defaultApplications.textEditor))
-#         (lib.attrsets.genAttrs folderTypes (name: defaultApplications.fileManager))
-#         (lib.attrsets.genAttrs imageTypes (name: defaultApplications.imageViewer))
-#       ];
-#     };
-# }
