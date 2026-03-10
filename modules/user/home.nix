@@ -67,7 +67,8 @@ let
       slack
       android-tools
       jetbrains-toolbox
-      ruby_4_0
+      ruby_3_4
+      cocoapods
       unstable.claude-code
       alt-tab-macos
       betterdisplay
