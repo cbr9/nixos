@@ -54,11 +54,9 @@
     ];
   };
 
-  services.immich = {
+  services.paperless = {
     enable = true;
-    host = "0.0.0.0";
-    openFirewall = true;
-    mediaLocation = "/data/immich";
+    address = "0.0.0.0";
   };
 
   # Boot
