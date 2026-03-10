@@ -37,14 +37,21 @@
     ../../modules/nix-index
     ../../modules/ssh
     ../../modules/starship
+    ../../modules/nextcloud
     ../../modules/tailscale
     ../../modules/yazi
     ../../modules/zoxide
   ];
 
-  services.paperless = {
+  services.nextcloud = {
     enable = true;
-    address = "0.0.0.0";
+    hostName = "endor";
+    settings.trusted_domains = [
+      "endor"
+      "naboo"
+      "coruscant"
+      "dagobah"
+    ];
   };
 
   services.immich = {
