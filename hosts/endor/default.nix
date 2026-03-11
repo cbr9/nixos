@@ -67,7 +67,6 @@
     ];
   };
 
-  services.restic.backups.data.paths = [ "/data" ];
 
   services.paperless = {
     enable = true;

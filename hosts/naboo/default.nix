@@ -47,7 +47,6 @@
     programs.git.settings.user.signingkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOe0bugU6xBMHw8bIMlvEr9TnZ3S185UkTzRJUcmcW6v";
   };
 
-  services.restic.backups.data.paths = [ "/data" ];
 
   programs.gamescope = {
     enable = true;
