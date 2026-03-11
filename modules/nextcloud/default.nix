@@ -13,6 +13,10 @@ in
       owner = "nextcloud";
     };
 
+    systemd.tmpfiles.rules = [
+      "d ${cfg.home} 0750 nextcloud nextcloud -"
+    ];
+
     services.nextcloud = {
       package = pkgs.nextcloud33;
       home = lib.mkDefault "/data/nextcloud";
