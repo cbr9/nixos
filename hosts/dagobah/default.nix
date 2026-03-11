@@ -34,6 +34,9 @@
 
     # User module (includes home, system-darwin)
     ../../modules/user
+
+    # Work
+    ../../modules/work
   ];
 
   # Set your system.stateVersion - this should be specific to your darwin setup
@@ -132,6 +135,9 @@
       "notion"
       "vlc"
       "ghostty@tip"
+      "android-studio"
+      "postman"
+      "mongodb-compass"
     ];
   };
 }

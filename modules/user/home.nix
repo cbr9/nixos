@@ -72,6 +72,8 @@ let
       unstable.claude-code
       alt-tab-macos
       betterdisplay
+      watchman
+      kubectl
     ]
     ++ [ oldUv ];
 in

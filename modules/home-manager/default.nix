@@ -22,5 +22,6 @@
   };
   home-manager.sharedModules = [
     inputs.nix-index-database.homeModules.nix-index
+    inputs.sops-nix.homeManagerModules.sops
   ];
 }
