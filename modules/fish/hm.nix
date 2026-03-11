@@ -82,6 +82,10 @@ in
         name = "autopair";
         src = fishPlugins.autopair.src;
       }
+      {
+        name = "nvm";
+        src = fishPlugins.nvm.src;
+      }
     ];
   };
 }
