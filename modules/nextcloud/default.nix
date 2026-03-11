@@ -25,6 +25,10 @@ in
         adminpassFile = lib.mkDefault config.sops.secrets."nextcloud/admin-pass".path;
       };
       database.createLocally = true;
+    };
+
+    services.postgresql = {
+      dataDir = lib.mkDefault "/data/postgresql/${config.services.postgresql.package.psqlSchema}";
       configureRedis = true;
       settings = {
         default_phone_region = "DE";
