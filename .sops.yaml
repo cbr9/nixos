@@ -2,7 +2,7 @@ keys:
   - &endor age15lnl46kj98n2gyac40e48v0y8hf4et2q09vfcfx4mye63x6jdgrs6w496v
   - &dagobah age1pj0mx00wjwzw555p28u47h8vrutp4r8ztkk3ujk7pdd8286eqgxsx08qel
 creation_rules:
-  - path_regex: secrets/endor\.yaml$
+  - path_regex: secrets/personal\.yaml$
     key_groups:
       - age:
           - *endor

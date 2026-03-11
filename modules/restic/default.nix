@@ -4,11 +4,9 @@
   ...
 }:
 let
-  cfg = config.services.restic.backups.data;
   hostname = config.networking.hostName;
 in
 {
-  config = lib.mkIf (cfg.paths != [ ]) {
     sops.secrets = {
       "restic/password" = { };
       "restic/aws-access-key-id" = { };
@@ -34,5 +32,4 @@ in
         "--keep-monthly 3"
       ];
     };
-  };
 }
