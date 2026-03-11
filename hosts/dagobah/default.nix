@@ -109,16 +109,14 @@
     ]
     ++ (builtins.filter lib.attrsets.isDerivation (builtins.attrValues pkgs.nerd-fonts));
 
-  environment.systemPath = [
-    "/opt/homebrew/bin"
-  ];
-
   nix.linux-builder = {
     enable = true;
     config.virtualisation.cores = 8;
   };
 
-  # Homebrew integration (for GUI apps not in nixpkgs or casks)
+  environment.systemPath = [
+    "/opt/homebrew/bin"
+  ];
   homebrew = {
     enable = true;
     onActivation = {
@@ -126,18 +124,10 @@
       cleanup = "zap"; # Remove unlisted casks/formulae
     };
     casks = [
-      "iina" # Video player
       "rectangle" # Window management
-      "notion-calendar"
-      "notion-mail"
       "google-chrome"
       "firefox"
-      "notion"
       "vlc"
-      "ghostty@tip"
-      "android-studio"
-      "postman"
-      "mongodb-compass"
     ];
   };
 }

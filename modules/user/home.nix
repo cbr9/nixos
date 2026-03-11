@@ -9,11 +9,6 @@
 }:
 
 let
-  oldUv =
-    (import (builtins.fetchTarball {
-      url = "https://github.com/NixOS/nixpkgs/archive/01b6809f7f9d1183a2b3e081f0a1e6f8f415cb09.tar.gz";
-      sha256 = "sha256:00z9fndpvv993bkzkn3hnmkhxqigb5n2g0l83r5l1i2i8n6d6d0d";
-    }) { system = pkgs.stdenv.hostPlatform.system; }).uv;
 
   commonPackages = with pkgs; [
     # CLI tools
@@ -60,22 +55,11 @@ let
     snapshot
   ];
 
-  darwinPackages =
-    with pkgs;
-    [
-      raycast
-      slack
-      android-tools
-      jetbrains-toolbox
-      ruby_3_4
-      cocoapods
-      unstable.claude-code
-      alt-tab-macos
-      betterdisplay
-      watchman
-      kubectl
-    ]
-    ++ [ oldUv ];
+  darwinPackages = with pkgs; [
+    raycast
+    alt-tab-macos
+    betterdisplay
+  ];
 in
 {
   home-manager.users.cabero = {
