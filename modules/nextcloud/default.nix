@@ -33,7 +33,6 @@ in
 
     services.postgresql = {
       dataDir = lib.mkForce "/data/postgresql/${config.services.postgresql.package.psqlSchema}";
-      package = pkgs.postgresql;
     };
 
     networking.firewall.allowedTCPPorts = [

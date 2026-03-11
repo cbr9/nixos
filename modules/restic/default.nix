@@ -30,8 +30,8 @@ in
     data-aws = {
       initialize = true;
       paths = lib.mkDefault [ "/data" ];
-      backupPrepareCommand = ''
-        ${pkgs.sudo}/bin/sudo -u postgres ${pkgs.postgresql}/bin/pg_dumpall > /data/postgresql-backup.sql
+      backupPrepareCommand = lib.mkIf config.services.postgresql.enable ''
+        ${pkgs.sudo}/bin/sudo -u postgres ${config.services.postgresql.package}/bin/pg_dumpall > /data/postgresql-backup.sql
       '';
       repository = lib.mkDefault "s3:s3.amazonaws.com/cbr9-archive/backups/${hostname}";
       passwordFile = lib.mkDefault config.sops.secrets."restic/password".path;
@@ -51,8 +51,8 @@ in
       initialize = true;
       paths = lib.mkDefault [ "/data" ];
       repository = lib.mkDefault "s3:storage.googleapis.com/cbr9-backups/backups/${hostname}";
-      backupPrepareCommand = ''
-        ${pkgs.sudo}/bin/sudo -u postgres ${pkgs.postgresql}/bin/pg_dumpall > /data/postgresql-backup.sql
+      backupPrepareCommand = lib.mkIf config.services.postgresql.enable ''
+        ${pkgs.sudo}/bin/sudo -u postgres ${config.services.postgresql.package}/bin/pg_dumpall > /data/postgresql-backup.sql
       '';
       passwordFile = lib.mkDefault config.sops.secrets."restic/password".path;
       environmentFile = lib.mkDefault config.sops.templates."restic-gcs-credentials".path;
