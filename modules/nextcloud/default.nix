@@ -19,20 +19,21 @@ in
 
     services.nextcloud = {
       package = pkgs.nextcloud33;
+      configureRedis = true;
       home = lib.mkDefault "/data/nextcloud";
       config = {
         dbtype = "pgsql";
         adminpassFile = lib.mkDefault config.sops.secrets."nextcloud/admin-pass".path;
       };
+      settings = {
+        default_phone_region = "DE";
+      };
       database.createLocally = true;
     };
 
     services.postgresql = {
-      dataDir = lib.mkDefault "/data/postgresql/${config.services.postgresql.package.psqlSchema}";
-      configureRedis = true;
-      settings = {
-        default_phone_region = "DE";
-      };
+      dataDir = lib.mkForce "/data/postgresql/${config.services.postgresql.package.psqlSchema}";
+      package = pkgs.postgresql;
     };
 
     networking.firewall.allowedTCPPorts = [

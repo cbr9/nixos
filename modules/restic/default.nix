@@ -31,7 +31,7 @@ in
       initialize = true;
       paths = lib.mkDefault [ "/data" ];
       backupPrepareCommand = ''
-        ${pkgs.sudo}/bin/sudo -u postgres ${config.services.postgresql.package}/bin/pg_dumpall > /data/postgresql-backup.sql
+        ${pkgs.sudo}/bin/sudo -u postgres ${pkgs.postgresql}/bin/pg_dumpall > /data/postgresql-backup.sql
       '';
       repository = lib.mkDefault "s3:s3.amazonaws.com/cbr9-archive/backups/${hostname}";
       passwordFile = lib.mkDefault config.sops.secrets."restic/password".path;
