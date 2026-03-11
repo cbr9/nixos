@@ -86,6 +86,10 @@ in
         name = "nvm";
         src = fishPlugins.nvm.src;
       }
+      {
+        name = "sdkman-for-fish";
+        src = fishPlugins.sdkman-for-fish.src;
+      }
     ];
   };
 }
