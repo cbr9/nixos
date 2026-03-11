@@ -9,12 +9,16 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
+    sops.secrets."nextcloud/admin-pass" = {
+      owner = "nextcloud";
+    };
+
     services.nextcloud = {
       package = pkgs.nextcloud33;
       home = lib.mkDefault "/data/nextcloud";
       config = {
         dbtype = "pgsql";
-        adminpassFile = lib.mkDefault "${cfg.home}/admin-pass";
+        adminpassFile = lib.mkDefault config.sops.secrets."nextcloud/admin-pass".path;
       };
       database.createLocally = true;
       configureRedis = true;

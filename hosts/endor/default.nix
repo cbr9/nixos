@@ -38,10 +38,14 @@
     ../../modules/ssh
     ../../modules/starship
     ../../modules/nextcloud
+    ../../modules/restic
     ../../modules/tailscale
     ../../modules/yazi
     ../../modules/zoxide
   ];
+
+  sops.defaultSopsFile = ../../secrets/endor.yaml;
+  sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
   services.nextcloud = {
     enable = true;
@@ -53,6 +57,8 @@
       "dagobah"
     ];
   };
+
+  services.restic.backups.data.paths = [ "/data" ];
 
   services.paperless = {
     enable = true;

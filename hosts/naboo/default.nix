@@ -28,11 +28,14 @@
     ../../modules/nushell
     ../../modules/pueue
     ../../modules/nix-index
+    ../../modules/restic
     ../../modules/ssh
     ../../modules/starship
     ../../modules/yazi
     ../../modules/zoxide
   ];
+
+  services.restic.backups.data.paths = [ "/data" ];
 
   programs.gamescope = {
     enable = true;

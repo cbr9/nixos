@@ -112,7 +112,7 @@
 
   nix.linux-builder = {
     enable = true;
-    config.virtualisation.cores = 4;
+    config.virtualisation.cores = 8;
   };
 
   # Homebrew integration (for GUI apps not in nixpkgs or casks)
