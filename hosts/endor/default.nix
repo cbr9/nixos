@@ -37,7 +37,6 @@
     ../../modules/nix-index
     ../../modules/ssh
     ../../modules/starship
-    ../../modules/nextcloud
     ../../modules/restic
     ../../modules/tailscale
     ../../modules/yazi
@@ -53,20 +52,9 @@
       age.keyFile = "/home/cabero/.config/sops/age/keys.txt";
     };
 
-    programs.git.settings.user.signingkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOe0bugU6xBMHw8bIMlvEr9TnZ3S185UkTzRJUcmcW6v";
+    programs.git.settings.user.signingkey =
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOe0bugU6xBMHw8bIMlvEr9TnZ3S185UkTzRJUcmcW6v";
   };
-
-  services.nextcloud = {
-    enable = true;
-    hostName = "endor";
-    settings.trusted_domains = [
-      "endor"
-      "naboo"
-      "coruscant"
-      "dagobah"
-    ];
-  };
-
 
   services.paperless = {
     enable = true;
@@ -152,40 +140,6 @@
     htop
     libraspberrypi
   ];
-
-  # Graphical specialisation
-  specialisation.graphical.configuration = {
-    imports = [
-      ../naboo/desktop/swayidle
-      ../naboo/desktop/swaylock
-      ../naboo/desktop/wlogout
-      ../naboo/desktop/wpaperd
-    ];
-
-    hardware.raspberry-pi."4".fkms-3d.enable = true;
-    hardware.graphics.enable = true;
-    programs.niri.enable = true;
-    services.displayManager.defaultSession = "niri";
-    services.greetd = {
-      enable = true;
-      settings = {
-        default_session = {
-          command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd niri-session";
-          user = "greeter";
-        };
-      };
-    };
-    environment.sessionVariables.NIXOS_OZONE_WL = "1";
-
-    home-manager.users.cabero = {
-      home.file.".config/niri/config.kdl".source = ../naboo/desktop/niri/config.kdl;
-    };
-
-    environment.systemPackages = with pkgs; [
-      firefox
-      wl-clipboard
-    ];
-  };
 
   system.stateVersion = "25.11";
 }

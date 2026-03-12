@@ -30,7 +30,6 @@ let
     dua
     fd
     ouch
-    nextcloud-client
     devenv
     poppler-utils
     ripgrep
