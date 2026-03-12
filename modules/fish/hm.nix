@@ -82,14 +82,6 @@ in
         name = "autopair";
         src = fishPlugins.autopair.src;
       }
-      {
-        name = "nvm";
-        src = fishPlugins.nvm.src;
-      }
-      {
-        name = "sdkman-for-fish";
-        src = fishPlugins.sdkman-for-fish.src;
-      }
     ];
   };
 }
