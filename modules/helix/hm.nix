@@ -29,6 +29,7 @@
       nodePackages.yaml-language-server
       typescript-language-server
       unstable.ty
+      unstable.typescript-go
       unstable.ruff
       shellcheck
       unstable.pyrefly

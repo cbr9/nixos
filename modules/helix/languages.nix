@@ -20,6 +20,33 @@ in
   # keep this for the future
   programs.helix.languages = {
     language-server = {
+      typescript-language-server = {
+        command = "tsgo";
+        args = [
+          "--lsp"
+          "--stdio"
+        ];
+        config.typescript = {
+          updateImportsOnFileMove.enabled = "always";
+          suggest.completeFunctionCalls = true;
+          tsserver.enableTracing = true;
+          inlayHints.parameterNames.enabled = "all";
+          inlayHints.parameterTypes.enabled = true;
+          inlayHints.variableTypes.enabled = true;
+          inlayHints.propertyDeclarationTypes.enabled = true;
+          inlayHints.functionLikeReturnTypes = true;
+          inlayHints.enumMemberValues.enabled = true;
+          format.enable = false;
+          format.semicolons = "remove";
+          preferences.importModuleSpecifier = "non-relative";
+          preferences.importModuleSpecifierEnding = "auto";
+          tsserver.pluginPaths = [
+            "typescript-plugin-css-modules"
+            "./node_modules"
+          ];
+          tsserver.experimental.enableProjectDiagnostics = true;
+        };
+      };
       pyrefly = {
         command = "pyrefly";
         args = [ "lsp" ];
