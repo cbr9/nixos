@@ -9,6 +9,7 @@
     (modulesPath + "/installer/scan/not-detected.nix")
   ];
 
+  hardware.enableAllFirmware = true;
   boot.initrd.availableKernelModules = [
     "nvme"
     "xhci_pci"

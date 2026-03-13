@@ -1,6 +1,6 @@
 { pkgs, ... }:
 let
-  suspendDelay = 15;
+  suspendDelay = 30;
 in
 
 {
@@ -26,6 +26,10 @@ in
           {
             event = "before-sleep";
             command = "${pkgs.swaylock-effects}/bin/swaylock -f";
+          }
+          {
+            event = "after-resume";
+            command = "${pkgs.niri}/bin/niri msg action power-on-monitors";
           }
         ];
       };
