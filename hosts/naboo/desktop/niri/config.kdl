@@ -70,8 +70,8 @@ input {
 // Find more information on the wiki:
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Outputs
 // Remember to uncomment the node by removing "/-"!
-output "DP-1" {
-    mode "3440x1440@120"
+output "HDMI-A-1" {
+    mode "3440x1440@99.982"
     scale 1.25
     transform "normal"
     position x=0 y=0
