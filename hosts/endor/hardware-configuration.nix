@@ -19,7 +19,12 @@
   fileSystems."/data" = {
     device = "/dev/disk/by-label/DATA";
     fsType = "ext4";
-    options = [ "nofail" ];
+    options = [
+      "defaults"
+      "noauto"
+      "nofail" # Prevents boot failure if the drive is unplugged
+      "x-systemd.automount" # Remounts automatically if the drive drops
+    ];
   };
 
   swapDevices = [ ];

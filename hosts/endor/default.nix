@@ -56,6 +56,11 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOe0bugU6xBMHw8bIMlvEr9TnZ3S185UkTzRJUcmcW6v";
   };
 
+  # If /data is already mounted, ensure tmpfiles runs after it so dirs are
+  # created on the HDD, not the root fs. Using only `after` (no `requires`)
+  # to avoid pulling in data.mount and bypassing automount.
+  systemd.services.systemd-tmpfiles-setup.after = [ "data.mount" ];
+
   services.paperless = {
     enable = true;
     address = "0.0.0.0";
