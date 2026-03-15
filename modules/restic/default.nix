@@ -28,6 +28,7 @@ in
       '';
       repository = lib.mkDefault "s3:s3.amazonaws.com/cbr9-archive/backups/${hostname}";
       passwordFile = lib.mkDefault config.sops.secrets."restic/password".path;
+      extraOptions = [ "s3.storage-class=STANDARD" ];
       environmentFile = lib.mkDefault config.sops.templates."restic-aws-credentials".path;
       timerConfig = lib.mkDefault {
         OnCalendar = "daily";
