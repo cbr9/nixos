@@ -20,7 +20,7 @@ in
   '';
 
   services.restic.backups = {
-    data-aws = {
+    data = {
       initialize = true;
       paths = lib.mkDefault [ "/data" ];
       backupPrepareCommand = lib.mkIf config.services.postgresql.enable ''
