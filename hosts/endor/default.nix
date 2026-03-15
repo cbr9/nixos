@@ -202,6 +202,9 @@
       guiAddress = "0.0.0.0:8384";
       settings = {
       };
+      extraOptions = [
+        "--home=/data/syncthing"
+      ];
     };
 
     sops = {
