@@ -32,6 +32,7 @@
     ../../modules/starship
     ../../modules/yazi
     ../../modules/zoxide
+    ../../modules/git-bundle
   ];
 
   sops.defaultSopsFile = ../../secrets/personal.yaml;
