@@ -28,7 +28,6 @@
     ../../modules/nushell
     ../../modules/pueue
     ../../modules/nix-index
-    ../../modules/restic
     ../../modules/ssh
     ../../modules/starship
     ../../modules/yazi
