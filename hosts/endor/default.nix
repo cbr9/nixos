@@ -43,18 +43,90 @@
     ../../modules/zoxide
   ];
 
+  services.home-assistant = {
+    enable = true;
+    configDir = "/data/home-assistant/";
+    configWritable = true;
+    config = {
+      default_config = { };
+      automation = [
+        {
+          alias = "Turn on heaters when it's cold outside";
+          trigger = [
+            {
+              trigger = "numeric_state";
+              entity_id = "weather.forecast_home";
+              attribute = "temperature";
+              below = 10;
+              for = {
+                minutes = 10;
+              };
+            }
+          ];
+          condition = [
+            {
+              condition = "state";
+              entity_id = "climate.office_radiator";
+              state = "off";
+            }
+            {
+              condition = "state";
+              entity_id = "climate.bedroom_radiator";
+              state = "off";
+            }
+            {
+              condition = "state";
+              entity_id = "climate.living_room_radiator";
+              state = "off";
+            }
+          ];
+          action = [
+            {
+              action = "climate.set_temperature";
+              data = {
+                temperature = 21.5;
+              };
+              target = {
+                entity_id = [
+                  "climate.living_room_radiator"
+                  "climate.bedroom_radiator"
+                  "climate.office_radiator"
+                ];
+              };
+            }
+          ];
+          mode = "single";
+        }
+      ];
+    };
+    openFirewall = true;
+    extraComponents = [
+      "tplink_tapo"
+      "tplink"
+      "switchbot"
+      "emulated_kasa"
+      "tuya"
+      "google"
+      "androidtv_remote"
+      "androidtv"
+      "google_assistant"
+      "google_assistant_sdk"
+      "group"
+    ];
+    extraPackages =
+      python3Packages: with python3Packages; [
+        switchbot-api
+        plugp100
+        pychromecast
+        pytapo
+        gtts
+        pymetno
+      ];
+
+  };
+
   sops.defaultSopsFile = ../../secrets/personal.yaml;
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-
-  home-manager.users.cabero = {
-    sops = {
-      defaultSopsFile = ../../secrets/personal.yaml;
-      age.keyFile = "/home/cabero/.config/sops/age/keys.txt";
-    };
-
-    programs.git.settings.user.signingkey =
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOe0bugU6xBMHw8bIMlvEr9TnZ3S185UkTzRJUcmcW6v";
-  };
 
   # If /data is already mounted, ensure tmpfiles runs after it so dirs are
   # created on the HDD, not the root fs. Using only `after` (no `requires`)
@@ -124,12 +196,21 @@
     home.sessionVariables.TERMINAL = "alacritty";
     programs.home-manager.enable = true;
     programs.alacritty.enable = true;
+
     services.syncthing = {
       enable = true;
       guiAddress = "0.0.0.0:8384";
       settings = {
       };
     };
+
+    sops = {
+      defaultSopsFile = ../../secrets/personal.yaml;
+      age.keyFile = "/home/cabero/.config/sops/age/keys.txt";
+    };
+
+    programs.git.settings.user.signingkey =
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOe0bugU6xBMHw8bIMlvEr9TnZ3S185UkTzRJUcmcW6v";
   };
 
   # Taildrop
