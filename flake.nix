@@ -194,6 +194,9 @@
               just
               just-lsp
               inputs.deploy-rs.packages.${system}.deploy-rs
+              age-plugin-yubikey
+              yubikey-manager
+              pam_u2f
             ];
           };
         }

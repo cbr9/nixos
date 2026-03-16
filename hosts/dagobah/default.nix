@@ -35,6 +35,9 @@
     # User module (includes home, system-darwin)
     ../../modules/user
 
+    # YubiKey
+    ../../modules/yubikey
+
     # Work
     ../../modules/work
   ];
