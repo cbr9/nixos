@@ -5,6 +5,7 @@
   users.users.cabero = {
     createHome = true;
     isNormalUser = true;
+    linger = true;
     extraGroups = [
       "input"
       "wheel"
