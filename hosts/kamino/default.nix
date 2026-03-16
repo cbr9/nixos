@@ -14,6 +14,11 @@ let
 
 in
 {
+  sops = {
+    defaultSopsFile = ../../secrets/work.yaml;
+    age.keyFile = "/home/cabero/.config/sops/age/keys.txt";
+  };
+
   imports = [
     ../../modules/atuin/hm.nix
     ../../modules/awscli/hm.nix
@@ -22,6 +27,7 @@ in
     ../../modules/direnv/hm.nix
     ../../modules/fish/hm.nix
     ../../modules/fzf/hm.nix
+    ../../modules/work/fish.nix
     ../../modules/gh/hm.nix
     ../../modules/git/hm.nix
     ../../modules/lazygit/hm.nix

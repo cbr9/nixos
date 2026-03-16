@@ -97,6 +97,7 @@
           // extraSpecialArgs;
           modules = [
             inputs.nix-index-database.homeModules.nix-index
+            inputs.sops-nix.homeManagerModules.sops
             ./hosts/${hostname}
           ]
           ++ extraModules;
