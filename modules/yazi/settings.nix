@@ -1,7 +1,7 @@
 {
   pkgs,
   lib,
-  isLinux ? false,
+  isNixos ? false,
   isDarwin ? false,
   nixosConfig ? null,
   ...
@@ -25,27 +25,26 @@
     opener = {
       edit = [
         {
-          run = "${pkgs.helix}/bin/hx $@";
+          run = "${pkgs.helix}/bin/hx %S";
           block = true;
           desc = "Helix";
         }
       ];
-    }
-    // lib.optionalAttrs (isLinux && nixosConfig != null) {
       play = [
         {
-          run = "${pkgs.vlc}/bin/vlc $@";
+          run = "${pkgs.vlc}/bin/vlc %S";
           orphan = true;
           desc = "VLC";
         }
       ];
     }
-    // lib.optionalAttrs isDarwin {
-      play = [
+    // lib.optionalAttrs isNixos {
+      image = [
         {
-          run = "open -a 'IINA' $@";
+          run = "${pkgs.loupe}/bin/loupe %S";
           orphan = true;
-          desc = "IINA";
+          desc = "Loupe";
+          for = "linux";
         }
       ];
     };
@@ -69,16 +68,19 @@
             "edit"
           ];
         }
-
+        {
+          mime = "image/*";
+          use = "image";
+        }
         {
           mime = "video/*";
-          use = "media";
+          use = "play";
         }
         {
           mime = "audio/*";
           use = [
             "audio"
-            "media"
+            "play"
           ];
         }
         {
@@ -105,11 +107,11 @@
       append_rules = [
         {
           mime = "video/*";
-          use = "media";
+          use = "play";
         }
         {
           mime = "audio/*";
-          use = "media";
+          use = "play";
         }
       ];
     };

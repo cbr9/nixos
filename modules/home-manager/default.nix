@@ -3,6 +3,7 @@
   inputs,
   config,
   isLinux ? false,
+  isNixos ? false,
   isDarwin ? false,
   ...
 }:
@@ -15,6 +16,7 @@
     inherit
       inputs
       isLinux
+      isNixos
       isDarwin
       ;
     nixosConfig = if isLinux then config else null;
