@@ -10,7 +10,7 @@
       };
       git = {
         overrideGpg = true;
-        autoFetch = true;
+        autoFetch = false;
         pages = [
           {
             colorArg = "always";
