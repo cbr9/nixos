@@ -39,6 +39,7 @@
     ../../modules/starship
     ../../modules/restic
     ../../modules/tailscale
+    ../../modules/syncthing
     ../../modules/yazi
     ../../modules/zoxide
   ];
@@ -196,16 +197,6 @@
     home.sessionVariables.TERMINAL = "alacritty";
     programs.home-manager.enable = true;
     programs.alacritty.enable = true;
-
-    services.syncthing = {
-      enable = true;
-      guiAddress = "0.0.0.0:8384";
-      settings = {
-      };
-      extraOptions = [
-        "--home=/data/syncthing"
-      ];
-    };
 
     sops = {
       defaultSopsFile = ../../secrets/personal.yaml;

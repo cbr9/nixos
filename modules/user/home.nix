@@ -64,15 +64,6 @@ let
 in
 {
   home-manager.users.cabero = {
-    services.syncthing = {
-      enable = true;
-      package = pkgs.unstable.syncthing;
-      overrideDevices = false;
-      overrideFolders = false;
-      guiAddress = "0.0.0.0:8384";
-      settings = {
-      };
-    };
     gtk = lib.mkIf isLinux {
       enable = true;
       iconTheme = {

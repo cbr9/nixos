@@ -30,6 +30,7 @@
     ../../modules/nix-index
     ../../modules/ssh
     ../../modules/starship
+    ../../modules/syncthing
     ../../modules/yazi
     ../../modules/zoxide
     ../../modules/git-bundle
