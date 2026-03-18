@@ -150,16 +150,6 @@
   networking.firewall.allowPing = true;
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
 
-  # SSH
-  services.openssh = {
-    enable = true;
-    settings = {
-      PermitRootLogin = "no";
-      PasswordAuthentication = true;
-    };
-  };
-  networking.firewall.allowedTCPPorts = [ 22 ];
-
   # Locale
   time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";

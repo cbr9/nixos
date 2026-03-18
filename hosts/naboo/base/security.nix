@@ -1,23 +1,8 @@
 {
   pkgs,
-  config,
-  lib,
   ...
 }:
-with pkgs;
-with lib;
-let
-  cfg = config.sys.security;
-in
 {
-  options.sys.security = {
-    sshd.enable = mkOption {
-      type = types.bool;
-      description = "Enable sshd service on system";
-      default = true;
-    };
-  };
-
   config = {
     security = {
       rtkit.enable = true;
@@ -33,11 +18,6 @@ in
     services.gnome.gnome-keyring.enable = true;
     programs.seahorse.enable = true;
 
-    services.openssh.enable = cfg.sshd.enable;
-    networking.firewall.allowedTCPPorts = [
-      (mkIf cfg.sshd.enable 22)
-      8080
-    ];
     networking.firewall.allowPing = true;
 
     systemd = {
