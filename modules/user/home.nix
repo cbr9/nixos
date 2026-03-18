@@ -57,6 +57,7 @@ let
 
   darwinPackages = with pkgs; [
     raycast
+    pixi
     alt-tab-macos
     betterdisplay
   ];
