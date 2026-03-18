@@ -80,6 +80,7 @@ in
         cachePriming.enable = true;
         diagnostics.experimental.enable = true;
         check.features = "all";
+        cargo.allFeatures = true;
         procMacro.enable = true;
         cargo.buildScripts.enable = true;
         imports.preferPrelude = true;
