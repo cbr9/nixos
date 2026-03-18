@@ -134,11 +134,6 @@
   # to avoid pulling in data.mount and bypassing automount.
   systemd.services.systemd-tmpfiles-setup.after = [ "data.mount" ];
 
-  services.paperless = {
-    enable = true;
-    address = "0.0.0.0";
-  };
-
   # Boot
   boot.loader.grub.enable = false;
   boot.loader.generic-extlinux-compatible.enable = true;
