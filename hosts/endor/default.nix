@@ -7,6 +7,12 @@
 {
   flakePath = "/home/cabero/Code/nixos";
 
+  sops.secrets."wifi/password" = {
+    owner = "root";
+    group = "root";
+    mode = "0400";
+  };
+
   # Use nixpkgs without helix/yazi overlays to avoid compiling from source
   nixpkgs.pkgs = import inputs.nixpkgs {
     inherit system;
@@ -24,6 +30,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../hosts/naboo/xdg.nix
+    ../../hosts/naboo/hardware/net.nix
     ../../modules/atuin
     ../../modules/bottom
     ../../modules/direnv
@@ -38,8 +45,8 @@
     ../../modules/ssh
     ../../modules/starship
     ../../modules/restic
-    ../../modules/tailscale
     ../../modules/syncthing
+    ../../modules/adguardhome
     ../../modules/yazi
     ../../modules/zoxide
   ];
@@ -140,7 +147,33 @@
 
   # Networking
   networking.hostName = "endor";
-  networking.networkmanager.enable = true;
+
+  networking.networkmanager = {
+    enable = true;
+
+    # 2. Link the decrypted secret file to NetworkManager
+    ensureProfiles = {
+      profiles =
+        let
+          token = "::100"; # I need this because stupid Fritz!Box will only let me specify one ipv6 address
+        in
+        {
+          "Ethernet" = {
+            connection = {
+              id = "Ethernet";
+              type = "ethernet";
+              interface-name = "end0";
+            };
+            ipv6 = {
+              method = "auto";
+              addr-gen-mode = "eui64";
+              token = token;
+            };
+          };
+        };
+    };
+  };
+
   networking.firewall.enable = true;
   networking.firewall.allowPing = true;
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
@@ -190,12 +223,6 @@
 
     programs.git.settings.user.signingkey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOe0bugU6xBMHw8bIMlvEr9TnZ3S185UkTzRJUcmcW6v";
-  };
-
-  # Taildrop
-  services.taildrop = {
-    enable = true;
-    directory = "/home/cabero/Downloads/Taildrop";
   };
 
   environment.systemPackages = with pkgs; [
