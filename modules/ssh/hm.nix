@@ -4,11 +4,6 @@
     enable = true;
     enableDefaultConfig = false;
     matchBlocks = {
-      open-toadfish = {
-        user = "cabero";
-        hostname = "kamino-open-toadfish";
-        forwardAgent = true;
-      };
       naboo = {
         user = "cabero";
         hostname = "naboo";

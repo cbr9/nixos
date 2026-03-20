@@ -12,7 +12,6 @@
       "fuse"
       "plugdev"
       "seat"
-      "docker"
       "scanner"
       "lp"
       "networkmanager"

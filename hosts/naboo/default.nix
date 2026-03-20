@@ -87,6 +87,10 @@
     enable = true;
     enableOnBoot = true;
     storageDriver = "btrfs";
+    rootless = {
+      enable = true;
+      setSocketVariable = true;
+    };
   };
   services.ddccontrol.enable = true;
 

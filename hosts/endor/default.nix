@@ -188,6 +188,24 @@
     execWheelOnly = true;
   };
 
+  services.openssh = {
+    enable = false;
+    settings = {
+      PasswordAuthentication = false;
+      PermitRootLogin = "no";
+      KbdInteractiveAuthentication = false;
+    };
+  };
+
+  security.auditd.enable = true;
+  security.audit = {
+    enable = true;
+    # Log all commands executed as root
+    rules = [
+      "-a exit,always -F arch=b64 -S execve -F euid=0"
+    ];
+  };
+
   # User
   users.mutableUsers = true;
   users.users.cabero = {

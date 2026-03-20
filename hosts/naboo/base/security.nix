@@ -6,10 +6,8 @@
   config = {
     security = {
       rtkit.enable = true;
-      # Stops sudo from timing out.
       sudo = {
         enable = true;
-        extraConfig = "Defaults env_reset,timestamp_timeout=-1";
         execWheelOnly = true;
       };
       polkit.enable = true;
@@ -18,7 +16,26 @@
     services.gnome.gnome-keyring.enable = true;
     programs.seahorse.enable = true;
 
+    networking.firewall.enable = true;
     networking.firewall.allowPing = true;
+
+    services.openssh = {
+      enable = false;
+      settings = {
+        PasswordAuthentication = false;
+        PermitRootLogin = "no";
+        KbdInteractiveAuthentication = false;
+      };
+    };
+
+    security.auditd.enable = true;
+    security.audit = {
+      enable = true;
+      # Log all commands executed as root
+      rules = [
+        "-a exit,always -F arch=b64 -S execve -F euid=0"
+      ];
+    };
 
     systemd = {
       user.services = {
