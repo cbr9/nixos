@@ -24,6 +24,7 @@ let
     just
     dust
     sox
+    jellyfin-desktop
     unstable.typst
     watchexec
     dysk

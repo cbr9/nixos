@@ -12,6 +12,7 @@
     ../../modules/user
     ../../modules/1password
     ../../modules/ddcutil
+    ./media
     ../../modules/atuin
     ../../modules/bat
     ../../modules/bottom

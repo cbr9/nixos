@@ -9,6 +9,7 @@
     extraGroups = [
       "input"
       "wheel"
+      "media"
       "fuse"
       "plugdev"
       "seat"
