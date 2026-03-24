@@ -32,7 +32,7 @@
       ];
       play = [
         {
-          run = "${pkgs.vlc}/bin/vlc %S";
+          run = "${pkgs.vlc-bin-universal}/bin/vlc %S";
           orphan = true;
           desc = "VLC";
         }
