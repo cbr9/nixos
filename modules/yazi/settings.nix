@@ -32,7 +32,7 @@
       ];
       play = [
         {
-          run = "${pkgs.vlc-bin-universal}/bin/vlc %S";
+          run = "${if isDarwin then pkgs.vlc-bin-universal else pkgs.vlc}/bin/vlc %S";
           orphan = true;
           desc = "VLC";
         }
