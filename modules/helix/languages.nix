@@ -1,17 +1,14 @@
 {
   pkgs,
   flakePath,
-  nixosConfig ? null,
-  darwinConfig ? null,
+  osConfig ? null,
   isLinux ? false,
   ...
 }:
 let
   hostname =
-    if nixosConfig != null then
-      nixosConfig.networking.hostName
-    else if darwinConfig != null then
-      darwinConfig.networking.hostName
+    if osConfig != null then
+      osConfig.networking.hostName
     else
       "unknown";
   configType = if isLinux then "nixosConfigurations" else "darwinConfigurations";

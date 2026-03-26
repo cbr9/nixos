@@ -28,6 +28,7 @@
       url = "github:vicinaehq/extensions";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nixpkgs-pinned.url = "github:NixOS/nixpkgs/01b6809f7f9d1183a2b3e081f0a1e6f8f415cb09";
   };
 
   outputs =
@@ -36,98 +37,10 @@
       mkLib = nixpkgs: nixpkgs.lib.extend (final: prev: (import ./lib final));
       lib = mkLib inputs.nixpkgs;
 
-      # Helper to create NixOS configurations with common settings
-      mkNixOSHost =
-        {
-          system,
-          hostname,
-          extraModules ? [ ],
-        }:
-        lib.nixosSystem {
-          inherit system;
-          specialArgs = {
-            inherit inputs system lib;
-            isLinux = true;
-            isNixos = true;
-            isDarwin = false;
-          };
-          modules = [
-            inputs.home-manager.nixosModules.home-manager
-            inputs.nix-index-database.nixosModules.nix-index
-            inputs.sops-nix.nixosModules.sops
-            ./modules/options.nix
-            ./modules/home-manager
-            (
-              { modulesPath, ... }:
-              {
-                networking.hostName = hostname;
-                imports = [
-                  (modulesPath + "/installer/scan/not-detected.nix")
-                  (modulesPath + "/profiles/qemu-guest.nix")
-                  ./hosts/${hostname}
-                ];
-              }
-            )
-          ]
-          ++ extraModules;
-        };
+      mkNixOSHost = import ./lib/mkNixOSHost.nix { inherit inputs lib; };
+      mkHomeManagerHost = import ./lib/mkHomeManagerHost.nix { inherit inputs lib; };
+      mkDarwinHost = import ./lib/mkDarwinHost.nix { inherit inputs lib; };
 
-      # Helper to create standalone home-manager configurations (non-NixOS Linux)
-      mkHomeManagerHost =
-        {
-          system,
-          hostname,
-          extraModules ? [ ],
-          extraSpecialArgs ? { },
-        }:
-        inputs.home-manager.lib.homeManagerConfiguration {
-          inherit lib;
-          pkgs = import ./modules/nix/mkPkgs.nix {
-            inherit inputs system;
-          };
-          extraSpecialArgs = {
-            inherit inputs system;
-            isLinux = lib.isLinux system;
-            isNixos = false;
-            isDarwin = lib.isDarwin system;
-            flakePath = "/home/cabero/Code/nixos";
-            nixosConfig = null;
-            darwinConfig = null;
-          }
-          // extraSpecialArgs;
-          modules = [
-            inputs.nix-index-database.homeModules.nix-index
-            inputs.sops-nix.homeManagerModules.sops
-            ./hosts/${hostname}
-          ]
-          ++ extraModules;
-        };
-
-      # Helper to create Darwin configurations with common settings
-      mkDarwinHost =
-        {
-          system,
-          hostname,
-          extraModules ? [ ],
-        }:
-        inputs.nix-darwin.lib.darwinSystem {
-          inherit system;
-          specialArgs = {
-            inherit inputs system lib;
-            isLinux = false;
-            isNixos = false;
-            isDarwin = true;
-          };
-          modules = [
-            inputs.home-manager.darwinModules.home-manager
-            ./modules/options.nix
-            ./modules/home-manager
-            ./hosts/${hostname}
-          ]
-          ++ extraModules;
-        };
-
-      # Supported systems for devShells
       supportedSystems = [
         "x86_64-linux"
         "aarch64-linux"
@@ -171,10 +84,7 @@
         };
       };
 
-      checks = forAllSystems (
-        system:
-        inputs.deploy-rs.lib.${system}.deployChecks self.deploy
-      );
+      checks = forAllSystems (system: inputs.deploy-rs.lib.${system}.deployChecks self.deploy);
 
       devShells = forAllSystems (
         system:

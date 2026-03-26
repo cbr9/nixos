@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
   flakePath = "/data/cabero/Code/dotfiles";
-  imports = [
+  imports = import ../../modules/common-system-modules.nix ++ [
     ./base
     ./fonts
     ./desktop
@@ -9,33 +9,22 @@
     ./hardware-configuration.nix
     ./printing.nix
     ./xdg.nix
-    ../../modules/user
+    ../../modules/servarr
     ../../modules/1password
     ../../modules/ddcutil
-    ./media
-    ../../modules/atuin
-    ../../modules/bat
-    ../../modules/bottom
-    ../../modules/awscli
-    ../../modules/zellij
     ../../modules/ghostty
-    ../../modules/direnv
-    ../../modules/fish
-    ../../modules/fzf
-    ../../modules/git
-    ../../modules/helix
-    ../../modules/lazygit
-    ../../modules/nix
     ../../modules/nushell
-    ../../modules/pueue
-    ../../modules/nix-index
-    ../../modules/ssh
-    ../../modules/starship
     ../../modules/syncthing
-    ../../modules/yazi
-    ../../modules/zoxide
     ../../modules/git-bundle
     ../../modules/yubikey
+  ];
+
+  home-manager.users.cabero.imports = [
+    ../../modules/user/home-dev.nix
+    ../../modules/user/home-gui.nix
+    ../../modules/awscli/hm.nix
+    ../../modules/bat/hm.nix
+    ../../modules/zellij/hm.nix
   ];
 
   sops.defaultSopsFile = ../../secrets/personal.yaml;

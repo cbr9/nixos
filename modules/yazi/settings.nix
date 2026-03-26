@@ -3,7 +3,6 @@
   lib,
   isNixos ? false,
   isDarwin ? false,
-  nixosConfig ? null,
   ...
 }:
 {

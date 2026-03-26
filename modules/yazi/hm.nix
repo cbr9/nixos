@@ -3,24 +3,16 @@
   lib,
   config,
   isDarwin ? false,
-  darwinConfig ? null,
-  nixosConfig ? null,
+  osConfig ? null,
   ...
 }:
 let
   sshMatchBlocks = config.programs.ssh.matchBlocks;
 
-  # Check if the "*" block actually contains identityAgent
-  systemConfig = if isDarwin then darwinConfig else nixosConfig;
-  cfg = systemConfig.programs._1password;
-  homeDir = config.home.homeDirectory;
-  agent =
-    if darwinConfig != null && cfg.enable then
-      "${homeDir}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
-    else if nixosConfig != null && cfg.enable then
-      "${homeDir}/.1password/agent.sock"
-    else
-      "";
+  agent = lib.get1PasswordAgent {
+    inherit osConfig isDarwin;
+    homeDir = config.home.homeDirectory;
+  };
 
   # Filter out wildcard hosts (containing * or ?)
   isWildcard = name: lib.hasInfix "*" name || lib.hasInfix "?" name;

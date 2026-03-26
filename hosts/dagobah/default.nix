@@ -7,39 +7,21 @@
 
 {
   flakePath = "/Users/cabero/Code/nixos";
-  imports = [
-    # General-purpose modules from naboo
+  imports = import ../../modules/common-system-modules.nix ++ [
     ../../modules/1password
-    ../../modules/atuin
-    ../../modules/awscli
-    ../../modules/bat
-    ../../modules/bottom
-    ../../modules/direnv
-    ../../modules/fish
-    ../../modules/fzf
-    ../../modules/gh # Assuming gh is general purpose
-    ../../modules/git
-    ../../modules/helix
-    ../../modules/lazygit
-    ../../modules/nix
     ../../modules/ghostty
-    ../../modules/nix-index
     ../../modules/nushell
-    ../../modules/pueue
-    ../../modules/ssh
-    ../../modules/starship
-    ../../modules/yazi
-    ../../modules/zellij
-    ../../modules/zoxide
-
-    # User module (includes home, system-darwin)
-    ../../modules/user
-
-    # YubiKey
     ../../modules/yubikey
-
-    # Work
     ../../modules/work
+  ];
+
+  home-manager.users.cabero.imports = [
+    ../../modules/user/home-dev.nix
+    ../../modules/user/home-gui.nix
+    ../../modules/awscli/hm.nix
+    ../../modules/bat/hm.nix
+    ../../modules/gh/hm.nix
+    ../../modules/zellij/hm.nix
   ];
 
   environment.systemPackages = [ pkgs.unstable.tailscale ];

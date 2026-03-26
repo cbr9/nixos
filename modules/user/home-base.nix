@@ -1,0 +1,23 @@
+{
+  pkgs,
+  ...
+}:
+{
+  home.packages = with pkgs; [
+    sops
+    nixfmt-rfc-style
+    dust
+    dysk
+    dua
+    sox
+    ffmpeg
+    cmake
+    fd
+    ouch
+    ripgrep
+    sd
+    mosh
+    watchexec
+    poppler-utils
+  ];
+}

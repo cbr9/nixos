@@ -19,11 +19,10 @@
       isNixos
       isDarwin
       ;
-    nixosConfig = if isLinux then config else null;
-    darwinConfig = if isDarwin then config else null;
   };
+
   home-manager.sharedModules = [
     inputs.nix-index-database.homeModules.nix-index
     inputs.sops-nix.homeManagerModules.sops
-  ];
+  ] ++ import ./common-hm-modules.nix;
 }

@@ -31,25 +31,14 @@
     ./hardware-configuration.nix
     ../../hosts/naboo/xdg.nix
     ../../hosts/naboo/hardware/net.nix
-    ../../modules/atuin
-    ../../modules/bottom
-    ../../modules/direnv
     ../../modules/fish
-    ../../modules/fzf
     ../../modules/git
-    ../../modules/helix
-    ../../modules/lazygit
     ../../modules/nix/nix.nix
-    ../../modules/pueue
-    ../../modules/nix-index
-    ../../modules/ssh
-    ../../modules/starship
     ../../modules/restic
     ../../modules/syncthing
     ../../modules/adguardhome
-    ../../modules/yazi
-    ../../modules/zoxide
   ];
+
 
   services.home-assistant = {
     enable = true;
