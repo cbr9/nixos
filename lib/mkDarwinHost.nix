@@ -16,6 +16,7 @@ inputs.nix-darwin.lib.darwinSystem {
     inputs.home-manager.darwinModules.home-manager
     inputs.sops-nix.darwinModules.sops
     inputs.nix-index-database.darwinModules.nix-index
+    inputs.nix-homebrew.darwinModules.nix-homebrew
     ../modules/options.nix
     ../modules/home-manager
     ../hosts/${hostname}

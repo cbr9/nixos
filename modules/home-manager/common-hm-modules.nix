@@ -14,4 +14,5 @@
   ../starship/hm.nix
   ../yazi/hm.nix
   ../zoxide/hm.nix
+  ../nh/hm.nix
 ]
