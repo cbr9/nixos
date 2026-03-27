@@ -7,7 +7,6 @@
     unstable.typst
     claude-code
     unstable.gemini-cli
-    just
     devenv
   ];
 }
