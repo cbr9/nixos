@@ -42,12 +42,12 @@ in
   # Decrypt the Mullvad account token on the host; bind-mounted into the container.
   sops.secrets."mullvad/account" = { };
   sops.secrets."qbittorrent/password" = {
-    sopsFile = ../../../secrets/media-container.yaml;
+    sopsFile = ../../secrets/media-container.yaml;
     uid = mediaUid;
     gid = mediaGid;
   };
   sops.secrets."qbittorrent/username" = {
-    sopsFile = ../../../secrets/media-container.yaml;
+    sopsFile = ../../secrets/media-container.yaml;
     uid = mediaUid;
     gid = mediaGid;
   };
