@@ -25,6 +25,7 @@ let
     playerctl
     vlc
     google-chrome
+    firefox
     webtorrent_desktop
     snapshot
   ];
