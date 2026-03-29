@@ -45,18 +45,15 @@ in
   # reach Tailscale clients instead of going out the default gateway.
   systemd.services.media-tailscale-route = {
     description = "Add Tailscale CGNAT route for media container replies";
-    after = [ "tailscaled.service" ];
-    wants = [ "tailscaled.service" ];
+    after = [ "sys-subsystem-net-devices-tailscale0.device" ];
+    bindsTo = [ "sys-subsystem-net-devices-tailscale0.device" ];
     wantedBy = [ "multi-user.target" ];
     path = [ pkgs.iproute2 ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
+      ExecStart = "${pkgs.iproute2}/bin/ip route replace 100.64.0.0/10 dev tailscale0";
     };
-    script = ''
-      until ip link show tailscale0 >/dev/null 2>&1; do sleep 1; done
-      ip route add 100.64.0.0/10 dev tailscale0 2>/dev/null || true
-    '';
   };
 
   # Forward host ports to the container's web UIs via Tailscale only.
