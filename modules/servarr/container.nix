@@ -10,7 +10,7 @@
   ...
 }:
 {
-  containers.media = {
+  containers.servarr = {
     autoStart = true;
     privateNetwork = true;
     hostBridge = "br-media";
