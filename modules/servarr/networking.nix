@@ -47,11 +47,13 @@ in
     description = "Add Tailscale CGNAT route for media container replies";
     after = [ "sys-subsystem-net-devices-tailscale0.device" ];
     bindsTo = [ "sys-subsystem-net-devices-tailscale0.device" ];
-    wantedBy = [ "multi-user.target" ];
+    wantedBy = [
+      "multi-user.target"
+      "post-resume.target"
+    ];
     path = [ pkgs.iproute2 ];
     serviceConfig = {
       Type = "oneshot";
-      RemainAfterExit = true;
       ExecStart = "${pkgs.iproute2}/bin/ip route replace 100.64.0.0/10 dev tailscale0";
     };
   };
