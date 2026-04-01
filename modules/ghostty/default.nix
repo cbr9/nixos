@@ -31,7 +31,15 @@
         cursor-style = "block";
         cursor-style-blink = false;
         cursor-click-to-move = true;
-        shell-integration-features = "no-cursor";
+        shell-integration-features =
+          let
+            features = [
+              "ssh-terminfo"
+              "ssh-env"
+              "no-cursor"
+            ];
+          in
+          builtins.concatStringsSep "," features;
 
         macos-option-as-alt = true;
         shell-integration = "fish";
