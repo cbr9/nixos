@@ -3,6 +3,7 @@
 [
   ./fish
   ./git
+  ./jujutsu
   ./nix
   ./user
 ]

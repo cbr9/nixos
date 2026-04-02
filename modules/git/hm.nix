@@ -25,7 +25,9 @@
       dark = true;
     };
     enableGitIntegration = true;
+    enableJujutsuIntegration = true;
   };
+
   programs.git = {
     enable = true;
     delta = {
