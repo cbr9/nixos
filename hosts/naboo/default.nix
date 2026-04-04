@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   flakePath = "/data/cabero/Code/dotfiles";
+
   imports = import ../../modules/common-system-modules.nix ++ [
     ./base
     ./fonts
@@ -18,6 +19,7 @@
     ../../modules/git-bundle
     ../../modules/yubikey
     ../../modules/immich
+    ../../modules/netdata
   ];
 
   home-manager.users.cabero.imports = [
