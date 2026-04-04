@@ -22,6 +22,7 @@ in
     ../../modules/bat/hm.nix
     ../../modules/fish/hm.nix
     ../../modules/work/fish.nix
+    ../../modules/work/hm.nix
     ../../modules/gh/hm.nix
     ../../modules/git/hm.nix
     ../../modules/nushell/hm.nix

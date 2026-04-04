@@ -1,20 +1,8 @@
 {
   pkgs,
-  config,
   ...
 }:
 {
-  sops.secrets = {
-    "git/name" = { };
-    "git/email" = { };
-  };
-
-  sops.templates."gitconfig-user".content = ''
-    [user]
-        name = ${config.sops.placeholder."git/name"}
-        email = ${config.sops.placeholder."git/email"}
-  '';
-
   home.packages = [ pkgs.git-crypt ];
   programs.delta = {
     enable = true;
@@ -60,11 +48,11 @@
       #   };
       # };
 
-      user.merge.tool = "meld";
+      user = {
+        name = "cbr9";
+        email = "cabero96@gmail.com";
+        merge.tool = "meld";
+      };
     };
-
-    includes = [
-      { path = config.sops.templates."gitconfig-user".path; }
-    ];
   };
 }
