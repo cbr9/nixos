@@ -17,6 +17,7 @@
     ../../modules/syncthing
     ../../modules/git-bundle
     ../../modules/yubikey
+    ../../modules/immich
   ];
 
   home-manager.users.cabero.imports = [
