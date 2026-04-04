@@ -15,4 +15,5 @@
   ../yazi/hm.nix
   ../zoxide/hm.nix
   ../nh/hm.nix
+  ../television/hm.nix
 ]
