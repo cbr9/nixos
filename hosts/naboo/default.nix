@@ -20,6 +20,8 @@
     ../../modules/yubikey
     ../../modules/immich
     ../../modules/netdata
+    ../../modules/ollama
+    ../../modules/open-webui
   ];
 
   home-manager.users.cabero.imports = [
@@ -55,10 +57,8 @@
   programs.localsend = {
     enable = true;
   };
-  services.ollama = {
-    enable = true;
-  };
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+
   # needed for VLC chromecasting
   networking.firewall.allowedTCPPorts = [ 8010 ];
 
