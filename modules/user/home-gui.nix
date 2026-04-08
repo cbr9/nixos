@@ -10,6 +10,7 @@ let
     vscode
     zotero
     qalculate-gtk
+    unstable.claude-code
     unstable.spotify
     unstable.keymapp
     obsidian
