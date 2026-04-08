@@ -2,6 +2,7 @@
   pkgs,
   isDarwin ? false,
   isNixos ? false,
+  config,
   ...
 }:
 {
@@ -19,6 +20,7 @@
 
       settings = rec {
         theme = "Gruvbox Dark";
+        command = "${config.home-manager.users.cabero.programs.fish.package}/bin/fish --login --interactive";
         font-size = 15;
         font-family = "SauceCodePro NF";
         unfocused-split-opacity = 0.55;
