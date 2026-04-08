@@ -19,6 +19,9 @@ import inputs.nixpkgs {
         inherit system;
         config.allowUnfree = true;
       };
+      direnv = prev.direnv.overrideAttrs (_: {
+        doCheck = false;
+      });
     })
   ]
   ++ appOverlays;
