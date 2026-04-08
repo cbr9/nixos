@@ -9,9 +9,6 @@ let
   guiPackages = with pkgs; [
     vscode
     zotero
-    jellyfin-desktop
-    adwaita-icon-theme
-    anki-bin
     qalculate-gtk
     unstable.spotify
     unstable.keymapp
@@ -24,8 +21,11 @@ let
     loupe
     playerctl
     vlc
+    jellyfin-desktop
+    adwaita-icon-theme
     google-chrome
     firefox
+    anki-bin
     webtorrent_desktop
     snapshot
   ];
