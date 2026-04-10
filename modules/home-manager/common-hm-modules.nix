@@ -4,6 +4,7 @@
   ../user/home-base.nix
   ../atuin/hm.nix
   ../bottom/hm.nix
+  ../claude-code/hm.nix
   ../direnv/hm.nix
   ../fzf/hm.nix
   ../helix/hm.nix
