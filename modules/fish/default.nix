@@ -1,7 +1,4 @@
 {
-  pkgs,
-  lib,
-  isLinux ? false,
   config,
   ...
 }:
@@ -15,7 +12,4 @@
   home-manager.users.cabero = {
     imports = [ ./hm.nix ];
   };
-}
-// lib.optionalAttrs isLinux {
-  documentation.man.generateCaches = lib.mkForce false;
 }

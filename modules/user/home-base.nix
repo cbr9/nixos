@@ -5,7 +5,7 @@
 {
   home.packages = with pkgs; [
     sops
-    nixfmt-rfc-style
+    nixfmt
     dust
     dysk
     dua

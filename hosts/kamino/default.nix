@@ -32,7 +32,7 @@ in
   home = {
     username = "cabero";
     homeDirectory = "/home/cabero";
-    stateVersion = "25.11";
+    stateVersion = "26.05";
 
     packages = [ pinnedPkgs.uv ];
   };

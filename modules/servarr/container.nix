@@ -44,7 +44,7 @@
       }:
       {
 
-        system.stateVersion = "25.11";
+        system.stateVersion = "26.05";
 
         networking = {
           useHostResolvConf = false;
@@ -151,8 +151,8 @@
             radarr.wants = [ "mullvad-setup.service" ];
             prowlarr.after = [ "mullvad-setup.service" ];
             prowlarr.wants = [ "mullvad-setup.service" ];
-            jellyseerr.after = [ "mullvad-setup.service" ];
-            jellyseerr.wants = [ "mullvad-setup.service" ];
+            seerr.after = [ "mullvad-setup.service" ];
+            seerr.wants = [ "mullvad-setup.service" ];
             qbittorrent.after = [ "mullvad-setup.service" ];
             qbittorrent.wants = [ "mullvad-setup.service" ];
             qbittorrent.preStart = lib.mkAfter ''
@@ -179,7 +179,7 @@
               Group = lib.mkForce mediaGroup;
               ExecStart = lib.mkForce "${lib.getExe pkgs.prowlarr} -nobrowser -data=${config.services.prowlarr.dataDir}";
             };
-            jellyseerr.serviceConfig = {
+            seerr.serviceConfig = {
               DynamicUser = lib.mkForce false;
               User = lib.mkForce mediaUser;
               Group = lib.mkForce mediaGroup;
@@ -250,7 +250,7 @@
           dataDir = "/data/media/prowlarr";
         };
 
-        services.jellyseerr = {
+        services.seerr = {
           enable = true;
           configDir = "/data/media/jellyseerr";
         };

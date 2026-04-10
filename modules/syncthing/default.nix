@@ -25,7 +25,7 @@ in
 
   services.syncthing = {
     enable = true;
-    package = pkgs.unstable.syncthing;
+    package = pkgs.syncthing;
     user = "cabero";
     overrideDevices = true;
     overrideFolders = true;

@@ -39,7 +39,7 @@ lib.recursiveUpdate
         "/Users/${config.home-manager.users.cabero.home.username}"
       else
         "/home/${config.home-manager.users.cabero.home.username}";
-    home.stateVersion = "25.11";
+    home.stateVersion = "26.05";
     home.pointerCursor = lib.mkIf isLinux {
       package = pkgs.adwaita-icon-theme;
       name = "Adwaita";

@@ -4,7 +4,7 @@
     enable = true;
     nix-direnv = {
       enable = true;
-      package = pkgs.unstable.nix-direnv;
+      package = pkgs.nix-direnv;
     };
     config = {
       global = {

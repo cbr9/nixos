@@ -19,7 +19,7 @@
     config.allowUnfree = true;
     overlays = [
       (final: prev: {
-        unstable = import inputs.nixpkgs-unstable {
+        stable = import inputs.nixpkgs-stable {
           inherit system;
           config.allowUnfree = true;
         };
@@ -38,7 +38,6 @@
     ../../modules/syncthing
     ../../modules/adguardhome
   ];
-
 
   services.home-assistant = {
     enable = true;
@@ -212,7 +211,7 @@
   home-manager.users.cabero = {
     home.username = "cabero";
     home.homeDirectory = "/home/cabero";
-    home.stateVersion = "25.11";
+    home.stateVersion = "26.05";
     home.pointerCursor = {
       package = pkgs.adwaita-icon-theme;
       name = "Adwaita";
@@ -240,5 +239,5 @@
     libraspberrypi
   ];
 
-  system.stateVersion = "25.11";
+  system.stateVersion = "26.05";
 }

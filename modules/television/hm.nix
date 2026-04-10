@@ -2,7 +2,7 @@
 {
   programs.television = {
     enable = true;
-    package = pkgs.unstable.television;
+    package = pkgs.television;
     enableBashIntegration = true;
     enableZshIntegration = true;
     enableFishIntegration = true;

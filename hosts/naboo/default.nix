@@ -64,8 +64,8 @@
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.kernelModules = [ "i2c-dev" ];
-  system.stateVersion = "25.11";
-  documentation.man.generateCaches = true;
+  system.stateVersion = "26.05";
+  documentation.man.cache.enable = true;
   powerManagement.enable = true;
   programs.appimage = {
     enable = true;

@@ -17,7 +17,7 @@ in
     # Only manage 1Password GUI on Linux; on macOS install via App Store or Homebrew
     _1password-gui = {
       enable = cfg.enable;
-      package = pkgs.unstable._1password-gui;
+      package = pkgs._1password-gui;
       polkitPolicyOwners = [ "cabero" ];
     };
   };

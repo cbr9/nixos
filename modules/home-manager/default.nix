@@ -24,5 +24,6 @@
   home-manager.sharedModules = [
     inputs.nix-index-database.homeModules.nix-index
     inputs.sops-nix.homeManagerModules.sops
-  ] ++ import ./common-hm-modules.nix;
+  ]
+  ++ import ./common-hm-modules.nix;
 }

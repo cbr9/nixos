@@ -16,7 +16,7 @@
       enableFishIntegration = true;
       enableBashIntegration = true;
       enableZshIntegration = true;
-      package = if isDarwin then pkgs.unstable.ghostty-bin else pkgs.unstable.ghostty;
+      package = if isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
 
       settings = rec {
         theme = "Gruvbox Dark";

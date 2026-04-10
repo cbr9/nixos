@@ -53,7 +53,7 @@
     };
   }
   // lib.optionalAttrs isDarwin {
-    package = pkgs.lix;
+    package = pkgs.stable.lix;
     optimise.automatic = true;
   };
 }

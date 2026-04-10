@@ -19,7 +19,7 @@ in
 
   programs.fish = {
     enable = true;
-    package = pkgs.unstable.fish;
+    package = pkgs.fish;
     generateCompletions = true;
 
     # abbreviations
@@ -31,7 +31,10 @@ in
     # keybindings
     binds = {
       "ctrl-e".command = "edit_command_buffer";
-      "ctrl-w".command = "set old_tty (stty -g); stty sane; yy; stty $old_tty; commandline -f repaint";
+      "ctrl-w" = {
+        command = "set old_tty (stty -g); stty sane; ${config.programs.yazi.shellWrapperName}; stty $old_tty";
+        repaint = true;
+      };
       "alt-l".command = "accept-autosuggestion";
     };
 

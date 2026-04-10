@@ -22,16 +22,10 @@ in
             command = "${pkgs.systemd}/bin/systemctl suspend";
           }
         ];
-        events = [
-          {
-            event = "before-sleep";
-            command = "${pkgs.swaylock-effects}/bin/swaylock -f";
-          }
-          {
-            event = "after-resume";
-            command = "${pkgs.niri}/bin/niri msg action power-on-monitors";
-          }
-        ];
+        events = {
+          "before-sleep" = "${pkgs.swaylock-effects}/bin/swaylock -f";
+          "after-resume" = "${pkgs.niri}/bin/niri msg action power-on-monitors";
+        };
       };
     };
   };
@@ -43,7 +37,7 @@ in
   };
 
   # Define time delay for hibernation
-  systemd.sleep.extraConfig = ''
-    SuspendState=mem
-  '';
+  systemd.sleep.settings.Sleep = {
+    SuspendState = "mem";
+  };
 }

@@ -2,7 +2,7 @@
 {
   programs.atuin = {
     enable = true;
-    package = pkgs.unstable.atuin;
+    package = pkgs.atuin;
     daemon.enable = false;
     flags = [
       "--disable-up-arrow"

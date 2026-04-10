@@ -1,14 +1,8 @@
 {
-  config,
   pkgs,
   ...
 }:
 {
-  home.sessionVariables = rec {
-    VISUAL = "${config.programs.helix.package}/bin/hx";
-    SUDO_EDITOR = VISUAL;
-  };
-
   imports = [
     ./languages.nix
     ./settings.nix
@@ -23,16 +17,16 @@
       gopls
       lua-language-server
       marksman
-      nixfmt-rfc-style
-      nodePackages.bash-language-server
-      nodePackages.vscode-json-languageserver
-      nodePackages.yaml-language-server
+      nixfmt
+      bash-language-server
+      vscode-json-languageserver
+      yaml-language-server
       typescript-language-server
-      unstable.ty
-      unstable.typescript-go
-      unstable.ruff
+      ty
+      typescript-go
+      ruff
       shellcheck
-      unstable.pyrefly
+      pyrefly
       tombi
       rust-analyzer
       lldb

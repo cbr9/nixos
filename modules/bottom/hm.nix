@@ -2,7 +2,7 @@
 {
   programs.bottom = {
     enable = true;
-    package = pkgs.unstable.bottom;
+    package = pkgs.bottom;
     settings = {
       flags = {
         color = "gruvbox";

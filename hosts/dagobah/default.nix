@@ -24,7 +24,7 @@
     ../../modules/zellij/hm.nix
   ];
 
-  environment.systemPackages = [ pkgs.unstable.tailscale ];
+  environment.systemPackages = [ pkgs.tailscale ];
   # Set your system.stateVersion - this should be specific to your darwin setup
   system.stateVersion = 4;
   system.primaryUser = "cabero";

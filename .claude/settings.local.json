@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(journalctl -u ollama --since=\"2 minutes ago\")"
+      "Bash(journalctl -u ollama --since=\"2 minutes ago\")",
+      "WebFetch(domain:raw.githubusercontent.com)"
     ]
   }
 }

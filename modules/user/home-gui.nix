@@ -9,15 +9,14 @@ let
   guiPackages = with pkgs; [
     vscode
     zotero
-    qalculate-gtk
-    unstable.claude-code
-    unstable.spotify
-    unstable.keymapp
+    spotify
+    keymapp
     obsidian
   ];
 
   linuxPackages = with pkgs; [
     appimage-run
+    qalculate-gtk
     gparted
     loupe
     playerctl
