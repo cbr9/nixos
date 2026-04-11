@@ -14,10 +14,6 @@
         on = [ "z" ];
         run = "plugin zoxide";
       }
-      {
-        on = [ "Z" ];
-        run = "plugin fzf";
-      }
     ];
   };
 }

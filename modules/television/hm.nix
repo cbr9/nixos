@@ -19,23 +19,6 @@
         show_preview_panel = true;
         theme = "gruvbox-dark";
       };
-
-      shell_integration.channel_triggers = {
-        env = [
-          "export"
-          "set"
-        ];
-        dirs = [
-          "cd"
-          "ls"
-          "rmdir"
-        ];
-        files = [
-          "mv"
-          "cp"
-          "hx"
-        ];
-      };
     };
   };
 }
