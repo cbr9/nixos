@@ -8,7 +8,6 @@
   ../direnv/hm.nix
   ../fzf/hm.nix
   ../helix/hm.nix
-  ../lazygit/hm.nix
   ../nix-index/hm.nix
   ../pueue/hm.nix
   ../ssh/hm.nix
