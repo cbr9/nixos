@@ -41,8 +41,9 @@
 
   services.home-assistant = {
     enable = true;
+    package = pkgs.stable.home-assistant;
     configDir = "/data/home-assistant/";
-    configWritable = true;
+    configWritable = false;
     config = {
       default_config = { };
       automation = [
