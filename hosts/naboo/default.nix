@@ -21,6 +21,7 @@
     ../../modules/immich
     ../../modules/netdata
     ../../modules/ollama
+    ../../modules/mealie
     ../../modules/open-webui
   ];
 
