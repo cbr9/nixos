@@ -1,5 +1,4 @@
 {
-  lib,
   ...
 }:
 {
@@ -7,7 +6,27 @@
   programs.helix.settings = {
     theme = "gruvbox";
     keys = {
+      select = {
+        # Send selection to REPL / Jupyter kernel, skipping blank lines
+        "C-space" = [
+          ":pipe-to sh -c 'rg -v \"^[[:space:]]*$\" | jupyter-repl-send'"
+          "collapse_selection"
+          "move_visual_line_down"
+          "goto_first_nonwhitespace"
+          "collapse_selection"
+          "normal_mode"
+        ];
+      };
       normal = {
+        # Send selection to REPL / Jupyter kernel, skipping blank lines
+        "C-space" = [
+          ":pipe-to sh -c 'rg -v \"^[[:space:]]*$\" | jupyter-repl-send'"
+          "collapse_selection"
+          "move_visual_line_down"
+          "goto_first_nonwhitespace"
+          "collapse_selection"
+        ];
+        # yazi
         space.E = [
           ":sh rm -f /tmp/unique-file"
           ":insert-output yazi '%{buffer_name}' --chooser-file=/tmp/unique-file"
