@@ -96,12 +96,14 @@
       statusline = {
         left = [
           "mode"
-          "spinner"
-          "read-only-indicator"
           "diagnostics"
+          "file-name"
         ];
-        center = [ "file-name" ];
+        center = [
+          "spinner"
+        ];
         right = [
+          "read-only-indicator"
           "version-control"
           "selections"
           "primary-selection-length"
