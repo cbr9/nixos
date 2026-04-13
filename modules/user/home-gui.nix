@@ -9,6 +9,7 @@ let
   guiPackages = with pkgs; [
     vscode
     zotero
+    zed-editor
     spotify
     keymapp
     obsidian
