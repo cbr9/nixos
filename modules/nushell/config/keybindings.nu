@@ -1,13 +1,17 @@
 let keybindings = [
     {
-        name: yazi
+        name: edit_command_buffer
         modifier: control
-        keycode: char_w
+        keycode: char_e
         mode: emacs
-        event: {
-            send: ExecuteHostCommand
-            cmd: "yy"
-        }
+        event: { send: OpenEditor }
+    }
+    {
+        name: accept_autosuggestion
+        modifier: alt
+        keycode: char_l
+        mode: emacs
+        event: { send: HistoryHintComplete }
     }
 ]
 

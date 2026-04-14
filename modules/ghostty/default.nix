@@ -44,7 +44,6 @@
           builtins.concatStringsSep "," features;
 
         macos-option-as-alt = true;
-        shell-integration = "fish";
         keybind =
           let
             super_t_action = if window-decoration == "none" then "new_window" else "new_tab"; # ghostty doesn't support tabs when decorations are disabled

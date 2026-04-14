@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(journalctl -u ollama --since=\"2 minutes ago\")",
-      "WebFetch(domain:raw.githubusercontent.com)"
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Read(//Users/cabero/.config/nushell/**)",
+      "Read(//Users/cabero/.config/nushell/autoload/**)"
     ]
   }
 }

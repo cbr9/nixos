@@ -5,6 +5,7 @@
     enableBashIntegration = true;
     enableZshIntegration = true;
     enableFishIntegration = true;
+    enableNushellIntegration = true;
 
     settings = {
       tick_rate = 50;

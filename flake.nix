@@ -38,6 +38,7 @@
       flake = false;
     };
     nixpkgs-pinned.url = "github:NixOS/nixpkgs/01b6809f7f9d1183a2b3e081f0a1e6f8f415cb09";
+    jj-starship.url = "github:dmmulroy/jj-starship";
   };
 
   outputs =

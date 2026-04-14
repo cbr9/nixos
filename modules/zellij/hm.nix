@@ -2,8 +2,6 @@
 {
   programs.zellij = {
     enable = true;
-    enableFishIntegration = true;
-    exitShellOnExit = false;
   };
   home.shellAliases.zj = "zellij";
 
