@@ -20,7 +20,10 @@
       git_status.disabled = true;
       custom.jj = {
         when = "jj-starship detect";
-        shell = [ "jj-starship" ];
+        shell = [
+          "jj-starship"
+          "--no-symbol"
+        ];
         format = "$output ";
       };
     };

@@ -206,7 +206,7 @@
       "wheel"
       "networkmanager"
     ];
-    shell = pkgs.fish;
+    shell = pkgs.nushell;
   };
 
   home-manager.users.cabero = {

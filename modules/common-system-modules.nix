@@ -2,6 +2,7 @@
 # Host-specific extras go in each host's imports.
 [
   ./fish
+  ./nushell
   ./git
   ./jujutsu
   ./nix
