@@ -11,6 +11,8 @@
       hostname.ssh_only = false;
       shell.disabled = false;
       time.disabled = false;
+      nix_shell.disabled = true;
+      aws.disabled = true;
       git_branch.disabled = true;
       git_commit.disabled = true;
       git_state.disabled = true;
