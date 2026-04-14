@@ -7,8 +7,10 @@
     theme = "gruvbox";
     keys = {
       select = {
-        # Send selection to REPL / Jupyter kernel, skipping blank lines
+        # Send selection to REPL / Jupyter kernel, skipping blank lines.
+        # extend_to_line_bounds ensures a bare cursor falls back to the current line.
         "C-space" = [
+          "extend_to_line_bounds"
           ":pipe-to sh -c 'rg -v \"^[[:space:]]*$\" | jupyter-repl-send'"
           "collapse_selection"
           "move_visual_line_down"
@@ -20,6 +22,7 @@
       normal = {
         # Send selection to REPL / Jupyter kernel, skipping blank lines
         "C-space" = [
+          "extend_to_line_bounds"
           ":pipe-to sh -c 'rg -v \"^[[:space:]]*$\" | jupyter-repl-send'"
           "collapse_selection"
           "move_visual_line_down"
