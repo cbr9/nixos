@@ -7,6 +7,7 @@ zellij write-chars if no kernel is found.
 """
 
 import json
+import os
 import shlex
 import subprocess
 import sys
@@ -96,6 +97,11 @@ def render_entries() -> str:
         return "\n\n".join(f"OUTPUT {e['ts']}\n{e['output']}" for e in entries)
 
 
+def log(msg: str) -> None:
+    with open("/tmp/helix-repl-debug.log", "a") as f:
+        f.write(f"[{datetime.now()}] {msg}\n")
+
+
 def show_output(output: str) -> None:
     with open(OUTPUT_FILE, "a") as f:
         f.write(
@@ -105,31 +111,41 @@ def show_output(output: str) -> None:
             + "\n"
         )
 
-    rendered = render_entries()
+    log(f"show_output called, ZELLIJ={os.environ.get('ZELLIJ')!r} SESSION={os.environ.get('ZELLIJ_SESSION_NAME')!r}")
 
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
-        f.write(rendered)
-        display_file = f.name
+    try:
+        rendered = render_entries()
+        log(f"render_entries ok, {len(rendered)} chars")
+    except Exception as e:
+        log(f"render_entries FAILED: {e}")
+        return
 
-    cmd = f"cat {shlex.quote(display_file)}; rm -f {shlex.quote(display_file)}; read"
-    subprocess.run(
-        [
-            "zellij",
-            "run",
-            "--floating",
-            "--close-on-exit",
-            "--",
-            "sh",
-            "-c",
-            cmd,
-        ]
-    )
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
+            f.write(rendered)
+            display_file = f.name
+        log(f"display_file={display_file}")
+    except Exception as e:
+        log(f"tempfile FAILED: {e}")
+        return
+
+    cmd = f"less -R {shlex.quote(display_file)}; rm -f {shlex.quote(display_file)}; zellij action close-pane"
+    try:
+        result = subprocess.run(
+            ["zellij", "action", "new-pane", "--floating", "--", "sh", "-c", cmd],
+            capture_output=True, text=True, timeout=5,
+        )
+        log(f"zellij returncode={result.returncode} stdout={result.stdout!r} stderr={result.stderr!r}")
+    except subprocess.TimeoutExpired:
+        log("zellij TIMED OUT after 5s")
+    except Exception as e:
+        log(f"zellij FAILED: {e}")
 
 
 def send_via_write_chars(code: str) -> None:
-    subprocess.run(["zellij", "ac", "move-focus-or-tab", "right"], check=True)
-    subprocess.run(["zellij", "ac", "write-chars", code + "\n"], check=True)
-    subprocess.run(["zellij", "ac", "move-focus-or-tab", "left"], check=True)
+    subprocess.run(["zellij", "ac", "move-focus-or-tab", "right"])
+    subprocess.run(["zellij", "ac", "write-chars", code + "\n"])
+    subprocess.run(["zellij", "ac", "move-focus-or-tab", "left"])
 
 
 def main() -> None:
