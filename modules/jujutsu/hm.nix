@@ -38,7 +38,7 @@ in
       };
       ui = {
         editor = "hx";
-        default-command = "log";
+        default-command = "status";
       };
       aliases = {
         # Move bookmark along with the working copy commit
