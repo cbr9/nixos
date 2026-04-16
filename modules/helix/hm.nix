@@ -27,6 +27,7 @@ in
       gopls
       lua-language-server
       marksman
+      kdlfmt
       nixfmt
       bash-language-server
       vscode-json-languageserver
