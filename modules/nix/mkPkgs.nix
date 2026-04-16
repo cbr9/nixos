@@ -19,6 +19,10 @@ import inputs.nixpkgs {
         inherit system;
         config.allowUnfree = true;
       };
+      master = import inputs.nixpkgs-master {
+        inherit system;
+        config.allowUnfree = true;
+      };
       direnv = prev.direnv.overrideAttrs (_: {
         doCheck = false;
       });
