@@ -5,6 +5,7 @@
       "WebFetch(domain:raw.githubusercontent.com)",
       "Read(//Users/cabero/.config/nushell/**)",
       "Read(//Users/cabero/.config/nushell/autoload/**)"
+      "Bash(nix search:*)"
     ]
   }
 }

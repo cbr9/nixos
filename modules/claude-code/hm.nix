@@ -1,17 +1,20 @@
 {
   pkgs,
+  config,
   ...
 }:
 {
-  programs.claude-code = {
+  programs.mcp = {
     enable = true;
-    package = pkgs.claude-code;
-    settings = {
-      mcpServers = {
-        nixos = {
-          command = "${pkgs.mcp-nixos}/bin/mcp-nixos";
-        };
+    servers = {
+      nixos = {
+        command = "${pkgs.mcp-nixos}/bin/mcp-nixos";
       };
     };
+  };
+  programs.claude-code = {
+    enable = true;
+    package = pkgs.master.claude-code;
+    mcpServers = config.programs.mcp.servers;
   };
 }
