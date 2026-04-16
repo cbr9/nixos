@@ -12,6 +12,7 @@
       };
     };
   };
+
   programs.claude-code = {
     enable = true;
     package = pkgs.master.claude-code;
