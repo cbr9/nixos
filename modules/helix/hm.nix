@@ -24,6 +24,7 @@ in
       jupyterReplSend
       clippy
       delve
+      kotlin-language-server
       gopls
       lua-language-server
       marksman
