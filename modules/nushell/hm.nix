@@ -14,7 +14,11 @@ let
     homeDir = config.home.homeDirectory;
   };
   expandShellVars =
-    v: builtins.replaceStrings [ "$HOME" "$USER" ] [ config.home.homeDirectory config.home.username ] v;
+    v:
+    if builtins.isString v then
+      builtins.replaceStrings [ "$HOME" "$USER" ] [ config.home.homeDirectory config.home.username ] v
+    else
+      v;
 in
 {
   home.file = (
