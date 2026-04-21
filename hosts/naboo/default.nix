@@ -93,7 +93,7 @@
     simple-scan
     ddcutil
     git
-    nodejs_24
+    nodejs
     wget
     openssl
     libnotify
