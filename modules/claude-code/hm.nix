@@ -4,7 +4,7 @@
   ...
 }:
 let
-  statuslineScript = pkgs.writeShellScriptBin "claude-statusline" ''
+  statusline = pkgs.writeShellScriptBin "claude-statusline" ''
     input=$(cat)
     MODEL=$(echo "$input" | ${pkgs.jq}/bin/jq -r '.model.display_name')
     DIR=$(echo "$input" | ${pkgs.jq}/bin/jq -r '.workspace.current_dir')
@@ -26,14 +26,9 @@ in
     enable = true;
     package = pkgs.master.claude-code;
     mcpServers = config.programs.mcp.servers;
-    settings = {
-      model = "haiku";
-      alwaysThinkingEnabled = true;
-      effortLevel = "medium";
-      statusLine = {
-        type = "command";
-        command = "${statuslineScript}/bin/claude-statusline";
-      };
-    };
   };
+
+  home.packages = [
+    statusline
+  ];
 }
