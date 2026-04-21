@@ -20,9 +20,7 @@
     ../../modules/yubikey
     ../../modules/immich
     ../../modules/netdata
-    ../../modules/ollama
     ../../modules/mealie
-    ../../modules/open-webui
   ];
 
   home-manager.users.cabero.imports = [
