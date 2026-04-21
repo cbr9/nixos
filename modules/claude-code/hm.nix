@@ -23,6 +23,18 @@ in
     };
   };
 
+  programs.opencode = {
+    enable = true;
+    package = pkgs.master.opencode;
+    enableMcpIntegration = true;
+    settings = {
+      permission = {
+        edit = "ask";
+        bash = "ask";
+      };
+    };
+  };
+
   programs.claude-code = {
     enable = true;
     package = pkgs.master.claude-code;
