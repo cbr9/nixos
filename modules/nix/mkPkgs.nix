@@ -5,7 +5,6 @@
 let
   appOverlays = [
     inputs.helix.overlays.default
-    inputs.yazi.overlays.default
   ];
 in
 import inputs.nixpkgs {

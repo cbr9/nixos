@@ -9,7 +9,6 @@
     };
     nix-darwin.url = "github:nix-darwin/nix-darwin";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
-    yazi.url = "github:sxyazi/yazi";
     helix.url = "github:helix-editor/helix";
     niri.url = "github:YaLTeR/niri";
     nix-index-database = {
