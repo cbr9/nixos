@@ -16,6 +16,7 @@ in
 {
   # keep this for the future
   programs.helix.languages = {
+  programs.helix.languages = rec {
     language-server = {
       typescript-language-server = {
         command = "tsgo";
@@ -72,6 +73,21 @@ in
             };
           };
       };
+      beancount-language-server = {
+        command = "beancount-language-server";
+        args = [ "--stdio" ];
+        config = {
+          journal_file = "$HOME/Code/Ledger/ledger.beancount";
+          formatting = {
+            prefix_width = 30;
+            num_width = 10;
+            currency_column = 60;
+            account_amount_spacing = 2;
+            number_currency_spacing = 1;
+          };
+          diagnostic_flags = [ "!" ];
+        };
+      };
       rust-analyzer.config = {
         checkOnSave = true;
         cachePriming.enable = true;
@@ -104,6 +120,10 @@ in
         scope = "source.nix";
         auto-format = true;
         # formatter = formatter.nixfmt;
+      }
+      {
+        name = "beancount";
+        auto-format = false;
       }
       {
         name = "python";
