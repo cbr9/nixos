@@ -15,7 +15,6 @@ let
 in
 {
   # keep this for the future
-  programs.helix.languages = {
   programs.helix.languages = rec {
     language-server = {
       typescript-language-server = {

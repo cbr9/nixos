@@ -20,30 +20,6 @@ in
   programs.helix = {
     enable = true;
     defaultEditor = true;
-    extraPackages = with pkgs; [
-      jupyterReplSend
-      clippy
-      delve
-      kotlin-language-server
-      gopls
-      lua-language-server
-      beancount-language-server
-      marksman
-      kdlfmt
-      nixfmt
-      bash-language-server
-      vscode-json-languageserver
-      yaml-language-server
-      typescript-language-server
-      master.ty
-      typescript-go
-      ruff
-      shellcheck
-      pyrefly
-      tombi
-      rust-analyzer
-      lldb
-      tinymist
-    ];
+    extraPackages = [ jupyterReplSend ];
   };
 }

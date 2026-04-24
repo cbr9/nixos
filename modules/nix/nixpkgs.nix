@@ -13,7 +13,11 @@ let
   };
 in
 {
-  nixpkgs.pkgs = import ./mkPkgs.nix { inherit inputs system; };
+  nixpkgs.pkgs = import inputs.nixpkgs {
+    inherit system;
+    config.allowUnfree = true;
+    overlays = import ../../nix/overlays.nix { inherit inputs system; };
+  };
 }
 // lib.optionalAttrs isLinux { environment.sessionVariables = unfreeVar; }
 // lib.optionalAttrs isDarwin { environment.variables = unfreeVar; }

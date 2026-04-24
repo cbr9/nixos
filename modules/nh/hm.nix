@@ -2,7 +2,7 @@
 {
   programs.nh = {
     enable = true;
-    package = pkgs.nh;
+    package = pkgs.stable.nh;
     clean.enable = true;
   };
 }

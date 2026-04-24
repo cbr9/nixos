@@ -7,8 +7,10 @@
 }:
 inputs.home-manager.lib.homeManagerConfiguration {
   inherit lib;
-  pkgs = import ../modules/nix/mkPkgs.nix {
-    inherit inputs system;
+  pkgs = import inputs.nixpkgs {
+    inherit system;
+    config.allowUnfree = true;
+    overlays = import ../nix/overlays.nix { inherit inputs system; };
   };
   extraSpecialArgs = {
     inherit inputs system;
