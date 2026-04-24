@@ -33,6 +33,9 @@ in
         bash = "ask";
       };
     };
+    skills = {
+      jj-vcs = ./skills/jj-vcs;
+    };
   };
 
   programs.claude-code = {
