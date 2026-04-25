@@ -14,7 +14,7 @@
       doCheck = false;
     });
   })
-  
+
   # App overlays
   inputs.helix.overlays.default
 ]

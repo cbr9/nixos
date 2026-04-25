@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 let
   jupyterReplSend =
     let
@@ -17,9 +22,35 @@ in
     ./settings.nix
   ];
 
-  programs.helix = {
+  options.programs.helix.grammars = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = [ ];
+    description = "Tree-sitter grammars to include in the helix build.";
+  };
+
+  config.programs.helix = {
+    grammars = [
+      "nix"
+      "bash"
+      "json"
+      "yaml"
+      "toml"
+      "rust"
+      "python"
+      "kotlin"
+      "dockerfile"
+      "nu"
+      "beancount"
+      "jjdescription"
+      "jjrevset"
+      "jjtemplate"
+    ];
+
     enable = true;
     defaultEditor = true;
     extraPackages = [ jupyterReplSend ];
+    package = pkgs.helix.override {
+      includeGrammarIf = gram: lib.elem gram.name config.programs.helix.grammars;
+    };
   };
 }
