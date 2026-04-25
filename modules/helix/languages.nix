@@ -6,11 +6,7 @@
   ...
 }:
 let
-  hostname =
-    if osConfig != null then
-      osConfig.networking.hostName
-    else
-      "unknown";
+  hostname = if osConfig != null then osConfig.networking.hostName else "unknown";
   configType = if isLinux then "nixosConfigurations" else "darwinConfigurations";
 in
 {
@@ -76,7 +72,7 @@ in
         command = "beancount-language-server";
         args = [ "--stdio" ];
         config = {
-          journal_file = "$HOME/Code/Ledger/ledger.beancount";
+          journal_file = "~/Code/ledger/main.beancount";
           formatting = {
             prefix_width = 30;
             num_width = 10;
