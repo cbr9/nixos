@@ -44,7 +44,6 @@ in
     };
     skills = {
       jj-vcs = ./skills/jj-vcs;
-      finance = ./skills/finance;
     };
   };
 
