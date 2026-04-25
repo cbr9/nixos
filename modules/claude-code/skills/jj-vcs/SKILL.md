@@ -79,7 +79,14 @@ jj edit <rev>          # Resume editing a commit in working copy
 jj squash              # Squash working copy into parent commit
 jj squash <rev>        # Squash <rev> into its parent
 jj squash -i           # Interactive squash (choose which changes to move)
+jj commit              # Describe current commit AND create new one (combines describe + new)
 ```
+
+**Key commands:**
+- `jj describe -m "message"` - Gives a new name to the current working copy commit
+- `jj new` - Creates a new empty commit on top of the current one
+- `jj commit -m "message"` - Does both: describes the current commit and creates a new one
+- `jj git push` - Push tracked bookmarks to remote (not `jj push`)
 
 ### Advanced Content Changes
 
@@ -117,8 +124,12 @@ jj workspace update-stale      # Update working copy if it becomes stale
 jj git clone <url>           # Clone a Git repo
 jj git fetch                 # Fetch from default remote
 jj git fetch --remote origin # Fetch from specific remote
-jj git push                  # Push tracked bookmarks to remote
-jj git push --bookmark main  # Push specific bookmark
+jj git push                 # Push tracked bookmarks to remote (not "jj push")
+jj git push --bookmark main   # Push specific bookmark
+
+# Move bookmark along with working copy (before pushing)
+jj bookmark move --from "heads(::@- & bookmarks())" --to "@-"
+# Or use the alias: jj tug
 ```
 
 ### Operation Log (Undo/Redo)
@@ -357,6 +368,7 @@ jj config set --user remotes.origin.auto-track-bookmarks "*"
 | Undoing | Limited history | `jj op log` + `jj undo` |
 | Conflicts | Halt workflow | Continue working, resolve later |
 | Working copy | Not a commit | Actual commit with ID |
+| Push to remote | `git push` | `jj git push` |
 
 ## Tips & Best Practices
 
