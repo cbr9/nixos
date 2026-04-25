@@ -1,3 +1,8 @@
+---
+name: jj-vcs
+description: Jujutsu Version Control workflow for Git-backed Jujutsu repos
+---
+
 # Jujutsu Version Control
 
 Comprehensive workflow for Jujutsu-based projects with git integration.
