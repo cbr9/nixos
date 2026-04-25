@@ -36,8 +36,10 @@ in
     web = {
       enable = true;
       extraArgs = [
-        "--hostname" "0.0.0.0"
-        "--port" "28451"
+        "--hostname"
+        "0.0.0.0"
+        "--port"
+        "28451"
       ];
     };
     skills = {
