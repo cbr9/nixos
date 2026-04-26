@@ -113,12 +113,10 @@ export def "ledger upcoming-bills" [--next] {
   let today = (date now | format date "%Y-%m-%d")
 
   let bills_query = $"
-    SELECT date, payee, narration, sum\(position\) as amount
+    SELECT narration, payee, date, sum\(position\) as amount
     WHERE date >= ($today) AND date < ($next_payday)
     AND \"bills\" IN tags
-    AND number < 0
-    AND account = \"Assets:Accounts:Checking\"
-    GROUP BY date, payee, narration
+    AND account ~ \"Assets:Accounts:Checking:N26\"
     ORDER BY date
   "
 
@@ -128,5 +126,13 @@ export def "ledger upcoming-bills" [--next] {
     | update amount {|r| $r.amount | str trim | split row " " | get 0 | into float}
   )
 
-  $bills
+  let totals = ($bills | group-by unit | items {|k, v| {
+    narration: "TOTAL",
+    date: "",
+    payee: "",
+    amount: ($v | get amount | math sum),
+    unit: $k
+  }})
+
+  $bills | append $totals
 }
