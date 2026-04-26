@@ -72,6 +72,10 @@
           system = "aarch64-linux";
           hostname = "endor";
         };
+        exegol = mkNixOSHost {
+          system = "x86_64-linux";
+          hostname = "exegol";
+        };
       };
 
       darwinConfigurations = {

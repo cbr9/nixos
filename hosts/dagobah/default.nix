@@ -9,19 +9,11 @@
   flakePath = "/Users/cabero/Code/nixos";
   imports = import ../../modules/common-system-modules.nix ++ [
     ../../modules/1password
-    ../../modules/ghostty
-    ../../modules/nushell
-    ../../modules/yubikey
     ../../modules/work
   ];
 
   home-manager.users.cabero.imports = [
-    ../../modules/user/home-dev.nix
     ../../modules/user/home-gui.nix
-    ../../modules/awscli/hm.nix
-    ../../modules/bat/hm.nix
-    ../../modules/gh/hm.nix
-    ../../modules/zellij/hm.nix
   ];
 
   environment.systemPackages = [ pkgs.tailscale ];

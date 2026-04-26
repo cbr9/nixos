@@ -1,0 +1,59 @@
+{ config, lib, ... }:
+{
+  imports = [
+    ../tailscale
+  ];
+
+  sops.secrets."wifi/password" = {
+    owner = "root";
+    group = "root";
+    mode = "0400";
+  };
+
+  networking.networkmanager = {
+    enable = true;
+
+    wifi.powersave = false;
+    ensureProfiles = {
+      environmentFiles = [
+        config.sops.secrets."wifi/password".path
+      ];
+
+      profiles =
+        let
+          wifi = config.wifi;
+        in
+        {
+          ${wifi.ssid} = {
+            connection = {
+              id = wifi.ssid;
+              type = "wifi";
+              autoconnect = true;
+            };
+            wifi = {
+              ssid = wifi.ssid;
+              mode = "infrastructure";
+            };
+            wifi-security = {
+              key-mgmt = "wpa-psk";
+              psk = "$password";
+            };
+            ipv6 = {
+              method = "auto";
+              addr-gen-mode = "eui64";
+              token = wifi.ipv6Token;
+            };
+          };
+        };
+    };
+  };
+
+  networking.iproute2.enable = true;
+  networking.enableIPv6 = true;
+  networking.dhcpcd.enable = true;
+
+  services.taildrop = {
+    enable = true;
+    directory = "/data/cabero/Downloads/Taildrop";
+  };
+}

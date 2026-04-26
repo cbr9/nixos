@@ -17,4 +17,10 @@
   ../user/home-base.nix
   ../yazi/hm.nix
   ../zoxide/hm.nix
+  ../zellij/hm.nix
+  ../fish/hm.nix
+  ../git/hm.nix
+  ../bat/hm.nix
+  ../awscli/hm.nix
+  ../user/home-dev.nix
 ]

@@ -13,22 +13,22 @@
     ../../modules/servarr
     ../../modules/1password
     ../../modules/ddcutil
-    ../../modules/ghostty
-    ../../modules/nushell
     ../../modules/syncthing
     ../../modules/git-bundle
-    ../../modules/yubikey
     ../../modules/immich
     ../../modules/netdata
     ../../modules/mealie
+    ../../modules/networking
   ];
 
+  wifi = {
+    ssid = "Mandalore";
+    password = "wifi/password";
+    ipv6Token = "::100";
+  };
+
   home-manager.users.cabero.imports = [
-    ../../modules/user/home-dev.nix
     ../../modules/user/home-gui.nix
-    ../../modules/awscli/hm.nix
-    ../../modules/bat/hm.nix
-    ../../modules/zellij/hm.nix
   ];
 
   sops.defaultSopsFile = ../../secrets/personal.yaml;

@@ -86,7 +86,7 @@ export def "ledger splitwise" [--next] {
   let next_payday = (next-payday-str --next=$next)
 
   let transaction_query = $"
-    SELECT narration as description, position as amount, payee
+    SELECT date, tags, narration as description, position as amount, payee
     WHERE date < ($next_payday)
     AND account = \"Assets:Accounts:Receivables:Ayesha\"
   "
