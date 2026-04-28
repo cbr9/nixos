@@ -23,7 +23,7 @@ export def "ledger next-payday" [--next] {
   next-payday-str --next=$next | into datetime
 }
 
-# Balance before next payday (accounts - budgets)
+# Balance before next payday (excluding budget accounts)
 export def "ledger balance-before-payday" [--next] {
   let next_payday = (next-payday-str --next=$next)
 
@@ -34,30 +34,15 @@ export def "ledger balance-before-payday" [--next] {
     AND account != \"Assets:Accounts:Savings\"
   "
 
-  let budget_query = $"
-    SELECT account, sum\(position\) as balance
-    WHERE date < ($next_payday)
-    AND account ~ \"Assets:Budget*\"
-  "
-
   let balance = (
     bq $balance_query
     | insert unit {|r| $r.balance | str trim | split row " " | get 1}
     | update balance {|r| $r.balance | str trim | split row " " | get 0 | into float}
   )
 
-  let budgets = (
-    bq $budget_query
-    | update balance {|r| -($r.balance)}
-    | insert unit {|r| $r.balance | str trim | split row " " | get 1}
-    | update balance {|r| $r.balance | str trim | split row " " | get 0 | into float}
-  )
-
-  mut balance = ($balance | append $budgets)
   let totals = ($balance | group-by unit | items {|k, v| {account: "TOTAL", balance: ($v | get balance | math sum), unit: $k}})
-  $balance = ($balance | append $totals)
 
-  $balance
+  $balance | append $totals
 }
 
 # Real checking account balance as of today
@@ -162,4 +147,25 @@ export def "ledger upcoming-bills" [--next] {
   }})
 
   $bills  | sort-by date --reverse | append $totals
+}
+
+# Current budget balances (remaining amounts available to spend)
+export def "ledger budget-remaining" [] {
+  let today = (date now | format date "%Y-%m-%d")
+
+  let budget_query = $"
+    SELECT account, sum\(position\) as balance
+    WHERE account ~ \"Assets:Budget*\"
+    AND date <= ($today)
+  "
+
+  let budget = (
+    bq $budget_query
+    | insert unit {|r| $r.balance | str trim | split row " " | get 1}
+    | update balance {|r| $r.balance | str trim | split row " " | get 0 | into float}
+  )
+
+  let totals = ($budget | group-by unit | items {|k, v| {account: "TOTAL", balance: ($v | get balance | math sum), unit: $k}})
+
+  $budget | append $totals
 }
