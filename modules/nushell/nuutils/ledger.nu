@@ -84,6 +84,27 @@ export def "ledger checking-balance" [] {
   $balance | append $totals
 }
 
+# Current savings account balance as of today
+export def "ledger savings-balance" [] {
+  let today = (date now | format date "%Y-%m-%d")
+
+  let balance_query = $"
+    SELECT account, sum\(position\) as balance
+    WHERE account ~ \"Assets:Accounts:Savings\"
+    AND date <= ($today)
+  "
+
+  let balance = (
+    bq $balance_query
+    | insert unit {|r| $r.balance | str trim | split row " " | get 1}
+    | update balance {|r| $r.balance | str trim | split row " " | get 0 | into float}
+  )
+
+  let totals = ($balance | group-by unit | items {|k, v| {account: "TOTAL", balance: ($v | get balance | math sum), unit: $k}})
+
+  $balance | append $totals
+}
+
 # Receivables before next payday
 export def "ledger splitwise" [--next] {
   let next_payday = (next-payday-str --next=$next)
