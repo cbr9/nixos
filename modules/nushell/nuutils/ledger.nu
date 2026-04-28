@@ -23,7 +23,7 @@ export def "ledger next-payday" [--next] {
   next-payday-str --next=$next | into datetime
 }
 
-# Balance before next payday (accounts + budgets)
+# Balance before next payday (accounts - budgets)
 export def "ledger balance-before-payday" [--next] {
   let next_payday = (next-payday-str --next=$next)
 
@@ -66,7 +66,10 @@ export def "ledger checking-balance" [] {
 
   let balance_query = $"
     SELECT account, sum\(position\) as balance
-    WHERE account ~ \"Assets:Accounts:Checking\"
+    WHERE \(
+      account ~ \"Assets:Accounts:Checking\"
+      OR account ~ \"Assets:Budget:*\"
+    \)
     AND date <= ($today)
   "
 
