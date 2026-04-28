@@ -95,6 +95,7 @@ export def "ledger splitwise" [--next] {
     bq $transaction_query
     | insert unit {|r| $r.amount | str trim | split row " " | get 1}
     | update amount {|r| $r.amount  | str trim | split row " " | get 0 | into float}
+    | update date {|r| $r.date | into datetime }
   )
 
   let totals = ($transactions | group-by unit | items {|k, v| {
@@ -102,9 +103,10 @@ export def "ledger splitwise" [--next] {
     amount: ($v | get amount | math sum),
     payee: "",
     unit: $k
+    date: "",
   }})
 
-  $transactions | append $totals
+  $transactions | sort-by --reverse date | append $totals  
 }
 
 # Upcoming bills before next payday
@@ -124,6 +126,7 @@ export def "ledger upcoming-bills" [--next] {
     bq $bills_query
     | insert unit {|r| $r.amount | str trim | split row " " | get 1}
     | update amount {|r| $r.amount | str trim | split row " " | get 0 | into float}
+    | update date {|r| $r.date | into datetime }
   )
 
   let totals = ($bills | group-by unit | items {|k, v| {
@@ -134,5 +137,5 @@ export def "ledger upcoming-bills" [--next] {
     unit: $k
   }})
 
-  $bills | append $totals
+  $bills  | sort-by date --reverse | append $totals
 }
