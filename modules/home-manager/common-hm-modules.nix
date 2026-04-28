@@ -18,6 +18,7 @@
   ../yazi/hm.nix
   ../zoxide/hm.nix
   ../zellij/hm.nix
+  ../nushell/hm.nix
   ../fish/hm.nix
   ../git/hm.nix
   ../bat/hm.nix
