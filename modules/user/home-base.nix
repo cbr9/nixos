@@ -2,9 +2,15 @@
   pkgs,
   inputs,
   ...
-}: let
+}:
+let
   pinnedPkgs = import inputs.nixpkgs-pinned { system = pkgs.stdenv.hostPlatform.system; };
-in {
+in
+{
+  home.shellAliases = {
+    "wormhole" = "wormhole-rs";
+  };
+
   home.packages = with pkgs; [
     sops
     nixfmt
@@ -17,6 +23,7 @@ in {
     fd
     ouch
     ripgrep
+    magic-wormhole-rs
     sd
     mosh
     watchexec
