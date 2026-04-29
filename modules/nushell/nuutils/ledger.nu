@@ -92,30 +92,46 @@ export def "ledger savings-balance" [] {
 
 # Receivables before next payday
 export def "ledger splitwise" [--next] {
-  let next_payday = (next-payday-str --next=$next)
+   let next_payday = (next-payday-str --next=$next)
 
-  let transaction_query = $"
-    SELECT date, tags, narration as description, position as amount, payee
-    WHERE date < ($next_payday)
-    AND account = \"Assets:Accounts:Receivables:Ayesha\"
-  "
+   let transaction_query = $"
+     SELECT date, tags, links, narration as description, position as amount, payee
+     WHERE date < ($next_payday)
+     AND account = \"Assets:Accounts:Receivables:Ayesha\"
+   "
 
-  let transactions = (
-    bq $transaction_query
-    | insert unit {|r| $r.amount | str trim | split row " " | get 1}
-    | update amount {|r| $r.amount  | str trim | split row " " | get 0 | into float}
-    | update date {|r| $r.date | into datetime }
-  )
+   let transactions = (
+     bq $transaction_query
+     | insert unit {|r| $r.amount | str trim | split row " " | get 1}
+     | update amount {|r| $r.amount  | str trim | split row " " | get 0 | into float}
+     | update date {|r| $r.date | into datetime }
+   )
 
-  let totals = ($transactions | group-by unit | items {|k, v| {
-    description: "TOTAL",
-    amount: ($v | get amount | math sum),
-    payee: "",
-    unit: $k
-    date: "",
-  }})
+   # Filter out entries that have been refunded
+   # An entry is considered refunded if there's another entry with the same link and one has the "refund" tag
+   let refunded_links = (
+     $transactions 
+     | where ($it.tags | str contains "refund")
+     | get links
+     | flatten
+     | uniq
+   )
 
-  $transactions | sort-by --reverse date | append $totals  
+   let filtered = (
+     $transactions 
+     | where { |row| not ($row.links in $refunded_links) }
+     | select date tags description amount payee unit
+   )
+
+   let totals = ($filtered | group-by unit | items {|k, v| {
+     description: "TOTAL",
+     amount: ($v | get amount | math sum),
+     payee: "",
+     unit: $k
+     date: "",
+   }})
+
+   $filtered | sort-by --reverse date | append $totals  
 }
 
 # Upcoming bills before next payday
