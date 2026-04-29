@@ -32,6 +32,7 @@ in
     grammars = [
       "nix"
       "bash"
+      "kdl"
       "json"
       "yaml"
       "toml"
