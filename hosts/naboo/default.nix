@@ -31,6 +31,9 @@
     ../../modules/user/home-gui.nix
   ];
 
+  programs.java = {
+    enable = true;
+  };
   sops.defaultSopsFile = ../../secrets/personal.yaml;
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
   sops.age.plugins = [ pkgs.age-plugin-yubikey ];
@@ -91,6 +94,8 @@
   environment.systemPackages = with pkgs; [
     killall
     simple-scan
+    jetbrains.idea
+    kotlin
     ddcutil
     git
     nodejs
