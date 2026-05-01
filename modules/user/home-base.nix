@@ -48,6 +48,8 @@ in
     ruff
     shellcheck
     pyrefly
+    dockerfile-language-server
+    dockerfmt
     tombi
     rust-analyzer
     lldb
