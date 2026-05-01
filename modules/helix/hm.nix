@@ -36,6 +36,7 @@ in
       "json"
       "yaml"
       "toml"
+      "markdown"
       "rust"
       "python"
       "kotlin"
