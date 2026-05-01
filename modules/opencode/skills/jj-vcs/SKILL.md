@@ -15,6 +15,24 @@ Comprehensive workflow for Jujutsu-based projects with git integration.
 - Track operations and undo/recover changes
 - Work with bookmarks (Git branch equivalents)
 
+## Agent Workflow
+
+When making changes to the repo, always follow this pattern:
+
+1. **Before making changes**: create a new empty commit and describe it
+   ```bash
+   jj new
+   jj describe -m "description of what you're about to do"
+   ```
+2. **Make the changes** (edit files, etc.)
+3. **When that set of changes is complete**: create another new empty commit for the next set
+   ```bash
+   jj new
+   jj describe -m "description of next set of changes"
+   ```
+
+Each logical unit of work should be its own commit. Never accumulate unrelated changes in the same commit.
+
 ## Core Concepts
 
 ### Working Copy
@@ -23,7 +41,7 @@ The working copy is where files are checked out for you to interact with. Unlike
 - **Automatic commit snapshots**: jj automatically creates commits when working copy contents change
 - **Implicit file tracking**: Added files are tracked by default; `jj` will auto-track files matching `snapshot.auto-track` config
 - **No explicit `git add`**: You don't need to stage files; jj handles this automatically
-- **File management**: Use `jj file track` to track untracked files, `jj file untrack` to stop tracking
+- **File management**: Use `jj file track`/`jj file untrack` to manage tracked files; see File Operations section for full `jj file` subcommands
 
 The working copy itself is an actual commit with a commit ID, identified by `@` in logs and status output.
 
@@ -96,29 +114,77 @@ jj commit              # Describe current commit AND create new one (combines de
 ### Advanced Content Changes
 
 ```bash
-jj diffedit -r <rev>   # Edit contents of a commit without checking it out
-jj split               # Split a commit into multiple commits
-jj abandon <rev>       # Hide commit and rebase descendants
+jj diffedit -r <rev>              # Edit contents of a commit without checking it out
+jj split                           # Split a commit into multiple commits interactively
+jj abandon <rev>                   # Hide commit and rebase descendants
+jj duplicate <rev>                 # Create a new commit with same content (new change ID)
+jj restore --from <rev> <path>    # Restore specific paths from another revision
+jj restore --from <rev>           # Restore all files from another revision
+jj revert -r <rev>                # Apply the reverse of a revision (like git revert)
+jj absorb                          # Move working copy changes into appropriate ancestor commits
+jj fix                             # Update files with formatting fixes (runs configured fixers)
+jj metaedit                        # Edit metadata (author, committer, etc.) without changing content
+jj simplify-parents                # Remove redundant parent edges from commits
+jj parallelize <rev1> <rev2>      # Make commits siblings instead of parent-child
+jj interdiff -from <rev1> -to <rev2>  # Show diff between the diffs of two revisions
+jj show <rev>                      # Show commit description and full diff
+jj evolog -r <rev>                 # Show how a change evolved (all versions of a change ID)
+```
+
+### Navigation
+
+```bash
+jj next                  # Move working copy to child commit
+jj next --edit           # Move working copy to child commit and edit it
+jj prev                  # Move working copy to parent commit
+jj prev --edit           # Move working copy to parent commit and edit it
+jj arrange               # Interactively rearrange the commit graph
+jj bisect                # Find a bad revision by bisection (like git bisect)
 ```
 
 ### Bookmarks and Tracking
 
 ```bash
-jj bookmark list       # List all bookmarks
-jj bookmark list --all # Show local and remote bookmarks
-jj bookmark track <name> --remote=origin  # Start tracking a remote
-jj bookmark untrack <name> --remote=origin # Stop tracking a remote
-jj bookmark create <name> -r@  # Create bookmark at working copy
-jj bookmark move <name> -r<rev> # Move bookmark to different revision
-jj b c <name> -r@      # Shorthand: bookmark create
-jj b t <name> --remote=origin  # Shorthand: bookmark track
+jj bookmark list                           # List local bookmarks
+jj bookmark list --all                     # Show local and remote bookmarks
+jj bookmark create <name> -r @            # Create bookmark at working copy
+jj bookmark set <name> -r <rev>           # Create or update bookmark by name
+jj bookmark move <name> -r <rev>          # Move existing bookmark to revision
+jj bookmark move --from <rev> --to <rev>  # Move bookmarks matching a revset
+jj bookmark advance <name>                # Advance bookmark to closest descendant
+jj bookmark rename <old> <new>            # Rename a bookmark
+jj bookmark delete <name>                 # Delete bookmark (propagates deletion on push)
+jj bookmark forget <name>                 # Forget bookmark without marking as deleted
+jj bookmark track <name> --remote=origin  # Start tracking a remote bookmark
+jj bookmark untrack <name> --remote=origin # Stop tracking a remote bookmark
+
+# Shorthand aliases (jj b):
+jj b c <name> -r @     # bookmark create
+jj b s <name> -r <rev> # bookmark set
+jj b m <name> -r <rev> # bookmark move
+jj b d <name>          # bookmark delete
+jj b t <name> --remote=origin  # bookmark track
 ```
 
 ### Rebasing and Conflicts
 
 ```bash
-jj rebase -d <dest>           # Rebase working copy onto <dest>
-jj rebase -s <src> -o <dest>  # Rebase <src> and descendants onto <dest>
+# Specifying WHAT to rebase (pick one):
+jj rebase -o <dest>            # Rebase working copy branch onto <dest> (default: -b @)
+jj rebase -b <rev> -o <dest>  # Rebase entire branch containing <rev> onto <dest>
+jj rebase -s <src> -o <dest>  # Rebase <src> and all descendants onto <dest>
+jj rebase -r <rev> -o <dest>  # Rebase only <rev> (fill hole by rebasing its descendants onto its parents)
+
+# Specifying WHERE to rebase (pick one):
+# -o / --onto (alias: -d)      Rebase onto target; existing descendants of target unaffected
+# -A / --insert-after          Insert after target; target's descendants rebase onto the result
+# -B / --insert-before         Insert before target; target and descendants rebase onto the result
+
+# Examples:
+jj rebase -s <src> -o <dest>  # Move <src> chain onto <dest>
+jj rebase -r <rev> -A <after> # Insert <rev> after <after>, descendants follow
+jj rebase -r <rev> -B <before># Insert <rev> before <before>
+
 jj resolve                     # Use external merge tool to resolve conflicts
 jj workspace update-stale      # Update working copy if it becomes stale
 ```
@@ -126,11 +192,24 @@ jj workspace update-stale      # Update working copy if it becomes stale
 ### Git Integration
 
 ```bash
-jj git clone <url>           # Clone a Git repo
+jj git clone <url>             # Clone a Git repo (colocated by default)
+jj git clone --no-colocate <url>  # Clone without colocation (hides .git inside .jj)
+jj git init                  # Create a new Git-backed repo (colocated by default)
+jj git init --no-colocate    # Create without colocation
 jj git fetch                 # Fetch from default remote
 jj git fetch --remote origin # Fetch from specific remote
-jj git push                 # Push tracked bookmarks to remote (not "jj push")
-jj git push --bookmark main   # Push specific bookmark
+jj git push                  # Push tracked bookmarks to remote (not "jj push")
+jj git push --bookmark main  # Push specific bookmark
+jj git export                # Update underlying Git repo with jj changes
+jj git import                # Update jj repo with changes made in underlying Git repo
+jj git remote add <name> <url>    # Add a Git remote
+jj git remote remove <name>       # Remove a Git remote
+jj git remote rename <old> <new>  # Rename a Git remote
+jj git remote list                # List Git remotes
+jj git root                            # Show the underlying Git directory
+jj git colocation status               # Show current colocation status
+jj git colocation enable               # Convert to colocated repo (jj + git in same dir)
+jj git colocation disable              # Convert to non-colocated repo (.git hidden in .jj)
 
 # Move bookmark along with working copy (before pushing)
 jj bookmark move --from "heads(::@- & bookmarks())" --to "@-"
@@ -140,10 +219,15 @@ jj bookmark move --from "heads(::@- & bookmarks())" --to "@-"
 ### Operation Log (Undo/Redo)
 
 ```bash
-jj op log                     # Show history of all operations
-jj undo                       # Undo the last operation
-jj undo <op-hash>           # Undo a specific operation
-jj log --at-op=<op-hash>    # View repo state after specific operation
+jj op log                        # Show history of all operations
+jj op show <op-hash>             # Show changes made by a specific operation
+jj op diff <op1> <op2>           # Compare repo state between two operations
+jj op restore <op-hash>          # Restore repo to state after given operation
+jj op revert <op-hash>           # Create a new operation that reverts an earlier one
+jj op abandon <op-hash>          # Abandon operation history (garbage collection)
+jj undo                          # Undo the last operation
+jj redo                          # Redo the most recently undone operation
+jj log --at-op=<op-hash>         # View repo state at a specific operation
 ```
 
 ## Understanding Output
@@ -219,8 +303,8 @@ jj undo
 ### Fixing Mistakes
 
 ```bash
-# Oops, committed to the wrong parent?
-jj rebase -d main              # Move working copy to main
+  # Oops, committed to the wrong parent?
+jj rebase -o main              # Move working copy branch onto main
 
 # Want to split a commit into two?
 jj edit <commit>               # Check out the commit
@@ -318,48 +402,68 @@ jj squash -i <source>   # Interactive: choose which hunks to move
 jj squash <source>      # Move everything to parent
 ```
 
-### Keep Working Directory Clean
+### File Operations
 
 ```bash
-# Track files properly
-jj file track <path>    # Start tracking untracked file
-
-# Ignore files
-# Add to .gitignore, then:
-jj file untrack <path>  # Stop tracking after gitignoring
+jj file list [<path>]             # List files in working copy (or a revision)
+jj file list -r <rev> [<path>]    # List files at a specific revision
+jj file show <path>               # Print file contents in working copy
+jj file show -r <rev> <path>      # Print file contents at a specific revision
+jj file search <pattern>          # Search for content in files
+jj file search -r <rev> <pattern> # Search in a specific revision
+jj file chmod x <path>            # Set executable bit on a file
+jj file chmod n <path>            # Remove executable bit from a file
+jj file track <path>              # Start tracking an untracked file
+jj file untrack <path>            # Stop tracking a file (after gitignoring it)
+jj file annotate <path>           # Show which change introduced each line (like git blame)
+jj file annotate -r <rev> <path>  # Annotate at a specific revision
 ```
 
-## Stale Working Copy
+## Workspaces
 
-If your working copy becomes stale (operations happened in another workspace):
+Workspaces allow multiple working copies of the same repo (like `git worktree`):
 
 ```bash
-jj workspace update-stale
+jj workspace list                  # List all workspaces
+jj workspace root                  # Show root of current workspace
+jj workspace add <path>            # Add a new workspace at <path>
+jj workspace rename <new-name>     # Rename the current workspace
+jj workspace forget <name>         # Stop tracking a workspace's working-copy commit
+jj workspace update-stale          # Update working copy if it becomes stale
 ```
 
-This can happen when:
+A working copy becomes stale when:
 - Another workspace modified your working-copy commit
 - An operation failed midway
 - Storage backend lost operation history
 
-## Configuration Tips
+## Tags
 
-### Set Default Editor
+```bash
+jj tag list                        # List all tags
+jj tag set <name> -r <rev>         # Create or update a tag
+jj tag delete <name>               # Delete a tag
+```
+
+## Configuration
+
+```bash
+jj config list                             # List all config variables and values
+jj config list --user                      # List user-level config
+jj config get <key>                        # Get a specific config value
+jj config set --user <key> <value>         # Set a user-level config value
+jj config unset --user <key>               # Unset a user-level config value
+jj config path --user                      # Print path to user config file
+jj config edit --user                      # Open user config file in $EDITOR
+```
+
+### Common Config Examples
 
 ```bash
 jj config set --user ui.editor "vim"
-```
-
-### Set Default Diff Editor
-
-```bash
 jj config set --user ui.diff-editor "meld"
-```
-
-### Auto-track Bookmarks from Remote
-
-```bash
-jj config set --user remotes.origin.auto-track-bookmarks "*"
+jj config set --user user.name "Your Name"
+jj config set --user user.email "you@example.com"
 ```
 
 ## Differences from Git
