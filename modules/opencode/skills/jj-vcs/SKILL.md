@@ -101,6 +101,7 @@ jj new <rev>           # Create new commit on top of <rev>
 jj edit <rev>          # Resume editing a commit in working copy
 jj squash              # Squash working copy into parent commit
 jj squash <rev>        # Squash <rev> into its parent
+jj squash --from <revset> --into <dest>  # Squash all commits in revset into <dest>
 jj squash -i           # Interactive squash (choose which changes to move)
 jj commit              # Describe current commit AND create new one (combines describe + new)
 ```
