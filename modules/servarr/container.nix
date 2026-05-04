@@ -89,13 +89,13 @@
               pkgs.gawk
             ];
             rotateScript = ''
-              current_entry=$(mullvad relay get | grep "Multihop entry:" | awk '{print $NF}')
-              current_exit=$(mullvad relay get | grep "Location:" | awk '{print $NF}')
+              current_entry=$(mullvad relay get | grep "Entry location" | awk '{print $NF}')
+              current_exit=$(mullvad relay get | grep "^Location" | awk '{print $NF}')
 
               entry=$(echo ${lib.concatStringsSep " " countries} | tr ' ' '\n' | grep -v "$current_entry" | shuf -n1)
               exit=$(echo ${lib.concatStringsSep " " countries} | tr ' ' '\n' | grep -v -e "$entry" -e "$current_exit" | shuf -n1)
 
-              mullvad relay set tunnel wireguard entry location "$entry"
+              mullvad relay set entry location "$entry"
               mullvad relay set location "$exit"
               mullvad connect --wait
             '';
@@ -123,12 +123,11 @@
                   mullvad account login "$(cat /run/secrets/mullvad/account)"
                 fi
 
-                mullvad relay set tunnel-protocol wireguard
-                mullvad relay set tunnel wireguard --use-multihop on
+                mullvad relay set multihop on
                 mullvad lan set allow
                 mullvad auto-connect set on
                 mullvad lockdown-mode set on
-                mullvad tunnel set wireguard --daita on
+                mullvad tunnel set daita on
 
                 ${rotateScript}
               '';
