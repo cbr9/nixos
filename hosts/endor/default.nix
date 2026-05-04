@@ -36,8 +36,6 @@
     ../../modules/nix/nix.nix
     ../../modules/restic
     ../../modules/syncthing
-    ../../modules/adguardhome
-    ../../modules/home-assistant
   ];
 
   sops.defaultSopsFile = ../../secrets/personal.yaml;
