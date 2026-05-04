@@ -9,6 +9,9 @@
       default_config = { };
     };
     openFirewall = true;
+    customComponents = with pkgs.home-assistant-custom-components; [
+      dreo
+    ];
     extraComponents = [
       "tplink_tapo"
       "tplink"
