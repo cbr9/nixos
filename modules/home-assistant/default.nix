@@ -9,6 +9,28 @@
       default_config = { };
     };
     openFirewall = true;
+    extraComponents = [
+      "tplink_tapo"
+      "tplink"
+      "switchbot"
+      "emulated_kasa"
+      "tuya"
+      "google"
+      "androidtv_remote"
+      "androidtv"
+      "google_assistant"
+      "google_assistant_sdk"
+      "group"
+    ];
+    extraPackages =
+      python3Packages: with python3Packages; [
+        switchbot-api
+        plugp100
+        pychromecast
+        pytapo
+        gtts
+        pymetno
+      ];
   };
 
   environment.systemPackages = with pkgs; [
