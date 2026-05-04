@@ -65,7 +65,6 @@
 
         # ── Mullvad VPN ────────────────────────────────────────────────
         services.mullvad-vpn.enable = true;
-        environment.systemPackages = [ pkgs.mullvad-vpn ];
         services.resolved.enable = true;
 
         # ── Mullvad setup & rotation ─────────────────────────────────
