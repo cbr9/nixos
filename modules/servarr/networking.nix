@@ -13,7 +13,7 @@ in
   ];
 
   # Only allow the web UI ports from the container bridge and Tailscale.
-  networking.firewall.interfaces.br-media.allowedTCPPorts = webPorts;
+  networking.firewall.interfaces.br-media.allowedTCPPorts = webPorts ++ [ 8096 ];
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = webPorts ++ [ 8096 ];
 
   # Allow DNAT'd traffic to traverse the host between Tailscale and
