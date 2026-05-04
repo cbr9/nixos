@@ -19,6 +19,8 @@
     ../../modules/netdata
     ../../modules/mealie
     ../../modules/networking
+    ../../modules/home-assistant
+    # ../../modules/adguardhome
   ];
 
   wifi = {
