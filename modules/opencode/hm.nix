@@ -34,7 +34,6 @@
     $env.CONTEXT7_API_KEY = (open ${config.sops.secrets."context7/api-key".path} | str trim)
   '';
 
-
   programs.opencode = {
     enable = true;
     package = pkgs.master.opencode;
@@ -45,7 +44,7 @@
         bash = "ask";
       };
       plugin = [
-        "@tarquinen/opencode-dcp@latest"
+        # "@tarquinen/opencode-dcp@latest"
         "@mohak34/opencode-notifier@latest"
       ];
     };

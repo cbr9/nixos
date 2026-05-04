@@ -2,19 +2,26 @@
   config,
   lib,
   pkgs,
-  inputs,
   flakePath,
   ...
 }:
 let
   flake = "(builtins.getFlake \"${flakePath}\")";
-  pinnedPkgs = import inputs.nixpkgs-pinned { system = pkgs.stdenv.hostPlatform.system; };
 in
 {
   sops = {
     defaultSopsFile = ../../secrets/work.yaml;
     age.keyFile = "/home/cabero/.config/sops/age/keys.txt";
   };
+
+  # kamino runs Linux without systemd, so sops-nix's default activation
+  # (which delegates to systemctl) silently skips secret decryption. Override
+  # it to run sops-install-secrets directly on every home-manager activation.
+  home.activation.sops-nix = lib.mkForce (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      ${builtins.head config.systemd.user.services.sops-nix.Service.ExecStart}
+    ''
+  );
 
   imports = [
     ../../modules/work/fish.nix
@@ -26,7 +33,7 @@ in
     homeDirectory = "/home/cabero";
     stateVersion = "26.05";
 
-    packages = [ pinnedPkgs.uv ];
+    packages = [ pkgs.uv ];
   };
 
   programs = {

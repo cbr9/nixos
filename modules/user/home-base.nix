@@ -1,11 +1,7 @@
 {
   pkgs,
-  inputs,
   ...
 }:
-let
-  pinnedPkgs = import inputs.nixpkgs-pinned { system = pkgs.stdenv.hostPlatform.system; };
-in
 {
   home.shellAliases = {
     "wormhole" = "wormhole-rs";
@@ -54,6 +50,6 @@ in
     rust-analyzer
     lldb
     tinymist
-    pinnedPkgs.uv
+    uv
   ];
 }
