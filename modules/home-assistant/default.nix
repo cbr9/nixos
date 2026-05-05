@@ -23,6 +23,8 @@
       "androidtv"
       "google_assistant"
       "google_assistant_sdk"
+      "otbr"
+      "ipp"
       "group"
     ];
     extraPackages =
