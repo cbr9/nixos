@@ -44,7 +44,7 @@
         bash = "ask";
       };
       plugin = [
-        # "@tarquinen/opencode-dcp@latest"
+        "@tarquinen/opencode-dcp@latest"
         "@mohak34/opencode-notifier@latest"
       ];
     };
