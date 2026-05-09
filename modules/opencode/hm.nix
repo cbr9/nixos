@@ -69,6 +69,9 @@
 
     settings = {
       permission = {
+        external_directory = {
+          "~/Code/nixos/**" = "allow";
+        };
         edit = "ask";
         bash = {
           "*" = "ask";
