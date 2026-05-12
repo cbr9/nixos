@@ -106,6 +106,7 @@
     openssl
     libnotify
     pkg-config
+    gnome-clocks
     pavucontrol
     gamescope
     nautilus
