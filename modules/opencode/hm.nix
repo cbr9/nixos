@@ -153,9 +153,10 @@
         };
       };
       plugin = [
-        "@tarquinen/opencode-dcp@latest"
-        "@mohak34/opencode-notifier@latest"
+        "@tarquinen/opencode-dcp@3.1.12"
+        "@mohak34/opencode-notifier@0.2.5"
         "opencode-pty"
+        "opencode-websearch-cited@1.2.0"
       ];
     };
     web = {
