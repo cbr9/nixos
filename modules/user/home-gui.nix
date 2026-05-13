@@ -8,7 +8,7 @@
 let
   guiPackages = with pkgs; [
     vscode
-    zotero
+    # zotero
     spotify
     keymapp
     obsidian
