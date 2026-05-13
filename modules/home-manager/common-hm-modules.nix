@@ -4,7 +4,6 @@
   ../atuin/hm.nix
   ../bottom/hm.nix
   ../opencode/hm.nix
-  ../espanso/hm.nix
   ../direnv/hm.nix
   ../helix/hm.nix
   ../nh/hm.nix
