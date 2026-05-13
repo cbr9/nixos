@@ -155,6 +155,7 @@
       plugin = [
         "@tarquinen/opencode-dcp@latest"
         "@mohak34/opencode-notifier@latest"
+        "opencode-pty"
       ];
     };
     web = {
