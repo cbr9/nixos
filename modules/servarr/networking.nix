@@ -1,6 +1,8 @@
 { pkgs, webPorts }:
 let
   webPortsList = builtins.concatStringsSep ", " (map toString webPorts);
+  # qBittorrent runs inside the container; the rest run on the host.
+  containerPort = 8080;
 in
 {
   # Create a bridge for the container network.
@@ -13,8 +15,8 @@ in
   ];
 
   # Only allow the web UI ports from the container bridge and Tailscale.
-  networking.firewall.interfaces.br-media.allowedTCPPorts = webPorts ++ [ 8096 ];
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = webPorts ++ [ 8096 ];
+  networking.firewall.interfaces.br-media.allowedTCPPorts = webPorts;
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = webPorts;
 
   # Allow DNAT'd traffic to traverse the host between Tailscale and
   # the container bridge, and permit established return traffic back.
@@ -58,7 +60,6 @@ in
     };
   };
 
-  # Forward host ports to the container's web UIs via Tailscale only.
   networking.nftables = {
     enable = true;
     tables.media-forward = {
@@ -66,8 +67,13 @@ in
       content = ''
         chain prerouting {
           type nat hook prerouting priority dstnat;
-          iifname "tailscale0" tcp dport { ${webPortsList} } dnat to 10.100.0.2
+          # Only qBittorrent lives in the container; DNAT its port there.
+          # Host services (Sonarr, Radarr, etc.) bind to 0.0.0.0 and are
+          # reached directly via the tailscale0 allowedTCPPorts firewall rule.
+          iifname "tailscale0" tcp dport ${toString containerPort} dnat to 10.100.0.2
         }
+
+
       '';
     };
   };

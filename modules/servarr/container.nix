@@ -5,8 +5,6 @@
   mediaUid,
   mediaGid,
   webPorts,
-  qbittorrentPasswordKey,
-  qbittorrentUsernameKey,
   ...
 }:
 {
@@ -16,7 +14,6 @@
     hostBridge = "br-media";
     enableTun = true;
 
-    # Bind-mount data and secrets.
     bindMounts = {
       "/data/media" = {
         hostPath = "/data/media";
@@ -26,14 +23,7 @@
         hostPath = config.sops.secrets."mullvad/account".path;
         isReadOnly = true;
       };
-      "/run/secrets/qbittorrent/password" = {
-        hostPath = config.sops.secrets.${qbittorrentPasswordKey}.path;
-        isReadOnly = true;
-      };
-      "/run/secrets/qbittorrent/username" = {
-        hostPath = config.sops.secrets.${qbittorrentUsernameKey}.path;
-        isReadOnly = true;
-      };
+
     };
     config =
       {
@@ -126,10 +116,9 @@
                 mullvad relay set multihop on
                 mullvad lan set allow
                 mullvad auto-connect set on
-                mullvad lockdown-mode set on
-                mullvad tunnel set daita on
-
+                mullvad lockdown-mode set off
                 ${rotateScript}
+                mullvad lockdown-mode set on
               '';
             };
 
@@ -142,47 +131,8 @@
               script = rotateScript;
             };
 
-            # ── Ensure all media services start after VPN is up ─────────
-            sonarr.after = [ "mullvad-setup.service" ];
-            sonarr.wants = [ "mullvad-setup.service" ];
-            radarr.after = [ "mullvad-setup.service" ];
-            radarr.wants = [ "mullvad-setup.service" ];
-            prowlarr.after = [ "mullvad-setup.service" ];
-            prowlarr.wants = [ "mullvad-setup.service" ];
-            seerr.after = [ "mullvad-setup.service" ];
-            seerr.wants = [ "mullvad-setup.service" ];
             qbittorrent.after = [ "mullvad-setup.service" ];
             qbittorrent.wants = [ "mullvad-setup.service" ];
-            qbittorrent.preStart = lib.mkAfter ''
-              conf="/data/media/qbittorrent/qBittorrent/config/qBittorrent.conf"
-              hash=$(cat /run/secrets/${qbittorrentPasswordKey})
-              user=$(cat /run/secrets/${qbittorrentUsernameKey})
-              if [ -f "$conf" ]; then
-                ${pkgs.gnused}/bin/sed -i "s|^WebUI\\\\Username=.*|WebUI\\\\Username=$user|" "$conf"
-                if ${pkgs.gnugrep}/bin/grep -q "^WebUI\\\\Password_PBKDF2=" "$conf"; then
-                  ${pkgs.gnused}/bin/sed -i "s|^WebUI\\\\Password_PBKDF2=.*|WebUI\\\\Password_PBKDF2=$hash|" "$conf"
-                else
-                  ${pkgs.gnused}/bin/sed -i "/^WebUI\\\\Username=/a WebUI\\\\Password_PBKDF2=$hash" "$conf"
-                fi
-              fi
-            '';
-            bazarr.after = [ "mullvad-setup.service" ];
-            bazarr.wants = [ "mullvad-setup.service" ];
-            lidarr.after = [ "mullvad-setup.service" ];
-            lidarr.wants = [ "mullvad-setup.service" ];
-
-            prowlarr.serviceConfig = {
-              DynamicUser = lib.mkForce false;
-              User = lib.mkForce mediaUser;
-              Group = lib.mkForce mediaGroup;
-              ExecStart = lib.mkForce "${lib.getExe pkgs.prowlarr} -nobrowser -data=${config.services.prowlarr.dataDir}";
-            };
-            seerr.serviceConfig = {
-              DynamicUser = lib.mkForce false;
-              User = lib.mkForce mediaUser;
-              Group = lib.mkForce mediaGroup;
-              ReadWritePaths = [ "/data/media/jellyseerr" ];
-            };
           };
 
         systemd.timers.mullvad-rotate = {
@@ -194,20 +144,10 @@
           };
         };
 
-        # ── Ensure data directories exist inside the container ─────────
         systemd.tmpfiles.rules = [
           "d /data/media 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/sonarr 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/radarr 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/bazarr 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/movies 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/tv 0755 ${mediaUser} ${mediaGroup} -"
           "d /data/media/downloads 0755 ${mediaUser} ${mediaGroup} -"
           "d /data/media/downloads/.incomplete 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/lidarr 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/music 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/prowlarr 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/jellyseerr 0755 ${mediaUser} ${mediaGroup} -"
           "d /data/media/qbittorrent 0755 ${mediaUser} ${mediaGroup} -"
         ];
 
@@ -219,45 +159,6 @@
           isSystemUser = true;
           home = "/var/lib/${mediaUser}";
           createHome = true;
-        };
-
-        # ── Media services ─────────────────────────────────────────────
-        services.sonarr = {
-          enable = true;
-          dataDir = "/data/media/sonarr";
-          user = mediaUser;
-          group = mediaGroup;
-        };
-
-        services.lidarr = {
-          enable = true;
-          dataDir = "/data/media/lidarr";
-          user = mediaUser;
-          group = mediaGroup;
-        };
-
-        services.radarr = {
-          enable = true;
-          dataDir = "/data/media/radarr";
-          user = mediaUser;
-          group = mediaGroup;
-        };
-
-        services.prowlarr = {
-          enable = true;
-          dataDir = "/data/media/prowlarr";
-        };
-
-        services.seerr = {
-          enable = true;
-          configDir = "/data/media/jellyseerr";
-        };
-
-        services.bazarr = {
-          enable = true;
-          user = mediaUser;
-          group = mediaGroup;
-          dataDir = "/data/media/bazarr";
         };
 
         services.qbittorrent = {
@@ -276,7 +177,8 @@
               QueueingSystemEnabled = false;
             };
             Preferences.WebUI = {
-              Username = "placeholder";
+              Username = "cabero";
+              Password_PBKDF2 = "__QBITTORRENT_PASSWORD_PBKDF2__";
             };
             Preferences.Downloads = {
               SavePath = "/data/media/downloads";
