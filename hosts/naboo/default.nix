@@ -105,6 +105,7 @@
     nodejs
     wget
     openssl
+    zotero
     libnotify
     pkg-config
     gnome-clocks
