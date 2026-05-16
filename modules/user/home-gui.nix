@@ -17,17 +17,12 @@ let
 
   linuxPackages = with pkgs; [
     appimage-run
-    qalculate-gtk
     gparted
     loupe
     playerctl
     vlc
-    jellyfin-desktop
     adwaita-icon-theme
     google-chrome
-    firefox
-    anki-bin
-    webtorrent_desktop
     snapshot
   ];
 
