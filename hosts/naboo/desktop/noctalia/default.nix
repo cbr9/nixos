@@ -7,7 +7,7 @@
       inputs.noctalia.homeModules.default
     ];
 
-    programs.noctalia-shell = {
+    programs.noctalia = {
       enable = true;
       settings = {
         appLauncher = {
@@ -622,21 +622,21 @@
           wallhavenSorting = "relevance";
           wallpaperChangeMode = "random";
         };
-      };
-      plugins = {
-        sources = [
-          {
-            enabled = true;
-            name = "Official Noctalia Plugins";
-            url = "https://github.com/noctalia-dev/noctalia-plugins";
-          }
-        ];
-        states = {
-          tailscale = {
-            enabled = true;
-            sourceUrl = "https://github.com/noctalia-dev/noctalia-plugins";
-          };
-        };
+        # plugins = {
+        #   sources = [
+        #     {
+        #       enabled = true;
+        #       name = "Official Noctalia Plugins";
+        #       url = "https://github.com/noctalia-dev/noctalia-plugins";
+        #     }
+        #   ];
+        #   states = {
+        #     tailscale = {
+        #       enabled = true;
+        #       sourceUrl = "https://github.com/noctalia-dev/noctalia-plugins";
+        #     };
+        #   };
+        # };
       };
     };
   };
