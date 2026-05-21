@@ -8,8 +8,8 @@ let
   themesSrc = pkgs.fetchFromGitHub {
     owner = "vic";
     repo = "tinted-jjui";
-    rev = "main";
-    hash = "sha256-iPo7zAsd57NR5kXUdtNG06ziQti9XkI/3TisZ9eYmQw=";
+    rev = "8a71af48a44dd14983d470b048df8c68c4114a9b";
+    hash = "sha256-pVBVOj2Td+RQDI8MkRbeR4H/EXYYbRXkJZBM8KiC7tE=";
   };
 in
 {
