@@ -22,37 +22,37 @@ in
     ./settings.nix
   ];
 
-  options.programs.helix.grammars = lib.mkOption {
-    type = lib.types.listOf lib.types.str;
-    default = [ ];
-    description = "Tree-sitter grammars to include in the helix build.";
-  };
+  # options.programs.helix.grammars = lib.mkOption {
+  #   type = lib.types.listOf lib.types.str;
+  #   default = [ ];
+  #   description = "Tree-sitter grammars to include in the helix build.";
+  # };
 
   config.programs.helix = {
-    grammars = [
-      "nix"
-      "bash"
-      "kdl"
-      "json"
-      "yaml"
-      "toml"
-      "markdown"
-      "rust"
-      "python"
-      "kotlin"
-      "dockerfile"
-      "nu"
-      "beancount"
-      "jjdescription"
-      "jjrevset"
-      "jjtemplate"
-    ];
+    # grammars = [
+    #   "nix"
+    #   "bash"
+    #   "kdl"
+    #   "json"
+    #   "yaml"
+    #   "toml"
+    #   "markdown"
+    #   "rust"
+    #   "python"
+    #   "kotlin"
+    #   "dockerfile"
+    #   "nu"
+    #   "beancount"
+    #   "jjdescription"
+    #   "jjrevset"
+    #   "jjtemplate"
+    # ];
 
     enable = true;
     defaultEditor = true;
-    extraPackages = [ jupyterReplSend ];
-    package = pkgs.helix.override {
-      includeGrammarIf = gram: lib.elem gram.name config.programs.helix.grammars;
-    };
+    # extraPackages = [ jupyterReplSend ];
+    # package = pkgs.helix.override {
+    #   includeGrammarIf = gram: lib.elem gram.name config.programs.helix.grammars;
+    # };
   };
 }

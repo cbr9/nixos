@@ -36,7 +36,6 @@
 
   programs.opencode = {
     enable = true;
-    package = pkgs.master.opencode;
     enableMcpIntegration = true;
     context = ''
       # Version Control

@@ -1,6 +1,6 @@
 { inputs, pkgs, ... }:
 {
-  home.packages = [ inputs.jj-starship.packages.${pkgs.system}.jj-starship ];
+  home.packages = [ pkgs.jj-starship ];
 
   programs.starship = {
     enable = true;

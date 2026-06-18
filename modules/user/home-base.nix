@@ -14,12 +14,11 @@
     dysk
     dua
     sox
-    ffmpeg
+    stable.ffmpeg
     cmake
     fd
     ouch
     ripgrep
-    magic-wormhole-rs
     sd
     mosh
     watchexec
@@ -46,7 +45,7 @@
     pyrefly
     dockerfile-language-server
     dockerfmt
-    tombi
+    # tombi
     rust-analyzer
     lldb
     tinymist

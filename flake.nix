@@ -3,6 +3,7 @@
     nixpkgs.url = "nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "nixpkgs/nixos-25.11";
     nixpkgs-master.url = "nixpkgs/master";
+    nixpkgs-staging.url = "nixpkgs/staging-nixos";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -42,6 +43,10 @@
       url = "github:noctalia-dev/noctalia-shell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nixos-lima = {
+      url = "github:nixos-lima/nixos-lima";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -74,6 +79,14 @@
         exegol = mkNixOSHost {
           system = "x86_64-linux";
           hostname = "exegol";
+        };
+        # Lima VM on macOS host. Same module set as the other Linux hosts
+        # (common-system-modules + home-manager + sops-nix + work) plus the
+        # nixos-lima upstream module for cloud-init / lima-guestagent.
+        tatooine = mkNixOSHost {
+          system = "aarch64-linux";
+          hostname = "tatooine";
+          extraModules = [ inputs.nixos-lima.nixosModules.lima ];
         };
       };
 
