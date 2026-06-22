@@ -18,6 +18,11 @@
 
   services.openssh.enable = true;
   security.sudo.wheelNeedsPassword = false;
+  programs.nix-ld.enable = true;
+
+  environment.variables = {
+    SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
+  };
 
   # modules/work/shared.nix uses builtins.fetchGit against the private
   # work-claude-plugins repo. fetchGit uses libgit2 internally, which only
@@ -48,7 +53,10 @@
   fileSystems."/home/cabero.guest" = {
     device = "/mnt/lima-tatooine-persistence/home";
     fsType = "none";
-    options = [ "bind" "noatime" ];
+    options = [
+      "bind"
+      "noatime"
+    ];
     depends = [ "/mnt/lima-tatooine-persistence" ];
   };
   fileSystems."/" = {
@@ -111,17 +119,16 @@
   # Match modules/user/default.nix's default homeDirectory to lima's reality.
   home-manager.users.cabero.home.homeDirectory = lib.mkForce "/home/cabero.guest";
 
-  # Reuse the Mac's age key (mounted in via Lima's home mount) so sops-nix
-  # can decrypt secrets/personal.yaml — needed because modules/opencode/hm.nix
-  # declares sops.secrets."context7/api-key" and that module is loaded for
-  # every HM user via common-hm-modules. The file lives under
-  # ~/Library/Application Support and is owned 0600 by cabero on the Mac,
-  # which round-trips correctly through 9p (uid 502 inside the VM).
+  # Use the age key derived from the VM's SSH host key. The private key is
+  # stored at ~/.config/sops/age/keys.txt and was derived via ssh-to-age.
+  # tatooine's public key is already a recipient in both personal.yaml and
+  # work.yaml, so no virtiofs dependency on the Mac key is needed.
   home-manager.users.cabero.sops.age.keyFile =
-    "/Users/cabero/Library/Application Support/sops/age/keys.txt";
+    "${config.home-manager.users.cabero.home.homeDirectory}/.config/sops/age/keys.txt";
 
   environment.systemPackages = with pkgs; [
     alsa-utils
+    gnumake
     pulseaudio
     pulsemixer
     wireplumber

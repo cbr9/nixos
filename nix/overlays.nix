@@ -16,5 +16,5 @@
   })
 
   # App overlays
-  # inputs.helix.overlays.default
+  inputs.helix.overlays.default
 ]
