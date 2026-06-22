@@ -131,6 +131,7 @@
     gnumake
     pulseaudio
     pulsemixer
+    jq
     wireplumber
     # Ghostty terminfo so TUIs work over `limactl shell` from a Ghostty host.
     ghostty.terminfo
