@@ -10,14 +10,14 @@
     plugin = {
       prepend_fetchers = [
         {
-          id = "git";
-          name = "*";
+          url = "*";
           run = "git";
+          group = "git";
         }
         {
-          id = "git";
-          name = "*/";
+          url = "*/";
           run = "git";
+          group = "git";
         }
       ];
     };
@@ -61,7 +61,7 @@
 
         # Multiple editers for a single rule
         {
-          name = "*.html";
+          url = "*.html";
           use = [
             "browser"
             "edit"
@@ -87,19 +87,19 @@
           use = "edit";
         }
         {
-          name = "*.toml";
+          url = "*.toml";
           use = "edit";
         }
         {
-          name = "*.xml";
+          url = "*.xml";
           use = "edit";
         }
         {
-          name = "*.txt";
+          url = "*.txt";
           use = "edit";
         }
         {
-          name = "*.nu";
+          url = "*.nu";
           use = "edit";
         }
       ];
