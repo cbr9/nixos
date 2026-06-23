@@ -3,16 +3,16 @@
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
-    matchBlocks = {
+    settings = {
       naboo = {
-        user = "cabero";
-        hostname = "naboo";
-        forwardAgent = true;
+        User = "cabero";
+        HostName = "naboo";
+        ForwardAgent = true;
       };
       endor = {
-        user = "cabero";
-        hostname = "endor";
-        forwardAgent = true;
+        User = "cabero";
+        HostName = "endor";
+        ForwardAgent = true;
       };
     };
   };
