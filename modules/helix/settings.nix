@@ -125,6 +125,7 @@
           "spinner"
         ];
         right = [
+          "code-action-hint"
           "read-only-indicator"
           "version-control"
           "selections"
