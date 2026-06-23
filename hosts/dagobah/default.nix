@@ -95,17 +95,4 @@
   environment.systemPath = [
     "/opt/homebrew/bin"
   ];
-  homebrew = {
-    enable = true;
-    onActivation = {
-      autoUpdate = true;
-      cleanup = "zap"; # Remove unlisted casks/formulae
-    };
-    casks = [
-      "rectangle" # Window management
-      "google-chrome"
-      "firefox"
-      "vlc"
-    ];
-  };
 }

@@ -6,7 +6,8 @@
   ...
 }:
 let
-  guiPackages = with pkgs; [
+  # GUI apps that produce .app bundles — excluded on Darwin (managed via Homebrew casks instead)
+  guiPackages = with pkgs; lib.optionals (!isDarwin) [
     vscode
     # zotero
     spotify
@@ -31,10 +32,7 @@ let
   ];
 
   darwinPackages = with pkgs; [
-    raycast
-    pixi
-    alt-tab-macos
-    betterdisplay
+    pixi # CLI tool — no .app bundle
   ];
 in
 {
@@ -47,4 +45,5 @@ in
   };
   home.packages =
     guiPackages ++ lib.optionals isLinux linuxPackages ++ lib.optionals isDarwin darwinPackages;
+
 }

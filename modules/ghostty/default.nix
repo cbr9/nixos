@@ -16,7 +16,9 @@
       enableFishIntegration = true;
       enableBashIntegration = true;
       enableZshIntegration = true;
-      package = if isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
+      # On Darwin, Ghostty is managed via Homebrew cask to avoid the App Management
+      # permission requirement (blocked by MDM). Config is still managed here.
+      package = if isDarwin then null else pkgs.ghostty;
 
       settings = {
         theme = "Gruvbox Dark";
