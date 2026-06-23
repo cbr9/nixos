@@ -5,7 +5,6 @@ keys:
   - &toadfish age1c0pl95yhg3yg2cncy58cxeaz7xperyg2f9w335e6zjl75nc9r97s7jvq86
   - &yubikey-loose age1yubikey1qt7jk8ycsavsr34gvm48ep3sw6m2zwh94lyjf5vhqw33k5l67cc9wc24l0q
   - &yubikey-keychain age1yubikey1qv92ksxjkx4j2nyluhnha97rp34p47jhzzmmmp2qsep65vrl97ue5vrujnc
-  - &tatooine age1walfvaenrggwu25vnwqc9kmtyxs7zt8tyfduf209fmz0s5t5egps3u2c6a
 creation_rules:
   - path_regex: secrets/personal\.yaml$
     key_groups:
@@ -13,7 +12,6 @@ creation_rules:
           - *endor
           - *naboo
           - *dagobah
-          - *tatooine
           - *yubikey-loose
           - *yubikey-keychain
   - path_regex: secrets/work\.yaml$
@@ -21,6 +19,5 @@ creation_rules:
       - age:
           - *dagobah
           - *toadfish
-          - *tatooine
           - *yubikey-loose
           - *yubikey-keychain

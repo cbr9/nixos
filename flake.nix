@@ -80,14 +80,6 @@
           system = "x86_64-linux";
           hostname = "exegol";
         };
-        # Lima VM on macOS host. Same module set as the other Linux hosts
-        # (common-system-modules + home-manager + sops-nix + work) plus the
-        # nixos-lima upstream module for cloud-init / lima-guestagent.
-        tatooine = mkNixOSHost {
-          system = "aarch64-linux";
-          hostname = "tatooine";
-          extraModules = [ inputs.nixos-lima.nixosModules.lima ];
-        };
       };
 
       darwinConfigurations = {
