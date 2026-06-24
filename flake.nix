@@ -38,13 +38,8 @@
       url = "github:homebrew/homebrew-cask";
       flake = false;
     };
-    jj-starship.url = "github:dmmulroy/jj-starship";
     noctalia = {
       url = "github:noctalia-dev/noctalia-shell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nixos-lima = {
-      url = "github:nixos-lima/nixos-lima";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
