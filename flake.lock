@@ -39,11 +39,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1782203122,
-        "narHash": "sha256-H7+UJPo2r+dcc9Y+vTlcx6Gt8oiyTTki7IZyAk3VTlg=",
+        "lastModified": 1782281189,
+        "narHash": "sha256-pr0uoMp72SkUkh6VQtQd+OVTqxAaat+3FN+o5yMJvQE=",
         "owner": "helix-editor",
         "repo": "helix",
-        "rev": "3b59085a664b628dfea34c965d7dec8a3eb22b75",
+        "rev": "6b7c7c6e0784d7c34295c24064deb36418c0b4b5",
         "type": "github"
       },
       "original": {
@@ -59,11 +59,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1782166451,
-        "narHash": "sha256-SA7LyrayyZBvtzZnesnSLV7haciFuVLeZaX2hd5v4j4=",
+        "lastModified": 1782233665,
+        "narHash": "sha256-h/xOtrByoA/Ak1lWHn0O1lVZz4qWYbwOSLQ8YSwQO0I=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "471a1d2f840eb7fcbdfd541d99c13a64096f46db",
+        "rev": "062581938b4a378a82dfbb294b494808157153a1",
         "type": "github"
       },
       "original": {
@@ -75,11 +75,11 @@
     "homebrew-cask": {
       "flake": false,
       "locked": {
-        "lastModified": 1782207636,
-        "narHash": "sha256-AeMpborQWRvaWtDfD6phvuI6hPUHDtbJvZUW+jYAaes=",
+        "lastModified": 1782288577,
+        "narHash": "sha256-tDfaErznl1pnGSuxCg52dnYc7/b+tKnPMrsqJwOTbiM=",
         "owner": "homebrew",
         "repo": "homebrew-cask",
-        "rev": "9dc8f1fabe03b21e1752b17fa747bb9f263a2ea6",
+        "rev": "e6016f0f395695c772249d2637d2502dbacee371",
         "type": "github"
       },
       "original": {
@@ -91,11 +91,11 @@
     "homebrew-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1782208335,
-        "narHash": "sha256-kNXJo3YA9NApOyaW69ctYpZ58PQid1eAjrT3mbwL8gY=",
+        "lastModified": 1782286252,
+        "narHash": "sha256-DO8dy7pnH1lVB8wZLwayuyHWnDX1OP4ud6TA0zgLxYc=",
         "owner": "homebrew",
         "repo": "homebrew-core",
-        "rev": "f56adbb4de387767a970a10533d8f88e716018f9",
+        "rev": "692d933e202436874f138cb35234506a1bb94fc6",
         "type": "github"
       },
       "original": {
@@ -216,11 +216,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1782207102,
-        "narHash": "sha256-gR+b+LX/8oRqPn2aFdOj37E58Ya6B74RPfief/TsvfA=",
+        "lastModified": 1782289285,
+        "narHash": "sha256-Tyn9yXXOe1gq68cY7s83FKec8E4D+aq1MdhKtzpsfPQ=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "d66a65dd4ae3b6530db3f00a4edd977959528919",
+        "rev": "07fa19ba57a60e0de43e38025940da01085c309f",
         "type": "github"
       },
       "original": {
@@ -246,11 +246,11 @@
     },
     "nixpkgs-staging": {
       "locked": {
-        "lastModified": 1782206501,
-        "narHash": "sha256-hTXTP+3l9lAaWYQITaGp5c58TuFvx+GooaTjVNZ1GYw=",
+        "lastModified": 1782288458,
+        "narHash": "sha256-dolpxKCJl3g9WSIidaX8U7njFX8xw1tSNLOeMsJCtY8=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "9f4e01777a1bed9c803bcd69406ca6a4db4afa18",
+        "rev": "1b9913d4159784858da191088389e78efe023cdf",
         "type": "github"
       },
       "original": {
@@ -310,11 +310,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1782207777,
-        "narHash": "sha256-7h/cOptO/X79fRt4fXzVIWNZWDkskDFvWvtu1lfCZjU=",
+        "lastModified": 1782278404,
+        "narHash": "sha256-vRTuqzrnBEjjVv478VKrrGtByllx65KVrzdSgC27LRM=",
         "owner": "noctalia-dev",
         "repo": "noctalia-shell",
-        "rev": "2985fb90a9bbbc9da346a75c26d4698fbde6e215",
+        "rev": "74fc383681641691025418b3f9d32bd624dc394e",
         "type": "github"
       },
       "original": {
@@ -434,11 +434,11 @@
         "vicinae": "vicinae"
       },
       "locked": {
-        "lastModified": 1781016738,
-        "narHash": "sha256-9D3/tZiIUUqNEVs0zdEgdTkY6qS70qbV87+KrXWiwV4=",
+        "lastModified": 1782258187,
+        "narHash": "sha256-JUv1Hf0P0B3k/c8/PyaqMQn+1VOSPJrB7EP3Us8fyFo=",
         "owner": "vicinaehq",
         "repo": "extensions",
-        "rev": "b2169756872919f2bdeece9bce47247ba5d99b8a",
+        "rev": "27d2b04f9ce48bdc69c29cd25d91d854fc8a835f",
         "type": "github"
       },
       "original": {
