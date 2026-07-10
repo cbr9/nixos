@@ -1,4 +1,15 @@
 function setup(config)
+  -- Open the current revision's diff in diffnav.
+  config.action("show diff in diffnav", function()
+    local change_id = context.change_id()
+    if not change_id or change_id == "" then
+      flash({ text = "No revision selected", error = true })
+      return
+    end
+    exec_shell(string.format("jj diff -r %q --git --color always | diffnav", change_id))
+  end, { desc = "show diff in diffnav", key = "d", scope = "revisions" })
+
+
   -- Open the highlighted file in Helix, jumping to the first changed line.
   -- Triggered by pressing "e" in the details view (the file list for a commit).
   config.action("edit file", function()

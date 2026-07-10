@@ -13,6 +13,8 @@ let
   };
 in
 {
+  home.packages = [ pkgs.diffnav ];
+
   programs.jjui = {
     enable = true;
     settings = {
