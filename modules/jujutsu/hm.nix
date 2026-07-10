@@ -13,8 +13,6 @@ let
   };
 in
 {
-  home.packages = with pkgs; [ jjui ];
-
   programs.jjui = {
     enable = true;
     settings = {
@@ -22,6 +20,7 @@ in
         theme = "base16-gruvbox-dark";
       };
     };
+    configLua = ./config.lua;
   };
 
   home.file = {
