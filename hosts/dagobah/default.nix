@@ -87,11 +87,6 @@
     ]
     ++ (builtins.filter lib.attrsets.isDerivation (builtins.attrValues pkgs.nerd-fonts));
 
-  nix.linux-builder = {
-    enable = true;
-    config.virtualisation.cores = 8;
-  };
-
   environment.systemPath = [
     "/opt/homebrew/bin"
   ];
