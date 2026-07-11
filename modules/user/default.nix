@@ -40,7 +40,8 @@ lib.recursiveUpdate
         else
           "/home/${config.home-manager.users.cabero.home.username}";
       home.stateVersion = "26.05";
-      home.pointerCursor = lib.mkIf isLinux {
+      home.pointerCursor = {
+        enable = isLinux;
         package = pkgs.adwaita-icon-theme;
         name = "Adwaita";
         gtk.enable = true;
