@@ -10,6 +10,10 @@
       inherit system;
       config.allowUnfree = true;
     };
+    staging = import inputs.nixpkgs-staging {
+      inherit system;
+      config.allowUnfree = true;
+    };
     direnv = prev.direnv.overrideAttrs (_: {
       doCheck = false;
     });

@@ -38,7 +38,7 @@
     yaml-language-server
     typescript-language-server
     pyright
-    master.ty
+    staging.ty
     typescript-go
     ruff
     shellcheck
