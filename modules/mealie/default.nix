@@ -1,6 +1,0 @@
-{ ... }:
-{
-  services.mealie = {
-    enable = true;
-  };
-}

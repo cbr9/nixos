@@ -12,16 +12,10 @@
     ./xdg.nix
     ../../modules/servarr
     ../../modules/1password
-    ../../modules/ddcutil
     ../../modules/syncthing
-    ../../modules/git-bundle
     ../../modules/immich
-    ../../modules/netdata
-    ../../modules/mealie
     ../../modules/networking
-    ../../modules/home-assistant
     ../../modules/paperless-ngx
-    # ../../modules/adguardhome
   ];
 
   wifi = {
