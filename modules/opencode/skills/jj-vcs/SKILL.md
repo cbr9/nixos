@@ -17,18 +17,25 @@ Comprehensive workflow for Jujutsu-based projects with git integration.
 
 ## Agent Workflow
 
-When making changes to the repo, always follow this pattern:
+When starting a new task, always follow this pattern:
 
-1. **Before making changes**: create a new empty commit and describe it
+1. **Before starting a new task**: create a dedicated workspace for it
    ```bash
-   jj new
-   jj describe -m "description of what you're about to do"
+   jj workspace add ../<workspace-name>
+   cd ../<workspace-name>
    ```
-2. **Make the changes** (edit files, etc.)
-3. **When that set of changes is complete**: create another new empty commit for the next set
+   This keeps the task isolated from other work, like `git worktree`.
+
+2. **Before making any set of changes**: create a new empty commit describing what you're about to do
    ```bash
-   jj new
-   jj describe -m "description of next set of changes"
+   jj new -m "description of what you're about to do"
+   ```
+
+3. **Make the changes** (edit files, etc.)
+
+4. **When that set of changes is complete**: create another new empty commit for the next set
+   ```bash
+   jj new -m "description of next set of changes"
    ```
 
 Each logical unit of work should be its own commit. Never accumulate unrelated changes in the same commit.
@@ -156,7 +163,8 @@ jj bookmark advance <name>                # Advance bookmark to closest descenda
 jj bookmark rename <old> <new>            # Rename a bookmark
 jj bookmark delete <name>                 # Delete bookmark (propagates deletion on push)
 jj bookmark forget <name>                 # Forget bookmark without marking as deleted
-jj bookmark track <name> --remote=origin  # Start tracking a remote bookmark
+jj bookmark track <name>                   # Track a newly created local bookmark (no @origin suffix)
+jj bookmark track <name> --remote=origin  # Start tracking an existing remote bookmark
 jj bookmark untrack <name> --remote=origin # Stop tracking a remote bookmark
 
 # Shorthand aliases (jj b):
@@ -164,7 +172,8 @@ jj b c <name> -r @     # bookmark create
 jj b s <name> -r <rev> # bookmark set
 jj b m <name> -r <rev> # bookmark move
 jj b d <name>          # bookmark delete
-jj b t <name> --remote=origin  # bookmark track
+jj b t <name>                  # bookmark track (new local bookmark)
+jj b t <name> --remote=origin  # bookmark track (existing remote bookmark)
 ```
 
 ### Rebasing and Conflicts
