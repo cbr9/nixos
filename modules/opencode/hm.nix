@@ -223,6 +223,8 @@
     };
     skills = {
       jj-vcs = ./skills/jj-vcs;
+      glab = ./skills/glab;
+      glab-stack = ./skills/glab-stack;
     };
   };
 }
