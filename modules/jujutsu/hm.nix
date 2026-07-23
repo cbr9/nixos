@@ -13,7 +13,16 @@ let
   };
 in
 {
-  home.packages = [ pkgs.diffnav ];
+  home.packages = [
+    pkgs.diffnav
+    (pkgs.writers.writePython3Bin "jj-glab" {
+      flakeIgnore = [
+        "E"
+        "W"
+        "F"
+      ];
+    } (builtins.readFile ./jj-glab))
+  ];
 
   programs.jjui = {
     enable = true;

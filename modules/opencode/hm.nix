@@ -105,6 +105,7 @@
          d. Track the bookmark before pushing it: run `jj bookmark track <gitBranchName>` (no `@origin` suffix for a newly created local bookmark). After tracking, push with `jj git push --bookmark <gitBranchName>` and future pushes can use `jj git push --tracked`.
          e. Create a draft GitLab MR: run `glab mr create --draft --title '<title>' --target-branch <base> --yes` (use the Linear ticket title and the base branch chosen in step 5a).
       6. At the end of the task (after all commits and pushes), update the MR description: run `glab mr view --branch <gitBranchName>` to fetch the MR, then run `glab mr update <gitBranchName> --description '<description>'` with a summary of the work done. Note: `glab mr view` with no arguments does not work with jj because git is in detached HEAD state — always pass `--branch <gitBranchName>` explicitly.
+      7. Clean up the workspace: switch back to the default workspace, then run `jj workspace forget <workspace-name>` and `rm -rf ../<workspace-name>` to delete it.
 
       # Nix Work
 
