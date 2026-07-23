@@ -10,6 +10,17 @@ function setup(config)
   end, { desc = "show diff in diffnav", key = "d", scope = "revisions" })
 
 
+  -- Update stale workspace and refresh the revision list.
+  config.action("update stale workspace", function()
+    local _, err = jj("workspace", "update-stale")
+    if err and err ~= "" then
+      flash({ text = "update-stale failed: " .. err, error = true })
+      return
+    end
+    revisions.refresh()
+    flash("Workspace updated")
+  end, { desc = "update stale workspace", key = "U", scope = "revisions" })
+
   -- Open the highlighted file in Helix, jumping to the first changed line.
   -- Triggered by pressing "e" in the details view (the file list for a commit).
   config.action("edit file", function()
