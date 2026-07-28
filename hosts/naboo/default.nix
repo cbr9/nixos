@@ -16,6 +16,7 @@
     ../../modules/immich
     ../../modules/networking
     ../../modules/paperless-ngx
+    ../../modules/fava
   ];
 
   wifi = {
