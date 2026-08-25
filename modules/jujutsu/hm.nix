@@ -40,7 +40,6 @@ in
 
   programs.jujutsu = {
     enable = true;
-    package = pkgs.jujutsu;
     settings = {
       user = {
         name = "cbr9";

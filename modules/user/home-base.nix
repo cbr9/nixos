@@ -39,7 +39,6 @@
     typescript-language-server
     pyright
     staging.ty
-    typescript-go
     ruff
     shellcheck
     pyrefly
