@@ -57,7 +57,7 @@
       ## Agent Workflow
 
       When you receive a task that involves making changes, your **first action** must be:
-      1. Run `jj workspace add ../<workspace-name>` (use a short descriptive name based on the task)
+      1. Run `jj workspace add ../<workspace-name>` (use a short descriptive name based on the task; if you're working from a Linear ticket, use only the Namespace and ID, i.e. fix-login-timeout, never something like "fix-login-timeout". That's too long!)
       2. Run `jj new -m '<description>'` before touching any files
 
       Do NOT skip step 1. The workspace MUST be created before any commit or file edit.
