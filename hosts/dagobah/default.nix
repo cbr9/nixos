@@ -10,6 +10,7 @@
   imports = import ../../modules/common-system-modules.nix ++ [
     ../../modules/1password
     ../../modules/work
+    ../../modules/kitty
   ];
 
   home-manager.users.cabero.imports = [

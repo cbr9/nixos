@@ -17,6 +17,7 @@
     ../../modules/networking
     ../../modules/paperless-ngx
     ../../modules/fava
+    ../../modules/kitty
   ];
 
   wifi = {

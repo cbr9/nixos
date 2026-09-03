@@ -25,6 +25,17 @@ with lib;
         tab_bar_edge = "bottom";
         macos_thicken_font = 0.80;
         tab_bar_min_tabs = 2;
+        enable_audio_bell = false;
+        scrollback_lines = 10000;
+        copy_on_select = "clipboard";
+        url_style = "single";
+        detect_urls = true;
+        shell_integration = "enabled";
+        strip_trailing_spaces = "smart";
+        paste_actions = "quote-urls-at-prompt,confirm-if-large";
+        notify_on_cmd_finish = "unfocused";
+      } // lib.optionalAttrs pkgs.stdenv.isLinux {
+        linux_display_server = "wayland";
       };
       extraConfig = ''
         mouse_map right press ungrabbed mouse_select_command_output
@@ -34,7 +45,7 @@ with lib;
         name = "CaskaydaCove Nerd Font Mono";
         size = 12;
       };
-      # themeFile = "GruvboxMaterialDarkMedium";
+      themeFile = "GruvboxMaterialDarkMedium";
     };
 
     xdg.configFile = {
@@ -67,7 +78,7 @@ with lib;
 
           protocol file
           mime inode/directory
-          action launch --type=overlay lf ''${FILE_PATH}
+          action launch --type=overlay yazi ''${FILE_PATH}
 
           protocol file
           mime image/*

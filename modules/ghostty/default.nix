@@ -7,9 +7,9 @@
 }:
 {
   home-manager.users.cabero = {
-    home.sessionVariables = {
-      TERMINAL = "ghostty";
-    };
+    # home.sessionVariables = {
+    #   TERMINAL = "ghostty";
+    # };
     programs.ghostty = {
       enable = true;
       systemd.enable = isNixos;
