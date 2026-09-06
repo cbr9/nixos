@@ -14,7 +14,7 @@ in
   programs.helix.languages = rec {
     language-server = {
       typescript-language-server = {
-        command = "tsgo";
+        command = "tsc";
         args = [
           "--lsp"
           "--stdio"
@@ -115,6 +115,14 @@ in
         scope = "source.nix";
         auto-format = true;
         # formatter = formatter.nixfmt;
+      }
+      {
+        name = "typescript";
+        language-servers = [ "typescript-language-server" ];
+      }
+      {
+        name = "tsx";
+        language-servers = [ "typescript-language-server" ];
       }
       {
         name = "beancount";

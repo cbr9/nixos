@@ -36,7 +36,6 @@
     bash-language-server
     vscode-json-languageserver
     yaml-language-server
-    typescript-language-server
     pyright
     staging.ty
     ruff
