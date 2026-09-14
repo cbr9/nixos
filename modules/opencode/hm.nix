@@ -106,19 +106,6 @@
          e. Create a draft GitLab MR: run `glab mr create --draft --title '<title>' --target-branch <base> --yes` (use the Linear ticket title and the base branch chosen in step 5a).
       6. At the end of the task (after all commits and pushes), update the MR description: run `glab mr view --branch <gitBranchName>` to fetch the MR, then run `glab mr update <gitBranchName> --description '<description>'` with a summary of the work done. Note: `glab mr view` with no arguments does not work with jj because git is in detached HEAD state — always pass `--branch <gitBranchName>` explicitly.
       7. Clean up the workspace: switch back to the default workspace, then run `jj workspace forget <workspace-name>` and `rm -rf ../<workspace-name>` to delete it.
-
-      # Nix Work
-
-      When working on anything Nix-related (packages, modules, options, NixOS configuration):
-
-      - ALWAYS use the `nixos` MCP server to look up options, packages, and module documentation before guessing
-      - When you need to inspect a package definition, module, or option source, fetch the relevant file directly from GitHub:
-        - NixOS/nixpkgs: `https://raw.githubusercontent.com/NixOS/nixpkgs/master/<path>`
-        - nix-community/home-manager: `https://raw.githubusercontent.com/nix-community/home-manager/master/<path>`
-        - nix-darwin/nix-darwin: `https://raw.githubusercontent.com/nix-darwin/nix-darwin/master/<path>`
-        - Use the MCP first to find the correct file path, then fetch the raw file for the full implementation
-      - Do not guess package attribute names, option types, or module structure — look them up via the MCP or source
-      - When adding a new package or option, verify it exists and check its current signature before writing Nix code
     '';
 
     settings = {
@@ -206,12 +193,6 @@
           "jj *" = "ask";
         };
       };
-      plugin = [
-        "@tarquinen/opencode-dcp@3.1.12"
-        "@mohak34/opencode-notifier@0.2.5"
-        "opencode-pty"
-        "opencode-websearch-cited@1.2.0"
-      ];
     };
     web = {
       enable = true;
