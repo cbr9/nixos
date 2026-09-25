@@ -234,6 +234,21 @@
           ];
         };
       };
+      formatter = {
+        ruff.disabled = true;
+        uv.disabled = true;
+        ruff-format = {
+          command = [
+            "${pkgs.ruff}/bin/ruff"
+            "format"
+            "$FILE"
+          ];
+          extensions = [
+            ".py"
+            ".pyi"
+          ];
+        };
+      };
     };
     web = {
       enable = true;
