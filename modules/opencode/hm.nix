@@ -193,6 +193,47 @@
           "jj *" = "ask";
         };
       };
+      lsp = {
+        pyright.disabled = true;
+        typescript.disabled = true;
+        ty = {
+          command = [
+            "${pkgs.staging.ty}/bin/ty"
+            "server"
+          ];
+          extensions = [
+            ".py"
+            ".pyi"
+          ];
+        };
+        ruff = {
+          command = [
+            "${pkgs.ruff}/bin/ruff"
+            "server"
+          ];
+          extensions = [
+            ".py"
+            ".pyi"
+          ];
+        };
+        tsc = {
+          command = [
+            "${pkgs.typescript}/bin/tsc"
+            "--lsp"
+            "--stdio"
+          ];
+          extensions = [
+            ".ts"
+            ".tsx"
+            ".js"
+            ".jsx"
+            ".mjs"
+            ".cjs"
+            ".mts"
+            ".cts"
+          ];
+        };
+      };
     };
     web = {
       enable = true;
