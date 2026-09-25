@@ -248,6 +248,13 @@
             ".pyi"
           ];
         };
+        nixfmt = {
+          command = [
+            "${pkgs.nixfmt}/bin/nixfmt"
+            "$FILE"
+          ];
+          extensions = [ ".nix" ];
+        };
       };
     };
     web = {
