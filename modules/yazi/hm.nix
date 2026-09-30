@@ -7,7 +7,7 @@
   ...
 }:
 let
-  sshMatchBlocks = config.programs.ssh.matchBlocks;
+  sshHosts = config.programs.ssh.settings;
 
   agent = lib.get1PasswordAgent {
     inherit osConfig isDarwin;
@@ -16,13 +16,21 @@ let
 
   # Filter out wildcard hosts (containing * or ?)
   isWildcard = name: lib.hasInfix "*" name || lib.hasInfix "?" name;
-  filteredHosts = lib.filterAttrs (name: _: !isWildcard name) sshMatchBlocks;
+  filteredHosts = lib.filterAttrs (name: _: !isWildcard name) sshHosts;
+
+  # programs.ssh.settings uses raw ssh_config keys (HostName, User, Port)
+  getOpt =
+    hostConfig: key: default:
+    let
+      data = hostConfig.data or { };
+      value = data.${key} or null;
+    in
+    if value != null then value else default;
 
   hostToKeybinding =
     name: hostConfig:
     let
-      cfg = hostConfig.data or { };
-      host = if (cfg.hostname or null) != null then cfg.hostname else name;
+      host = getOpt hostConfig "HostName" name;
     in
     {
       on = [
@@ -36,23 +44,15 @@ let
 
   hostToVfs =
     name: hostConfig:
-    let
-      cfg = hostConfig.data or { };
-      host = if (cfg.hostname or null) != null then cfg.hostname else name;
-      port = if (cfg.port or null) != null then cfg.port else 22;
-      user = if (cfg.user or null) != null then cfg.user else "cabero";
-    in
-    ''
-      [services.${name}]
-      type = "sftp"
-      host = "${host}"
-      user = "${user}"
-      port = ${toString port}
-      identity_agent = "${agent}"
-    '';
+    lib.nameValuePair name {
+      host = getOpt hostConfig "HostName" name;
+      user = getOpt hostConfig "User" "cabero";
+      port = getOpt hostConfig "Port" 22;
+      identity_agent = agent;
+    };
 
   dynamicKeymaps = lib.mapAttrsToList hostToKeybinding filteredHosts;
-  vfsContent = lib.concatStringsSep "\n" (lib.mapAttrsToList hostToVfs filteredHosts);
+  vfsSettings.sftp = lib.listToAttrs (lib.mapAttrsToList hostToVfs filteredHosts);
 
 in
 {
@@ -66,9 +66,7 @@ in
     exiftool
   ];
 
-  home.file.".config/yazi/vfs.toml" = {
-    text = vfsContent;
-  };
+  home.file.".config/yazi/vfs.toml".source = (pkgs.formats.toml { }).generate "vfs.toml" vfsSettings;
 
   programs.yazi = {
     enable = true;
