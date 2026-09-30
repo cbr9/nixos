@@ -268,6 +268,8 @@
     };
     skills = {
       jj-vcs = ./skills/jj-vcs;
+      jj-consolidate-stack = ./skills/jj-consolidate-stack;
+      jj-split-commit = ./skills/jj-split-commit;
       glab = ./skills/glab;
       glab-stack = ./skills/glab-stack;
     };
