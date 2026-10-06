@@ -7,9 +7,6 @@
   programs.mcp = {
     enable = true;
     servers = {
-      nixos = {
-        command = "${pkgs.mcp-nixos}/bin/mcp-nixos";
-      };
       context7 = {
         url = "https://mcp.context7.com/mcp";
         headers = {
