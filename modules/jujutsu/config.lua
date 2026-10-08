@@ -21,6 +21,85 @@ function setup(config)
     flash("Workspace updated")
   end, { desc = "update stale workspace", key = "U", scope = "revisions" })
 
+  -- Open the MR/PR of a bookmark on the highlighted revision in the browser.
+  -- Uses glab for GitLab remotes and gh for GitHub remotes. The repo is passed
+  -- explicitly via -R so it also works in non-colocated jj workspaces.
+  config.action("open bookmark MR", function()
+    local change_id = context.change_id()
+    if not change_id or change_id == "" then
+      flash({ text = "No revision selected", error = true })
+      return
+    end
+
+    local out, err = jj(
+      "log", "--no-graph", "-r", change_id, "-T",
+      'local_bookmarks.map(|b| b.name() ++ "\\n").join("") ++ '
+        .. 'remote_bookmarks.filter(|b| b.remote() != "git").map(|b| b.name() ++ "\\n").join("")'
+    )
+    if err and err ~= "" then
+      flash({ text = "Failed to read bookmarks: " .. err, error = true })
+      return
+    end
+
+    local bookmarks, seen = {}, {}
+    for _, name in ipairs(split_lines(out or "")) do
+      if not seen[name] then
+        seen[name] = true
+        table.insert(bookmarks, name)
+      end
+    end
+    if #bookmarks == 0 then
+      flash({ text = "No bookmarks on this revision", error = true })
+      return
+    end
+
+    local bookmark = bookmarks[1]
+    if #bookmarks > 1 then
+      bookmark = choose({ options = bookmarks, title = "Open MR for bookmark" })
+      if not bookmark then
+        return
+      end
+    end
+
+    local remotes_out = jj("git", "remote", "list")
+    local remotes = {}
+    for _, line in ipairs(split_lines(remotes_out or "")) do
+      local name, url = line:match("^(%S+)%s+(%S+)")
+      if name then
+        remotes[name] = url
+        table.insert(remotes, url)
+      end
+    end
+    local remote_url = remotes.origin or remotes.upstream or remotes[1]
+    if not remote_url then
+      flash({ text = "No git remote configured", error = true })
+      return
+    end
+
+    -- Normalize git@host:path.git / ssh://git@host:port/path.git / https://host/path.git
+    local host, path
+    local rest = remote_url:match("^%a[%w+.-]*://(.+)$")
+    if rest then
+      rest = rest:gsub("^[^/@]*@", "")
+      host, path = rest:match("^([^/:]+)[^/]*/(.+)$")
+    else
+      host, path = remote_url:match("^[^@]+@([^:]+):(.+)$")
+    end
+    if not host then
+      flash({ text = "Cannot parse remote URL: " .. remote_url, error = true })
+      return
+    end
+    path = path:gsub("%.git$", ""):gsub("/$", "")
+
+    local cmd
+    if host == "github.com" then
+      cmd = string.format("gh pr view --web -R %q %q", host .. "/" .. path, bookmark)
+    else
+      cmd = string.format("glab mr view --web -R %q %q", "https://" .. host .. "/" .. path, bookmark)
+    end
+    exec_shell(cmd .. " || { printf '\\nPress enter to continue'; read -r _; }")
+  end, { desc = "open bookmark MR", key = "M", scope = "revisions" })
+
   -- Open the highlighted file in Helix, jumping to the first changed line.
   -- Triggered by pressing "e" in the details view (the file list for a commit).
   config.action("edit file", function()
