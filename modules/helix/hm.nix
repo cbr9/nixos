@@ -50,6 +50,11 @@ in
 
     enable = true;
     defaultEditor = true;
+    # tree-sitter-perl defines its own `bsearch`, which clashes with glibc >= 2.44's
+    # C23 `_Generic` bsearch macro and fails to compile. Skip it until fixed upstream.
+    package = pkgs.helix.override {
+      includeGrammarIf = grammar: grammar.name != "perl";
+    };
     # extraPackages = [ jupyterReplSend ];
     # package = pkgs.helix.override {
     #   includeGrammarIf = gram: lib.elem gram.name config.programs.helix.grammars;

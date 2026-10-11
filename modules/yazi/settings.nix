@@ -1,5 +1,6 @@
 {
   pkgs,
+  config,
   lib,
   isNixos ? false,
   isDarwin ? false,
@@ -24,7 +25,7 @@
     opener = {
       edit = [
         {
-          run = "${pkgs.helix}/bin/hx %S";
+          run = "${config.programs.helix.package}/bin/hx %S";
           block = true;
           desc = "Helix";
         }
