@@ -9,7 +9,7 @@
 lib.recursiveUpdate
   {
     users.users.cabero = {
-      shell = pkgs.nushell;
+      shell = pkgs.fish;
     }
     // lib.optionalAttrs isLinux {
       createHome = true;
