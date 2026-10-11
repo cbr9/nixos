@@ -95,13 +95,11 @@
     killall
     simple-scan
     jetbrains.idea
-    kotlin
     ddcutil
     git
     nodejs
     wget
     openssl
-    zotero
     libnotify
     pkg-config
     gnome-clocks
