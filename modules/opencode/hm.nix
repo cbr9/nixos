@@ -42,6 +42,13 @@
       - Likewise, never use `sed -i`, `perl -i`, `awk`, `tee`, `cat <<EOF >`, or shell redirection to modify files
       - If an edit is large or repetitive, make multiple `edit` calls (or use `replaceAll`) instead of scripting it
 
+      # Scratch Files
+
+      Several agents run at the same time and share the temporary directory, so generic names like `mr_desc.md`, `d1238.json` or `q.sql` get overwritten by other agents.
+      - Keep every scratch file (MR descriptions, API responses, queries, patches, logs) in your own directory: `$TMPDIR/opencode/<workspace-name>/`, or `$TMPDIR/opencode/$OPENCODE_SESSION_ID/` when you work without a workspace. Create it with `mkdir -p` before the first use
+      - Never write scratch files directly into `$TMPDIR/opencode/` or into another agent's directory
+      - Delete your scratch directory when you clean up the workspace
+
       # Subagents
 
       Use subagents whenever it is appropriate for the task:
