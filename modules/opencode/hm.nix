@@ -35,6 +35,13 @@
     enable = true;
     enableMcpIntegration = true;
     context = ''
+      # File Editing
+
+      - ALWAYS use the `edit` tool to modify existing files, and the `write` tool to create new files or fully replace their content
+      - NEVER use Python (`python`, `python3`, `python -c`, heredocs piped into python, etc.) to edit, patch, or rewrite files
+      - Likewise, never use `sed -i`, `perl -i`, `awk`, `tee`, `cat <<EOF >`, or shell redirection to modify files
+      - If an edit is large or repetitive, make multiple `edit` calls (or use `replaceAll`) instead of scripting it
+
       # Version Control
 
       This system uses **Jujutsu (jj)** for version control, not git directly.
