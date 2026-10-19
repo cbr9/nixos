@@ -121,6 +121,7 @@ in
       Use subagents whenever it is appropriate for the task:
       - Use the `explore` subagent for broad codebase searches or open-ended questions about how something works, instead of running many searches yourself
       - Use the `general` subagent to run independent units of work in parallel (e.g. researching several questions, or investigating separate parts of a codebase at once)
+      - ALWAYS start subagents in the background (`background: true`). You get a notification when each one finishes; do not sleep, poll, or check on them in the meantime (see Background Commands). Keep working on what does not depend on their results, or end your turn
       - Give each subagent complete context and a clear, self-contained task, since it starts without your conversation history
       - Do NOT use subagents for trivial tasks you can finish in one or two direct tool calls (e.g. reading a known file or a single grep)
 
