@@ -42,6 +42,14 @@
       - Likewise, never use `sed -i`, `perl -i`, `awk`, `tee`, `cat <<EOF >`, or shell redirection to modify files
       - If an edit is large or repetitive, make multiple `edit` calls (or use `replaceAll`) instead of scripting it
 
+      # Subagents
+
+      Use subagents whenever it is appropriate for the task:
+      - Use the `explore` subagent for broad codebase searches or open-ended questions about how something works, instead of running many searches yourself
+      - Use the `general` subagent to run independent units of work in parallel (e.g. researching several questions, or investigating separate parts of a codebase at once)
+      - Give each subagent complete context and a clear, self-contained task, since it starts without your conversation history
+      - Do NOT use subagents for trivial tasks you can finish in one or two direct tool calls (e.g. reading a known file or a single grep)
+
       # Version Control
 
       This system uses **Jujutsu (jj)** for version control, not git directly.
