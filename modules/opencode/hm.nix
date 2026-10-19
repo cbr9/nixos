@@ -439,6 +439,7 @@ in
       glab = ./skills/glab;
       glab-stack = ./skills/glab-stack;
       work-bot-watch = ./skills/work-bot-watch;
+      mr-watch = ./skills/mr-watch;
     };
   };
 }
