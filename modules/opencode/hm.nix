@@ -1,8 +1,51 @@
 {
   pkgs,
+  lib,
   config,
   ...
 }:
+let
+  # Files that hold credentials, as path fragments. Reading them is denied
+  # through the read tool and through the shell commands that print files.
+  credentialPaths = [
+    "sops-nix/"
+    "sops/"
+    "opencode/auth.json"
+    "glab-cli/"
+    "gh/hosts.yml"
+    ".aws/credentials"
+    ".aws/sso/cache/"
+    ".aws/cli/cache/"
+    ".docker/config.json"
+    ".kube/config"
+    ".netrc"
+    ".pgpass"
+    ".git-credentials"
+    ".ssh/id_"
+  ];
+  fileReaders = [
+    "cat"
+    "head"
+    "tail"
+    "bat"
+    "grep"
+    "rg"
+    "jq"
+    "yq"
+    "sort"
+    "uniq"
+    "cut"
+    "diff"
+  ];
+  denyCredentialReads = lib.listToAttrs (
+    map (path: lib.nameValuePair "*/${path}*" "deny") credentialPaths
+  );
+  denyCredentialShellReads = lib.listToAttrs (
+    lib.concatMap (
+      cmd: map (path: lib.nameValuePair "${cmd} *${path}*" "deny") credentialPaths
+    ) fileReaders
+  );
+in
 {
   programs.mcp = {
     enable = true;
@@ -176,16 +219,15 @@
         edit = "ask";
         # Nix serializes attribute names alphabetically and the last matching
         # rule wins, so a more specific pattern must sort after the broader one
-        # (e.g. "cat *sops*" after "cat *").
+        # (e.g. "cat *.netrc*" after "cat *").
         read = {
           "*" = "allow";
           "*.env" = "ask";
           "*.env.*" = "ask";
           "*.env.example" = "allow";
-          "*/sops-nix/*" = "deny";
-          "*/sops/*" = "deny";
-        };
-        bash = {
+        }
+        // denyCredentialReads;
+        bash = denyCredentialShellReads // {
           "*" = "ask";
           # Denied rather than asked, so they stay blocked under auto-accept.
           "sudo" = "deny";
@@ -221,11 +263,6 @@
           "head *" = "allow";
           "tail *" = "allow";
           "cat *" = "allow";
-          # sops secrets and the age key
-          "cat *sops*" = "deny";
-          "head *sops*" = "deny";
-          "tail *sops*" = "deny";
-          "bat *sops*" = "deny";
           "wc *" = "allow";
           "echo *" = "allow";
           # Printing variables can leak secrets like GITLAB_TOKEN. Denied
