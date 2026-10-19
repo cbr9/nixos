@@ -89,6 +89,18 @@
 
       Keep commits as atomic as possible: one logical change per commit. If a task involves multiple independent changes (e.g. fix a bug AND update config), create a separate commit for each with `jj new -m '...'` between them. Do not bundle unrelated changes into a single commit.
 
+      ## Shared History Guard
+
+      Other agents work in other workspaces of the same repository, often on the same stack. Rewriting a commit rebases everything above it, which leaves the working copy of any workspace sitting higher in the stack stale and can put conflicts into its commits.
+
+      Before any command that rewrites a commit other than your own `@` (`jj squash --into/--from`, `jj edit`, `jj describe -r`, `jj rebase`, `jj absorb`, `jj split -r`, `jj abandon`, `jj restore --into`, `jj diffedit -r`, ...), check which other workspaces sit on top of it:
+
+      ```sh
+      jj log -r 'descendants(<target>) & working_copies() ~ @'
+      ```
+
+      If that lists any workspace, STOP and ask the user before rewriting. Name the workspaces and when their commits last changed. Also run this check for the bottom-most commit of a range before rewriting a whole stack.
+
       ## Branch Management
 
       When managing multiple branches or PRs, maintain a `----` separator commit:
