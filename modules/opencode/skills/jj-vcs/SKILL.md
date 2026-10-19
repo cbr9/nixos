@@ -19,12 +19,11 @@ Comprehensive workflow for Jujutsu-based projects with git integration.
 
 When starting a new task, always follow this pattern:
 
-1. **Before starting a new task**: create a dedicated workspace for it
+1. **Before starting a new task**: create a dedicated workspace for it with `jj-ws-add`, never with `jj workspace add` directly
    ```bash
-   jj workspace add ../<workspace-name>
-   cd ../<workspace-name>
+   jj-ws-add <workspace-name>   # prints ~/Code/.ws/<repo>/<workspace-name>
    ```
-   This keeps the task isolated from other work, like `git worktree`.
+   This keeps the task isolated from other work, like `git worktree`, and records your session as the workspace's owner. Then move your session into the printed directory (see the Agent Workflow in your instructions).
 
 2. **Before making any set of changes**: create a new empty commit describing what you're about to do
    ```bash
