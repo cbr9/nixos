@@ -208,8 +208,13 @@
           "bat *sops*" = "deny";
           "wc *" = "allow";
           "echo *" = "allow";
-          # expanding variables can print secrets like GITLAB_TOKEN
-          "echo *$*" = "ask";
+          # Printing variables can leak secrets like GITLAB_TOKEN. Denied
+          # rather than asked, so this also holds under auto-accept.
+          "echo *$*" = "deny";
+          "env" = "deny";
+          "env *" = "deny";
+          "printenv" = "deny";
+          "printenv *" = "deny";
           "which *" = "allow";
           "type *" = "allow";
           "file *" = "allow";
@@ -364,6 +369,7 @@
       jj-split-commit = ./skills/jj-split-commit;
       glab = ./skills/glab;
       glab-stack = ./skills/glab-stack;
+      work-bot-watch = ./skills/work-bot-watch;
     };
   };
 }
