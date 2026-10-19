@@ -98,6 +98,11 @@ in
       - Likewise, never use `sed -i`, `perl -i`, `awk`, `tee`, `cat <<EOF >`, or shell redirection to modify files
       - If an edit is large or repetitive, make multiple `edit` calls (or use `replaceAll`) instead of scripting it
 
+      # Searching
+
+      - Prefer the built-in `grep` and `glob` tools for searching file contents and paths
+      - In the shell, use `rg` instead of `grep` and `fd` instead of `find`. They are faster, respect `.gitignore`, and skip hidden and ignored files by default (`rg --hidden --no-ignore` / `fd -HI` to include them)
+
       # Scratch Files
 
       Several agents run at the same time and share the temporary directory, so generic names like `mr_desc.md`, `d1238.json` or `q.sql` get overwritten by other agents.
