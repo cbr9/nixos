@@ -31,6 +31,14 @@
     $env.CONTEXT7_API_KEY = (open ${config.sops.secrets."context7/api-key".path} | str trim)
   '';
 
+  home.packages = [
+    (pkgs.writeShellApplication {
+      name = "jj-ws-add";
+      runtimeInputs = [ config.programs.jujutsu.package ];
+      text = builtins.readFile ./scripts/jj-ws-add.sh;
+    })
+  ];
+
   programs.opencode = {
     enable = true;
     enableMcpIntegration = true;
@@ -76,7 +84,7 @@
       ## Agent Workflow
 
       When you receive a task that involves making changes, your **first action** must be:
-      1. Run `jj workspace add ../<workspace-name>` (if you're working from a Linear ticket, the name is the lowercased ticket ID only, e.g. `fix-login-timeout`, never something like "fix-login-timeout". Without a ticket, use a short descriptive name of at most 3 words)
+      1. Run `jj-ws-add <workspace-name>` from the repository. It creates the workspace in `~/Code/.ws/<repo>/<workspace-name>`, records your session ID in its `.jj/opencode-session`, and prints the path. Extra arguments go to `jj workspace add` (e.g. `-r main`). Work in that directory from then on (move your session there if your tools allow it). Never create workspaces with `jj workspace add ../<name>` or anywhere else (if you're working from a Linear ticket, the name is the lowercased ticket ID only, e.g. `fix-login-timeout`, never something like "fix-login-timeout". Without a ticket, use a short descriptive name of at most 3 words)
       2. Run `jj new -m '<description>'` before touching any files
 
       Do NOT skip step 1. The workspace MUST be created before any commit or file edit.
@@ -99,7 +107,7 @@
       jj log -r 'descendants(<target>) & working_copies() ~ @'
       ```
 
-      If that lists any workspace, STOP and ask the user before rewriting. Name the workspaces and when their commits last changed. Also run this check for the bottom-most commit of a range before rewriting a whole stack.
+      If that lists any workspace, STOP and ask the user before rewriting. Name the workspaces, when their commits last changed, and the session that owns each one (the ID in `<workspace>/.jj/opencode-session`). Also run this check for the bottom-most commit of a range before rewriting a whole stack.
 
       ## Branch Management
 
@@ -128,7 +136,7 @@
          b. Use the `question` tool to ask the user which project the ticket should belong to, presenting the projects from step (a) as the options.
          c. Create the issue with `linear_save_issue`, passing a concise title describing the task and the chosen `project`, then confirm the created issue identifier with the user.
       3. Fetch the issue with `linear_get_issue` to obtain its `gitBranchName` field. The format is `<username>/<id>-<slugified-title>` (e.g. `alice/scce-42-fix-auth`); it is used as the bookmark name. The workspace name is the lowercased ticket ID only (e.g. `scce-42`), never the slug.
-      4. Run `jj workspace list` and check whether a workspace already exists for that ticket (look for a workspace named after the ticket ID). If one exists, switch to it and run `jj new -m '<description>'` before making any changes — do NOT create a duplicate workspace.
+      4. Run `jj workspace list` and check whether a workspace already exists for that ticket (look for a workspace named after the ticket ID). If one exists, compare its `.jj/opencode-session` with `$OPENCODE_SESSION_ID`. If it is yours, or the user tells you to take it over, switch to it and run `jj new -m '<description>'` before making any changes — do NOT create a duplicate workspace. If another session owns it, ask the user whether to take it over or create a second workspace named `<ticket-id>-2`.
       5. If no workspace exists yet:
          a. Use the `question` tool to ask which branch the work should be based on (e.g. `master`, `main`, or another branch).
          b. Follow the Agent Workflow steps above to create the workspace (named after the lowercased ticket ID), then create the initial commit on top of the chosen branch with `jj new <base-branch> -m '<description>'`.
@@ -136,13 +144,14 @@
          d. Track the bookmark before pushing it: run `jj bookmark track <gitBranchName>` (no `@origin` suffix for a newly created local bookmark). After tracking, push with `jj git push --bookmark <gitBranchName>` and future pushes can use `jj git push --tracked`.
          e. Create a draft GitLab MR: run `glab mr create --draft --title '<title>' --target-branch <base> --yes` (use the Linear ticket title and the base branch chosen in step 5a).
       6. At the end of the task (after all commits and pushes), update the MR description: run `glab mr view --branch <gitBranchName>` to fetch the MR, then run `glab mr update <gitBranchName> --description '<description>'` with a summary of the work done. Note: `glab mr view` with no arguments does not work with jj because git is in detached HEAD state — always pass `--branch <gitBranchName>` explicitly.
-      7. Clean up the workspace: switch back to the default workspace, then run `jj workspace forget <workspace-name>` and `rm -rf ../<workspace-name>` to delete it.
+      7. Clean up the workspace: switch back to the default workspace, then run `jj workspace forget <workspace-name>` and `rm -rf ~/Code/.ws/<repo>/<workspace-name>` to delete it.
     '';
 
     settings = {
       permission = {
         external_directory = {
           "~/Code/nixos/**" = "allow";
+          "~/Code/.ws/**" = "allow";
         };
         edit = "ask";
         # Nix serializes attribute names alphabetically and the last matching
