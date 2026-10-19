@@ -103,6 +103,12 @@ in
       - Prefer the built-in `grep` and `glob` tools for searching file contents and paths
       - In the shell, use `rg` instead of `grep` and `fd` instead of `find`. They are faster, respect `.gitignore`, and skip hidden and ignored files by default (`rg --hidden --no-ignore` / `fd -HI` to include them)
 
+      # Background Commands
+
+      When a command runs in the background, whether you started it with `background: true` or the user sent it to the background while it was running, you get a notification when it finishes.
+      - Never run `sleep`, `wait`, or a polling loop to wait for it, and do not repeatedly check its output or status
+      - Continue with other work that does not depend on it, or end your turn if there is none; pick up from the notification
+
       # Scratch Files
 
       Several agents run at the same time and share the temporary directory, so generic names like `mr_desc.md`, `d1238.json` or `q.sql` get overwritten by other agents.
