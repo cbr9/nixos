@@ -125,6 +125,10 @@ in
       - Give each subagent complete context and a clear, self-contained task, since it starts without your conversation history
       - Do NOT use subagents for trivial tasks you can finish in one or two direct tool calls (e.g. reading a known file or a single grep)
 
+      # Monitoring MRs
+
+      When the user asks you to monitor, watch, babysit or follow up on one or more MRs (review comments, work-bot comments, CI failures), load the `mr-watch` skill and follow it, even if the request spells out its own steps. Use the user's instructions to fill in or override the skill's details.
+
       # Secrets
 
       Never read a secret into your output. Secrets live in 1Password, and you pass them to commands with `op run`:
