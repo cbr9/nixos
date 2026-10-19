@@ -70,6 +70,14 @@
       - Give each subagent complete context and a clear, self-contained task, since it starts without your conversation history
       - Do NOT use subagents for trivial tasks you can finish in one or two direct tool calls (e.g. reading a known file or a single grep)
 
+      # Secrets
+
+      Never read a secret into your output. Secrets live in 1Password, and you pass them to commands with `op run`:
+      - `op run -- <command>` replaces every environment variable that holds a secret reference (`op://<vault>/<item>/<field>`) with the secret, only for that command, and masks the secret in its output
+      - Some variables already hold references, e.g. `PGPASSWORD` for the shared ephemeral Postgres user, so `op run -- psql -h <host> -U <user> <db>` just works
+      - For any other secret, write only the references (never the values) into an env file in your scratch directory and run `op run --env-file "$TMPDIR/opencode/<workspace-name>/secrets.env" -- <command>`. Find references with `op item list`
+      - `op read`, `op item get`, `op inject`, `op document get` and `op run --no-masking` are denied. Do not work around the masking: never print, encode, transform, or write a secret to a file, and never put one into a command line, a commit, an MR, or a message
+
       # Version Control
 
       This system uses **Jujutsu (jj)** for version control, not git directly.
