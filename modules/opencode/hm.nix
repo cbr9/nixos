@@ -37,6 +37,11 @@
       runtimeInputs = [ config.programs.jujutsu.package ];
       text = builtins.readFile ./scripts/jj-ws-add.sh;
     })
+    (pkgs.writeShellApplication {
+      name = "jj-ws-gc";
+      runtimeInputs = [ config.programs.jujutsu.package ];
+      text = builtins.readFile ./scripts/jj-ws-gc.sh;
+    })
   ];
 
   programs.opencode = {
@@ -109,6 +114,12 @@
 
       If that lists any workspace, STOP and ask the user before rewriting. Name the workspaces, when their commits last changed, and the session that owns each one (the ID in `<workspace>/.jj/opencode-session`). Also run this check for the bottom-most commit of a range before rewriting a whole stack.
 
+      ## Workspace Cleanup
+
+      `jj-ws-gc` lists the workspaces of the current repository with their status (`merged`, `N unmerged`, `stale`, `missing`), last change, owning session and path.
+      - When your work in a workspace is done (pushed, or abandoned at the user's request), remove it from the main checkout with `jj-ws-gc --remove <workspace-name>`. It abandons the empty working-copy commit, forgets the workspace, and deletes its directory and its scratch directory. It refuses workspaces with unmerged commits or uncommitted changes; only pass `--force` when the user confirms the work is pushed or not needed
+      - Never remove a workspace owned by another session without asking the user. When the user asks to tidy up, show the `jj-ws-gc` listing first, then remove what they approve (`jj-ws-gc --merged` removes every merged workspace)
+
       ## Branch Management
 
       When managing multiple branches or PRs, maintain a `----` separator commit:
@@ -144,7 +155,7 @@
          d. Track the bookmark before pushing it: run `jj bookmark track <gitBranchName>` (no `@origin` suffix for a newly created local bookmark). After tracking, push with `jj git push --bookmark <gitBranchName>` and future pushes can use `jj git push --tracked`.
          e. Create a draft GitLab MR: run `glab mr create --draft --title '<title>' --target-branch <base> --yes` (use the Linear ticket title and the base branch chosen in step 5a).
       6. At the end of the task (after all commits and pushes), update the MR description: run `glab mr view --branch <gitBranchName>` to fetch the MR, then run `glab mr update <gitBranchName> --description '<description>'` with a summary of the work done. Note: `glab mr view` with no arguments does not work with jj because git is in detached HEAD state — always pass `--branch <gitBranchName>` explicitly.
-      7. Clean up the workspace: switch back to the default workspace, then run `jj workspace forget <workspace-name>` and `rm -rf ~/Code/.ws/<repo>/<workspace-name>` to delete it.
+      7. Clean up the workspace as soon as the MR is pushed and its description updated; do not wait for the user to end the session. Switch back to the main checkout and run `jj-ws-gc --remove <workspace-name>` (see Workspace Cleanup).
     '';
 
     settings = {
@@ -261,6 +272,16 @@
           "jj config list *" = "allow";
           "jj config get *" = "allow";
           "jj git remote list" = "allow";
+          "jj-ws-gc" = "allow";
+          # 1Password: secrets only reach commands through `op run`, which
+          # masks them in the output. Anything that prints a secret is denied.
+          "op run *" = "allow";
+          "op run *--no-masking*" = "deny";
+          "op read *" = "deny";
+          "op inject *" = "deny";
+          "op item get *" = "deny";
+          "op document get *" = "deny";
+          "op item list *" = "allow";
           # jj mutating ops (require ask)
           "jj *" = "ask";
         };
