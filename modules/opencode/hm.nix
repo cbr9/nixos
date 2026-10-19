@@ -126,19 +126,43 @@
           "~/Code/nixos/**" = "allow";
         };
         edit = "ask";
+        # Nix serializes attribute names alphabetically and the last matching
+        # rule wins, so a more specific pattern must sort after the broader one
+        # (e.g. "cat *sops*" after "cat *").
+        read = {
+          "*" = "allow";
+          "*.env" = "ask";
+          "*.env.*" = "ask";
+          "*.env.example" = "allow";
+          "*/sops-nix/*" = "deny";
+          "*/sops/*" = "deny";
+        };
         bash = {
           "*" = "ask";
           "grep *" = "allow";
           "rg *" = "allow";
           "fd *" = "allow";
           "find *" = "allow";
+          # find can run or delete things
+          "find *-delete*" = "deny";
+          "find *-exec*" = "deny";
+          "find *-ok*" = "deny";
+          "find *-fprint*" = "deny";
+          "find *-fls*" = "deny";
           "ls *" = "allow";
           "ls" = "allow";
           "head *" = "allow";
           "tail *" = "allow";
           "cat *" = "allow";
+          # sops secrets and the age key
+          "cat *sops*" = "deny";
+          "head *sops*" = "deny";
+          "tail *sops*" = "deny";
+          "bat *sops*" = "deny";
           "wc *" = "allow";
           "echo *" = "allow";
+          # expanding variables can print secrets like GITLAB_TOKEN
+          "echo *$*" = "ask";
           "which *" = "allow";
           "type *" = "allow";
           "file *" = "allow";
@@ -148,10 +172,6 @@
           "pwd" = "allow";
           "date *" = "allow";
           "date" = "allow";
-          "env" = "allow";
-          "env *" = "allow";
-          "printenv *" = "allow";
-          "printenv" = "allow";
           "dirname *" = "allow";
           "basename *" = "allow";
           "realpath *" = "allow";
@@ -164,9 +184,21 @@
           "jq *" = "allow";
           "yq *" = "allow";
           "bat *" = "allow";
-          "less *" = "allow";
-          "man *" = "allow";
-          "nix *" = "allow";
+          # interactive pagers hang without a terminal
+          "less *" = "deny";
+          "man *" = "deny";
+          # read-only nix; `nix run`/`nix shell` run arbitrary programs
+          "nix eval *" = "allow";
+          "nix build *" = "allow";
+          "nix flake show *" = "allow";
+          "nix flake metadata *" = "allow";
+          "nix flake check *" = "allow";
+          "nix search *" = "allow";
+          "nix path-info *" = "allow";
+          "nix why-depends *" = "allow";
+          "nix log *" = "allow";
+          "nix derivation show *" = "allow";
+          "nix-instantiate --parse *" = "allow";
           # deny all git ops
           "git *" = "deny";
           "git" = "deny";
