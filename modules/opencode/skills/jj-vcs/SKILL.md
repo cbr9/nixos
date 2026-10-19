@@ -23,7 +23,7 @@ When starting a new task, always follow this pattern:
    ```bash
    jj-ws-add <workspace-name>   # prints ~/Code/.ws/<repo>/<workspace-name>
    ```
-   This keeps the task isolated from other work, like `git worktree`, and records your session as the workspace's owner. Then move your session into the printed directory (see the Agent Workflow in your instructions).
+   This keeps the task isolated from other work, like `git worktree`, and records your session as the workspace's owner. Then move your session into the printed directory with `tools.opencode.session_move` through `execute` (see the Agent Workflow in your instructions).
 
 2. **Before making any set of changes**: create a new empty commit describing what you're about to do
    ```bash
