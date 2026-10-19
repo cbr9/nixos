@@ -77,6 +77,7 @@
       - Some variables already hold references, e.g. `PGPASSWORD` for the shared ephemeral Postgres user, so `op run -- psql -h <host> -U <user> <db>` just works
       - For any other secret, write only the references (never the values) into an env file in your scratch directory and run `op run --env-file "$TMPDIR/opencode/<workspace-name>/secrets.env" -- <command>`. Find references with `op item list`
       - `op read`, `op item get`, `op inject`, `op document get` and `op run --no-masking` are denied. Do not work around the masking: never print, encode, transform, or write a secret to a file, and never put one into a command line, a commit, an MR, or a message
+      - `env`, `printenv` and `echo` with a `$` are denied because they can print secrets from the environment. To check whether a variable is set, use `test -n "$NAME" && echo set || echo unset`
 
       # Version Control
 
