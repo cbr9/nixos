@@ -69,7 +69,7 @@
       ## Agent Workflow
 
       When you receive a task that involves making changes, your **first action** must be:
-      1. Run `jj workspace add ../<workspace-name>` (use a short descriptive name based on the task; if you're working from a Linear ticket, use only the Namespace and ID, i.e. fix-login-timeout, never something like "fix-login-timeout". That's too long!)
+      1. Run `jj workspace add ../<workspace-name>` (if you're working from a Linear ticket, the name is the lowercased ticket ID only, e.g. `fix-login-timeout`, never something like "fix-login-timeout". Without a ticket, use a short descriptive name of at most 3 words)
       2. Run `jj new -m '<description>'` before touching any files
 
       Do NOT skip step 1. The workspace MUST be created before any commit or file edit.
@@ -108,11 +108,11 @@
          a. List the available projects with `linear_list_projects`.
          b. Use the `question` tool to ask the user which project the ticket should belong to, presenting the projects from step (a) as the options.
          c. Create the issue with `linear_save_issue`, passing a concise title describing the task and the chosen `project`, then confirm the created issue identifier with the user.
-      3. Fetch the issue with `linear_get_issue` to obtain its `gitBranchName` field. The format is `<username>/<id>-<slugified-title>` (e.g. `alice/scce-42-fix-auth`). Use the last segment after `/` as the workspace name (e.g. `scce-42-fix-auth`).
-      4. Run `jj workspace list` and check whether a workspace already exists for that ticket (look for a workspace whose name matches that last segment). If one exists, switch to it and run `jj new -m '<description>'` before making any changes — do NOT create a duplicate workspace.
+      3. Fetch the issue with `linear_get_issue` to obtain its `gitBranchName` field. The format is `<username>/<id>-<slugified-title>` (e.g. `alice/scce-42-fix-auth`); it is used as the bookmark name. The workspace name is the lowercased ticket ID only (e.g. `scce-42`), never the slug.
+      4. Run `jj workspace list` and check whether a workspace already exists for that ticket (look for a workspace named after the ticket ID). If one exists, switch to it and run `jj new -m '<description>'` before making any changes — do NOT create a duplicate workspace.
       5. If no workspace exists yet:
          a. Use the `question` tool to ask which branch the work should be based on (e.g. `master`, `main`, or another branch).
-         b. Follow the Agent Workflow steps above to create the workspace (using the last segment of `gitBranchName` as the name), then create the initial commit on top of the chosen branch with `jj new <base-branch> -m '<description>'`.
+         b. Follow the Agent Workflow steps above to create the workspace (named after the lowercased ticket ID), then create the initial commit on top of the chosen branch with `jj new <base-branch> -m '<description>'`.
          c. Run `jj bookmark set <gitBranchName> -r @` so the branch name matches the Linear issue.
          d. Track the bookmark before pushing it: run `jj bookmark track <gitBranchName>` (no `@origin` suffix for a newly created local bookmark). After tracking, push with `jj git push --bookmark <gitBranchName>` and future pushes can use `jj git push --tracked`.
          e. Create a draft GitLab MR: run `glab mr create --draft --title '<title>' --target-branch <base> --yes` (use the Linear ticket title and the base branch chosen in step 5a).
