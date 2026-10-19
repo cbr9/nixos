@@ -187,6 +187,25 @@
         };
         bash = {
           "*" = "ask";
+          # Denied rather than asked, so they stay blocked under auto-accept.
+          "sudo" = "deny";
+          "sudo *" = "deny";
+          # rm on the home directory or / itself, with any flags. "/?" and
+          # "~/?" catch the globs "/*" and "~/*" (patterns can't escape "*").
+          "rm *--no-preserve-root*" = "deny";
+          "rm * /" = "deny";
+          "rm * / *" = "deny";
+          "rm * /?" = "deny";
+          "rm * ~" = "deny";
+          "rm * ~ *" = "deny";
+          "rm * ~/" = "deny";
+          "rm * ~/?" = "deny";
+          "rm * $HOME" = "deny";
+          "rm * $HOME *" = "deny";
+          "rm * $HOME/" = "deny";
+          "rm * $HOME/?" = "deny";
+          "rm * \"$HOME\"" = "deny";
+          "rm * \"$HOME\"/?" = "deny";
           "grep *" = "allow";
           "rg *" = "allow";
           "fd *" = "allow";
