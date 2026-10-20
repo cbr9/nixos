@@ -281,9 +281,6 @@ in
           "cat *" = "allow";
           "wc *" = "allow";
           "echo *" = "allow";
-          # Printing variables can leak secrets like GITLAB_TOKEN. Denied
-          # rather than asked, so this also holds under auto-accept.
-          "echo *$*" = "deny";
           "env" = "deny";
           "env *" = "deny";
           "printenv" = "deny";
