@@ -89,7 +89,17 @@ in
 
   programs.opencode = {
     enable = true;
+    package = pkgs.staging.opencode;
     enableMcpIntegration = true;
+    web = {
+      enable = true;
+      extraArgs = [
+        "--hostname"
+        "127.0.0.1"
+        "--port"
+        "4096"
+      ];
+    };
     context = ''
       # File Editing
 
