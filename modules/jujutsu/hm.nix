@@ -34,6 +34,25 @@ in
     configLua = ./config.lua;
   };
 
+  programs.fish.binds."ctrl-j" = {
+    command = "set old_tty (stty -g); stty sane; ${lib.getExe config.programs.jjui.package}; stty $old_tty";
+    repaint = true;
+  };
+
+  programs.nushell.extraConfig = # nu
+    ''
+      $env.config.keybindings = ($env.config.keybindings | append {
+        name: jjui
+        modifier: control
+        keycode: char_j
+        mode: [emacs vi_insert vi_normal]
+        event: {
+          send: executehostcommand
+          cmd: "jjui"
+        }
+      })
+    '';
+
   home.file = {
     "${config.programs.jjui.configDir}/themes".source = "${themesSrc}/themes";
   };
