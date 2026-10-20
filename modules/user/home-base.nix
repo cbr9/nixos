@@ -7,6 +7,10 @@
     "wormhole" = "wormhole-rs";
   };
 
+  xdg.configFile."ty/ty.toml".source = (pkgs.formats.toml { }).generate "ty.toml" {
+    analysis.return-type-inference = "always";
+  };
+
   home.packages = with pkgs; [
     sops
     nixfmt
