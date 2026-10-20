@@ -66,6 +66,16 @@ in
     sopsFile = ../../secrets/personal.yaml;
   };
 
+  sops.secrets."opencode/server-password" = {
+    sopsFile = ../../secrets/personal.yaml;
+  };
+
+  # launchd sources this file and needs `export`; systemd's EnvironmentFile
+  # takes plain KEY=VALUE lines.
+  sops.templates."opencode-web.env".content =
+    lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "export "
+    + "OPENCODE_SERVER_PASSWORD=${config.sops.placeholder."opencode/server-password"}\n";
+
   home.sessionVariablesExtra = ''
     export CONTEXT7_API_KEY="$(cat ${config.sops.secrets."context7/api-key".path})"
   '';
@@ -93,6 +103,7 @@ in
     enableMcpIntegration = true;
     web = {
       enable = true;
+      environmentFile = config.sops.templates."opencode-web.env".path;
       extraArgs = [
         "--hostname"
         "127.0.0.1"
