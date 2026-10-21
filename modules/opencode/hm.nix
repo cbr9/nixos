@@ -59,6 +59,14 @@ in
       gh_grep = {
         url = "https://mcp.grep.app";
       };
+      playwright = {
+        command = "${pkgs.playwright-test}/bin/playwright";
+        args = [
+          "mcp"
+          "--headless"
+          "--isolated"
+        ];
+      };
     };
   };
 
@@ -95,6 +103,7 @@ in
       runtimeInputs = [ config.programs.jujutsu.package ];
       text = builtins.readFile ./scripts/jj-ws-gc.sh;
     })
+    pkgs.playwright-test
   ];
 
   programs.opencode = {
@@ -146,6 +155,13 @@ in
       - Give each subagent complete context and a clear, self-contained task, since it starts without your conversation history
       - Do NOT use subagents for trivial tasks you can finish in one or two direct tool calls (e.g. reading a known file or a single grep)
 
+      ## Breaking up tasks
+
+      Before starting a non-trivial task, break it up into atomic parts: each part is one logical change or question with a clear, verifiable outcome, matching one commit.
+      - Delegate each part to its own `general` subagent. Run parts that are independent in parallel; run dependent parts one after another, once the part they depend on is finished
+      - Parallel subagents must touch disjoint files. Tell each subagent which files it owns and that it must not create commits, move bookmarks or push
+      - You coordinate: plan the parts, start the subagents, review their results, create the commits (one per part, see Version Control) and verify the combined result
+
       # Monitoring MRs
 
       When the user asks you to monitor, watch, babysit or follow up on one or more MRs (review comments, work-bot comments, CI failures), load the `mr-watch` skill and follow it, even if the request spells out its own steps. Use the user's instructions to fill in or override the skill's details.
@@ -178,7 +194,7 @@ in
       ## Agent Workflow
 
       When you receive a task that involves making changes, your **first action** must be:
-      1. Run `jj-ws-add <workspace-name>` from the repository. It creates the workspace in `~/Code/.ws/<repo>/<workspace-name>`, records your session ID in its `.jj/opencode-session`, and prints the path. Extra arguments go to `jj workspace add` (e.g. `-r main`). Then move your session into that directory with Code Mode: `execute` calling `tools.opencode.session_move({ directory: "<printed path>" })`. The move takes effect after the current call, so do the rest of the work in later calls. If `session_move` is unavailable, pass the printed path as `workdir` to every shell call and use absolute paths for file tools. Never create workspaces with `jj workspace add ../<name>` or anywhere else (if you're working from a Linear ticket, the name is the lowercased ticket ID only, e.g. `fix-login-timeout`, never something like "fix-login-timeout". Without a ticket, use a short descriptive name of at most 3 words)
+      1. Run `jj-ws-add <workspace-name>` from the repository. It creates the workspace in `<repo>/.ws/<workspace-name>` (inside the repository's main checkout, ignored by jj), records your session ID in its `.jj/opencode-session`, and prints the path. Extra arguments go to `jj workspace add` (e.g. `-r main`). Then move your session into that directory with Code Mode: `execute` calling `tools.opencode.session_move({ directory: "<printed path>" })`. The move takes effect after the current call, so do the rest of the work in later calls. If `session_move` is unavailable, pass the printed path as `workdir` to every shell call and use absolute paths for file tools. Never create workspaces with `jj workspace add ../<name>` or anywhere else (if you're working from a Linear ticket, the name is the lowercased ticket ID only, e.g. `fix-login-timeout`, never something like "fix-login-timeout". Without a ticket, use a short descriptive name of at most 3 words)
       2. Run `jj new -m '<description>'` before touching any files
 
       Do NOT skip step 1. The workspace MUST be created before any commit or file edit.
