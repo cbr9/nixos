@@ -1,4 +1,4 @@
-# Create a jj workspace for an agent under ~/Code/.ws/<repo>/<name> and record
+# Create a jj workspace for an agent under <main checkout>/.ws/<name> and record
 # the opencode session that owns it in <workspace>/.jj/opencode-session.
 #
 # Usage: jj-ws-add <name> [jj workspace add args...]
@@ -20,14 +20,22 @@ if [[ -f "$root/.jj/repo" ]]; then
 else
   main=$root
 fi
-repo=$(basename "$main")
 
-dest="$HOME/Code/.ws/$repo/$name"
+dest="$main/.ws/$name"
 if [[ -e $dest ]]; then
   echo "error: $dest already exists" >&2
   exit 1
 fi
 mkdir -p "$(dirname "$dest")"
+
+# Keep the workspaces inside the main checkout out of its snapshots.
+if [[ -d "$main/.git" ]]; then
+  exclude="$main/.git/info/exclude"
+else
+  exclude="$(cd "$main/.jj/repo/store" && cd "$(cat git_target)" && pwd)/info/exclude"
+fi
+mkdir -p "$(dirname "$exclude")"
+grep -qxF '/.ws/' "$exclude" 2>/dev/null || printf '/.ws/\n' >>"$exclude"
 
 jj -R "$root" workspace add --name "$name" "$@" "$dest"
 
