@@ -31,6 +31,20 @@ mkdir -p "$(dirname "$dest")"
 
 jj -R "$root" workspace add --name "$name" "$@" "$dest"
 
+# Submodules under vendor/ directories are not checked out by jj; link the
+# main checkout's copies (e.g. example-repo) instead of leaving them empty.
+if [[ -f "$main/.gitmodules" ]]; then
+  while read -r path; do
+    [[ $path == */vendor/* && -d "$main/$path" ]] || continue
+    target="$dest/$path"
+    if [[ -d $target && ! -L $target ]]; then
+      rmdir "$target" 2>/dev/null || continue
+    fi
+    mkdir -p "$(dirname "$target")"
+    ln -s "$main/$path" "$target"
+  done < <(sed -n 's/^[[:space:]]*path = //p' "$main/.gitmodules")
+fi
+
 if [[ -n ${OPENCODE_SESSION_ID:-} ]]; then
   printf '%s\n' "$OPENCODE_SESSION_ID" >"$dest/.jj/opencode-session"
 fi
