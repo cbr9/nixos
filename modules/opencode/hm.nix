@@ -167,6 +167,7 @@ in
       # Monitoring MRs
 
       When the user asks you to monitor, watch, babysit or follow up on one or more MRs (review comments, work-bot comments, CI failures), load the `mr-watch` skill and follow it, even if the request spells out its own steps. Use the user's instructions to fill in or override the skill's details.
+      - Start a `pr.watch` (OpenChamber tool, called through `execute`) instead of a scheduled task or a polling loop. A session has only one watch and a wake message ends it, so for a stack watch the bottom open MR, and call `pr.watch` again after every wake. It only reports changes from the moment it starts, so also do one manual check of the current CI status and unresolved comments of every MR right after starting it
 
       # Secrets
 
