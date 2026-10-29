@@ -159,6 +159,7 @@ in
       Before starting a non-trivial task, break it up into atomic parts: each part is one logical change or question with a clear, verifiable outcome, matching one commit.
       - Delegate each part to its own `general` subagent. Run parts that are independent in parallel; run dependent parts one after another, once the part they depend on is finished
       - Parallel subagents must touch disjoint files. Tell each subagent which files it owns and that it must not create commits, move bookmarks or push
+      - Subagents work in your workspace: do not tell them to create their own workspace or move their session. A move invalidates the subagent's prompt cache and stops it sharing cached prompt prefixes with its siblings. Give a subagent its own workspace only when it needs real isolation, such as overlapping files or its own commit stack
       - You coordinate: plan the parts, start the subagents, review their results, create the commits (one per part, see Version Control) and verify the combined result
 
       # Monitoring MRs
@@ -191,6 +192,8 @@ in
       - Refer to the jj-vcs skill for the full command reference
 
       ## Agent Workflow
+
+      Moving the session changes the environment and tool catalog in the prompt and invalidates the prompt cache, so avoid it when you can. If your session already runs inside a dedicated workspace for this task (`jj workspace list` shows your working directory as a non-`default` workspace, and for a ticket its name matches the ticket ID), skip step 1 and do not move the session. Mention to the user that starting the session inside the workspace directory saves the cache miss.
 
       When you receive a task that involves making changes, your **first action** must be:
       1. Run `jj-ws-add <workspace-name>` from the repository. It creates the workspace in `<repo>/.ws/<workspace-name>` (inside the repository's main checkout, ignored by jj), records your session ID in its `.jj/opencode-session`, and prints the path. Extra arguments go to `jj workspace add` (e.g. `-r main`). Then move your session into that directory with Code Mode: `execute` calling `tools.opencode.session_move({ directory: "<printed path>" })`. The move takes effect after the current call, so do the rest of the work in later calls. If `session_move` is unavailable, pass the printed path as `workdir` to every shell call and use absolute paths for file tools. Never create workspaces with `jj workspace add ../<name>` or anywhere else (if you're working from a Linear ticket, the name is the lowercased ticket ID only, e.g. `fix-login-timeout`, never something like "fix-login-timeout". Without a ticket, use a short descriptive name of at most 3 words)

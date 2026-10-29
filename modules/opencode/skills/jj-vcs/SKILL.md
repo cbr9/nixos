@@ -23,7 +23,7 @@ When starting a new task, always follow this pattern:
    ```bash
    jj-ws-add <workspace-name>   # prints <repo>/.ws/<workspace-name>
    ```
-   This keeps the task isolated from other work, like `git worktree`, and records your session as the workspace's owner. Then move your session into the printed directory with `tools.opencode.session_move` through `execute` (see the Agent Workflow in your instructions).
+   This keeps the task isolated from other work, like `git worktree`, and records your session as the workspace's owner. Then move your session into the printed directory with `tools.opencode.session_move` through `execute` (see the Agent Workflow in your instructions). Skip the workspace creation and the move when your session already runs inside a dedicated workspace for this task: a move invalidates the prompt cache. Subagents work in the parent's workspace and do not create their own.
 
 2. **Before making any set of changes**: create a new empty commit describing what you're about to do
    ```bash
