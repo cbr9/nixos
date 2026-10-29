@@ -123,9 +123,10 @@ in
     context = ''
       # File Editing
 
-      - Use the `edit` tool for small, targeted changes, and the `write` tool to create new files or fully replace their content
-      - For large, repetitive or mechanical edits (many files, structured rewrites, regex-driven changes), write a short Python script instead of making many `edit` calls. Python is encouraged here
-      - Never use `sed -i`, `perl -i`, `awk`, `tee`, `cat <<EOF >`, or shell redirection to modify files; use Python instead
+      - ALWAYS use the `edit` tool to modify existing files, and the `write` tool to create new files or fully replace their content
+      - NEVER use Python (`python`, `python3`, `python -c`, heredocs piped into python, etc.) to edit, patch, or rewrite files
+      - Likewise, never use `sed -i`, `perl -i`, `awk`, `tee`, `cat <<EOF >`, or shell redirection to modify files
+      - If an edit is large or repetitive, make multiple `edit` calls (or use `replaceAll`) instead of scripting it
 
       # Searching
 
