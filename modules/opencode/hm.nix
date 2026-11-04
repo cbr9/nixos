@@ -485,13 +485,17 @@ in
         };
       };
     };
-    skills = {
-      jj-vcs = ./skills/jj-vcs;
-      jj-consolidate-stack = ./skills/jj-consolidate-stack;
-      jj-split-commit = ./skills/jj-split-commit;
-      glab = ./skills/glab;
-      glab-stack = ./skills/glab-stack;
-      mr-watch = ./skills/mr-watch;
-    };
+    skills =
+      lib.mapAttrs (name: _: "${inputs.agent-skills}/skills/${name}") (
+        lib.filterAttrs (_: type: type == "directory") (builtins.readDir "${inputs.agent-skills}/skills")
+      )
+      // {
+        jj-vcs = ./skills/jj-vcs;
+        jj-consolidate-stack = ./skills/jj-consolidate-stack;
+        jj-split-commit = ./skills/jj-split-commit;
+        glab = ./skills/glab;
+        glab-stack = ./skills/glab-stack;
+        mr-watch = ./skills/mr-watch;
+      };
   };
 }

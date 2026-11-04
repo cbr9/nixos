@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "agent-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793561089,
+        "narHash": "sha256-ewVxgb5GqtUeWcGydFz3GbzUkM0p+cuRfP+tlPAg4PY=",
+        "owner": "addyosmani",
+        "repo": "agent-skills",
+        "rev": "301b02b12bff98e4688e6984af6556802322bbde",
+        "type": "github"
+      },
+      "original": {
+        "owner": "addyosmani",
+        "repo": "agent-skills",
+        "type": "github"
+      }
+    },
     "brew-src": {
       "flake": false,
       "locked": {
@@ -414,6 +430,7 @@
     },
     "root": {
       "inputs": {
+        "agent-skills": "agent-skills",
         "helix": "helix",
         "home-manager": "home-manager",
         "homebrew-cask": "homebrew-cask",

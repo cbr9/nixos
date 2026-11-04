@@ -44,6 +44,10 @@
     };
     # No nixpkgs follows: its dependency hashes are baked against its own pin
     openchamber.url = "github:openchamber/openchamber";
+    agent-skills = {
+      url = "github:addyosmani/agent-skills";
+      flake = false;
+    };
   };
 
   outputs =
