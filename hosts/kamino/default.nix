@@ -12,7 +12,19 @@ in
   sops = {
     defaultSopsFile = ../../secrets/work.yaml;
     age.keyFile = "/home/cabero/.config/sops/age/keys.txt";
+
+    # modules/work/hm.nix reads this; on macOS it is declared in desktop.nix.
+    secrets."work/grafana-service-account-token" = { };
+    secrets."work/gitlab-api-token" = { };
   };
+
+  home.sessionVariablesExtra = ''
+    export GITLAB_TOKEN="$(cat ${config.sops.secrets."work/gitlab-api-token".path})"
+  '';
+
+  programs.nushell.extraEnv = ''
+    $env.GITLAB_TOKEN = (open ${config.sops.secrets."work/gitlab-api-token".path} | str trim)
+  '';
 
   # kamino runs Linux without systemd, so sops-nix's default activation
   # (which delegates to systemctl) silently skips secret decryption. Override
