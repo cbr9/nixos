@@ -52,8 +52,11 @@ in
     defaultEditor = true;
     # tree-sitter-perl defines its own `bsearch`, which clashes with glibc >= 2.44's
     # C23 `_Generic` bsearch macro and fails to compile. Skip it until fixed upstream.
+    # Grammars hosted on git.sr.ht (hare, wren, gemini, slisp, metamath) are fetched
+    # with builtins.fetchGit at evaluation time, which fails from kamino. Skip them.
     package = pkgs.helix.override {
-      includeGrammarIf = grammar: grammar.name != "perl";
+      includeGrammarIf =
+        grammar: grammar.name != "perl" && !(lib.hasPrefix "https://git.sr.ht" (grammar.source.git or ""));
     };
     # extraPackages = [ jupyterReplSend ];
     # package = pkgs.helix.override {
