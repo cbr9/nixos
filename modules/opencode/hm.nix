@@ -6,14 +6,10 @@
   ...
 }:
 let
-  # The upstream flake only builds for x86_64-linux
-  openchamberPackages = lib.optionals (pkgs.stdenv.hostPlatform.system == "x86_64-linux") (
-    with inputs.openchamber.packages.${pkgs.stdenv.hostPlatform.system};
-    [
-      openchamber
-      openchamber-desktop
-    ]
-  );
+  openchamberPackages = with inputs.openchamber.packages.${pkgs.stdenv.hostPlatform.system}; [
+    openchamber
+    openchamber-desktop
+  ];
   # Files that hold credentials, as path fragments. Reading them is denied
   # through the read tool and through the shell commands that print files.
   credentialPaths = [
