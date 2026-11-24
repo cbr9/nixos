@@ -275,6 +275,23 @@ in
     '';
 
     settings = {
+      # Not in programs.mcp: its opencode transform drops `protocol`, which the
+      # server needs because the MCP SDK it uses (2.x) only speaks 2026-07-28.
+      mcp.work-speech = {
+        type = "local";
+        command = [
+          "${pkgs.uv}/bin/uv"
+          "run"
+          "--project"
+          "${config.home.homeDirectory}/Code/work/machine-learning/example-repo/.ws/eval-api-api/projects/work_speech"
+          "--extra"
+          "api"
+          "eval-tool"
+          "api"
+          "mcp"
+        ];
+        protocol = "2026-07-28";
+      };
       permission = {
         external_directory = {
           "~/Code/nixos/**" = "allow";
