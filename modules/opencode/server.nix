@@ -15,6 +15,8 @@ let
   openchamberServer = pkgs.writeShellApplication {
     name = "openchamber-server";
     runtimeInputs = [ pkgs.coreutils ];
+    # The sourced session vars are a store path shellcheck cannot follow.
+    excludeShellChecks = [ "SC1091" ];
     text = ''
       state="$HOME/.local/state/openchamber-server"
       mkdir -p "$state"
