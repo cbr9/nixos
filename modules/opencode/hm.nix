@@ -50,8 +50,51 @@ let
       cmd: map (path: lib.nameValuePair "${cmd} *${path}*" "deny") credentialPaths
     ) fileReaders
   );
+  workSpeechMcp = {
+    port = 8765;
+    project = "${config.home.homeDirectory}/Code/work/machine-learning/example-repo/.ws/eval-api-api/projects/work_speech";
+    log = "${config.home.homeDirectory}/Library/Logs/work-speech-mcp.log";
+    # The server reads the Postgres reference and the like from the session
+    # variables, and runs `op` and `uv` from the profile.
+    script = pkgs.writeShellScript "work-speech-mcp" ''
+      . ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh
+      export PATH="${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/usr/bin:/bin:$PATH"
+      exec ${pkgs.uv}/bin/uv run \
+        --project "${workSpeechMcp.project}" \
+        --extra api \
+        eval-tool api mcp \
+        --transport streamable-http \
+        --host 127.0.0.1 \
+        --port ${toString workSpeechMcp.port} \
+        --cache-mb 256
+    '';
+  };
 in
 {
+  # Served once and kept running, so a reload of opencode only reconnects, and
+  # the result cache survives it. Bound to localhost: the tools can start
+  # evaluations and the server has no login.
+  launchd.agents.work-speech-mcp = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    enable = true;
+    config = {
+      ProgramArguments = [ "${workSpeechMcp.script}" ];
+      RunAtLoad = true;
+      KeepAlive = true;
+      ProcessType = "Background";
+      StandardOutPath = workSpeechMcp.log;
+      StandardErrorPath = workSpeechMcp.log;
+    };
+  };
+
+  systemd.user.services.work-speech-mcp = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    Unit.Description = "work speech evaluation MCP server";
+    Service = {
+      ExecStart = "${workSpeechMcp.script}";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
+
   programs.mcp = {
     enable = true;
     servers = {
@@ -280,21 +323,12 @@ in
       plugins = [
         "${config.home.homeDirectory}/.config/openchamber/plugins/openchamber"
       ];
-      # Not in programs.mcp: its opencode transform drops `protocol`, which the
-      # server needs because the MCP SDK it uses (2.x) only speaks 2026-07-28.
+      # Not in programs.mcp: its opencode transform drops `protocol`. The server
+      # (MCP SDK 2.x) takes both handshakes; 2026-07-28 is stateless, so a
+      # restart of the server needs no new session.
       mcp.work-speech = {
-        type = "local";
-        command = [
-          "${pkgs.uv}/bin/uv"
-          "run"
-          "--project"
-          "${config.home.homeDirectory}/Code/work/machine-learning/example-repo/.ws/eval-api-api/projects/work_speech"
-          "--extra"
-          "api"
-          "eval-tool"
-          "api"
-          "mcp"
-        ];
+        type = "remote";
+        url = "http://127.0.0.1:${toString workSpeechMcp.port}/mcp";
         protocol = "2026-07-28";
       };
       permission = {
