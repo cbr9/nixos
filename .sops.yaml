@@ -5,6 +5,7 @@ keys:
   - &toadfish age1c0pl95yhg3yg2cncy58cxeaz7xperyg2f9w335e6zjl75nc9r97s7jvq86
   - &yubikey-loose age1yubikey1qt7jk8ycsavsr34gvm48ep3sw6m2zwh94lyjf5vhqw33k5l67cc9wc24l0q
   - &yubikey-keychain age1yubikey1qv92ksxjkx4j2nyluhnha97rp34p47jhzzmmmp2qsep65vrl97ue5vrujnc
+  - &kamino age1nl4kn2hmg7wg5nhdngcw49ljpn6ffgq5ccmngzengfkp9m2d8snsvvcfya
 creation_rules:
   - path_regex: secrets/personal\.yaml$
     key_groups:
@@ -14,6 +15,7 @@ creation_rules:
           - *dagobah
           - *yubikey-loose
           - *yubikey-keychain
+          - *kamino
   - path_regex: secrets/work\.yaml$
     key_groups:
       - age:
@@ -21,3 +23,4 @@ creation_rules:
           - *toadfish
           - *yubikey-loose
           - *yubikey-keychain
+          - *kamino
