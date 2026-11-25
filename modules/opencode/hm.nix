@@ -114,7 +114,7 @@ in
 
   programs.opencode = {
     enable = true;
-    package = pkgs.staging.opencode;
+    package = inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
     enableMcpIntegration = true;
     web = {
       enable = true;

@@ -396,6 +396,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_7": {
+      "locked": {
+        "lastModified": 1794840529,
+        "narHash": "sha256-ySrWnmZB5UsZTYGHHnBjllT05O5iFjElCRS+mabtfP0=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e21fec321d73511849707a7585e4ea155ee4bf40",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "noctalia": {
       "inputs": {
         "nixpkgs": [
@@ -475,6 +491,24 @@
         "type": "github"
       }
     },
+    "opencode_2": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_7"
+      },
+      "locked": {
+        "lastModified": 1795605367,
+        "narHash": "sha256-VS861y8f3KeKWkcb2iDpqJNkxbQKjDBB4gNdWawY3ig=",
+        "owner": "anomalyco",
+        "repo": "opencode",
+        "rev": "f8fc24ea5c74b527244672a1bd3273f8d0cd296e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "repo": "opencode",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "agent-skills": "agent-skills",
@@ -494,6 +528,7 @@
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
         "openchamber": "openchamber",
+        "opencode": "opencode_2",
         "sops-nix": "sops-nix",
         "vicinae-extensions": "vicinae-extensions"
       }

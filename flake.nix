@@ -44,6 +44,10 @@
     };
     # No nixpkgs follows: its dependency hashes are baked against its own pin
     openchamber.url = "github:openchamber/openchamber";
+    # Releases (v2.x) are cut from the default branch (dev), so following it
+    # gives the latest v2. No nixpkgs follows: the bun node_modules hash is
+    # fixed against its own nixpkgs pin.
+    opencode.url = "github:anomalyco/opencode";
     agent-skills = {
       url = "github:addyosmani/agent-skills";
       flake = false;
