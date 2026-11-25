@@ -42,6 +42,7 @@ in
   imports = [
     ../../modules/work/fish.nix
     ../../modules/work/hm.nix
+    ../../modules/work/mcp.nix
     ../../modules/opencode/server.nix
   ];
 
