@@ -514,6 +514,7 @@ in
         glab = ./skills/glab;
         glab-stack = ./skills/glab-stack;
         mr-watch = ./skills/mr-watch;
+        eval-tool = ./skills/eval-tool;
       };
   };
 }
