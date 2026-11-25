@@ -38,7 +38,10 @@ in
   imports = [
     ../../modules/work/fish.nix
     ../../modules/work/hm.nix
+    ../../modules/opencode/server.nix
   ];
+
+  openchamber.server.enable = true;
 
   home = {
     username = "cabero";
