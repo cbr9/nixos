@@ -37,7 +37,7 @@ let
       fi
       export OPENCHAMBER_UI_PASSWORD
       while :; do
-        ${openchamberBin} serve --foreground --host 0.0.0.0 --port 3000 || true
+        ${openchamberBin} serve --foreground --host 0.0.0.0 --port 3100 || true
         sleep 5
       done
     '';
