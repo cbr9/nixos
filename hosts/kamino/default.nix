@@ -33,6 +33,8 @@ in
   # it to run sops-install-secrets directly on every home-manager activation.
   home.activation.sops-nix = lib.mkForce (
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      # sops-install-secrets requires XDG_RUNTIME_DIR to be set, even though no systemd creates it.
+      export XDG_RUNTIME_DIR="${config.home.homeDirectory}/.local/state/sops"
       ${builtins.head config.systemd.user.services.sops-nix.Service.ExecStart}
     ''
   );
