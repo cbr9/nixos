@@ -275,6 +275,11 @@ in
     '';
 
     settings = {
+      # OpenChamber writes this folder itself. The shared `opencode serve
+      # --service` it connects to cannot receive its plugin at startup.
+      plugins = [
+        "${config.home.homeDirectory}/.config/openchamber/plugins/openchamber"
+      ];
       # Not in programs.mcp: its opencode transform drops `protocol`, which the
       # server needs because the MCP SDK it uses (2.x) only speaks 2026-07-28.
       mcp.work-speech = {
