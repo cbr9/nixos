@@ -122,16 +122,6 @@ in
     sopsFile = ../../secrets/personal.yaml;
   };
 
-  sops.secrets."opencode/server-password" = {
-    sopsFile = ../../secrets/personal.yaml;
-  };
-
-  # launchd sources this file and needs `export`; systemd's EnvironmentFile
-  # takes plain KEY=VALUE lines.
-  sops.templates."opencode-web.env".content =
-    lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "export "
-    + "OPENCODE_SERVER_PASSWORD=${config.sops.placeholder."opencode/server-password"}\n";
-
   home.sessionVariablesExtra = ''
     export CONTEXT7_API_KEY="$(cat ${config.sops.secrets."context7/api-key".path})"
   '';
@@ -159,16 +149,6 @@ in
     enable = true;
     package = inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
     enableMcpIntegration = true;
-    web = {
-      enable = true;
-      environmentFile = config.sops.templates."opencode-web.env".path;
-      extraArgs = [
-        "--hostname"
-        "127.0.0.1"
-        "--port"
-        "4096"
-      ];
-    };
     context = ''
       # File Editing
 
@@ -471,47 +451,6 @@ in
           "op item list *" = "allow";
           # jj mutating ops (require ask)
           "jj *" = "ask";
-        };
-      };
-      lsp = {
-        pyright.disabled = true;
-        typescript.disabled = true;
-        ty = {
-          command = [
-            "${pkgs.staging.ty}/bin/ty"
-            "server"
-          ];
-          extensions = [
-            ".py"
-            ".pyi"
-          ];
-        };
-        ruff = {
-          command = [
-            "${pkgs.ruff}/bin/ruff"
-            "server"
-          ];
-          extensions = [
-            ".py"
-            ".pyi"
-          ];
-        };
-        tsc = {
-          command = [
-            "${pkgs.typescript}/bin/tsc"
-            "--lsp"
-            "--stdio"
-          ];
-          extensions = [
-            ".ts"
-            ".tsx"
-            ".js"
-            ".jsx"
-            ".mjs"
-            ".cjs"
-            ".mts"
-            ".cts"
-          ];
         };
       };
       formatter = {
