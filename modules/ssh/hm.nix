@@ -5,18 +5,19 @@
   config,
   ...
 }:
+let
+  agent = lib.get1PasswordAgent {
+    inherit osConfig isDarwin;
+    homeDir = config.home.homeDirectory;
+  };
+in
 {
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
     settings = {
-      "*" = {
-        IdentityAgent = "\"${
-          lib.get1PasswordAgent {
-            inherit osConfig isDarwin;
-            homeDir = config.home.homeDirectory;
-          }
-        }\"";
+      "*" = lib.optionalAttrs (agent != "") {
+        IdentityAgent = "\"${agent}\"";
       };
       naboo = {
         User = "cabero";

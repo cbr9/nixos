@@ -46,9 +46,13 @@ in
       ''
         # Check if SSH_AUTH_SOCK is unset (we are in not in an SSH session) OR if it points to the default macOS launchd listener
         # then point it to the local 1Password agent socket.
-        if not set -q SSH_AUTH_SOCK; or string match -q "/private/tmp/com.apple.launchd*/Listeners" "$SSH_AUTH_SOCK"
-            set -gx SSH_AUTH_SOCK "${agent}"
-        end     
+        ${
+          lib.optionalString (agent != "") ''
+            if not set -q SSH_AUTH_SOCK; or string match -q "/private/tmp/com.apple.launchd*/Listeners" "$SSH_AUTH_SOCK"
+                set -gx SSH_AUTH_SOCK "${agent}"
+            end
+          ''
+        }     
 
         set -g fish_greeting ""
 
