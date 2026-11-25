@@ -58,7 +58,7 @@ let
     # variables, and runs `op` and `uv` from the profile.
     script = pkgs.writeShellScript "work-speech-mcp" ''
       . ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh
-      export PATH="${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/usr/bin:/bin:$PATH"
+      export PATH="${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
       exec ${pkgs.uv}/bin/uv run \
         --project "${workSpeechMcp.project}" \
         --extra api \
