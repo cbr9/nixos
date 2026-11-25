@@ -12,6 +12,8 @@ in
   sops = {
     defaultSopsFile = ../../secrets/work.yaml;
     age.keyFile = "/home/cabero/.config/sops/age/keys.txt";
+    # Without systemd there is no $XDG_RUNTIME_DIR, so decrypt into the home directory.
+    defaultSecretsMountPoint = "/home/cabero/.local/state/sops/secrets.d";
 
     # modules/work/hm.nix reads this; on macOS it is declared in desktop.nix.
     secrets."work/grafana-service-account-token" = { };
