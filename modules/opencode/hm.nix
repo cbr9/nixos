@@ -151,6 +151,7 @@ in
       text = builtins.readFile ./scripts/jj-ws-gc.sh;
     })
     pkgs.playwright-test
+    pkgs.claude-code
   ]
   ++ openchamberPackages;
 
