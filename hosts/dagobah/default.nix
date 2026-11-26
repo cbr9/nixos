@@ -91,4 +91,7 @@
   environment.systemPath = [
     "/opt/homebrew/bin"
   ];
+
+  # Apps started from the Dock do not inherit the shell PATH, so opencode needs the Claude Code path here
+  launchd.user.envVariables.OPENCODE_CLAUDE_PATH = "${config.home-manager.users.cabero.home.profileDirectory}/bin/claude";
 }
