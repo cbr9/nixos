@@ -107,6 +107,15 @@ in
       gh_grep = {
         url = "https://mcp.grep.app";
       };
+      arxiv = {
+        type = "stdio";
+        command = "${pkgs.uv}/bin/uvx";
+        args = [
+          "--from"
+          "arxiv-mcp-server[pdf,pro]==0.8.2"
+          "arxiv-mcp-server"
+        ];
+      };
       playwright = {
         command = "${pkgs.playwright-test}/bin/playwright";
         args = [
