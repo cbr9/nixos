@@ -494,6 +494,7 @@ in
         glab = ./skills/glab;
         glab-stack = ./skills/glab-stack;
         mr-watch = ./skills/mr-watch;
+        multi-repo = ./skills/multi-repo;
         eval-tool = ./skills/eval-tool;
         kamino-nix-recovery = ./skills/kamino-nix-recovery;
       };
