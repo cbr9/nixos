@@ -1,0 +1,73 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  system = pkgs.stdenv.hostPlatform.system;
+  version = "3.6.1";
+  isDarwin = lib.hasSuffix "-darwin" system;
+  asset =
+    {
+      "x86_64-linux" = {
+        file = "linux-x64";
+        sha256 = "e0bd0e0806a1d644ac412c62795f12af441688d219904131957c23d5996ad41b";
+      };
+      "aarch64-linux" = {
+        file = "linux-arm64";
+        sha256 = "b45da3ffec8e9e303627efec02133bc1a3da5f83a00dd6176f19a16f78a97fb2";
+      };
+      "aarch64-darwin" = {
+        file = "macos-arm64.zip";
+        sha256 = "adc9d77c584cfe8bd7e5898b991640a1051160d0559d6d3cb776ef55b0dd4331";
+      };
+    }
+    .${system} or null;
+  src = pkgs.fetchurl {
+    url = "https://github.com/anomalyco/hex/releases/download/v${version}/hex-${version}-${asset.file}";
+    inherit (asset) sha256;
+  };
+in
+{
+  home.packages = lib.optional (asset != null) (
+    if isDarwin then
+      pkgs.stdenv.mkDerivation {
+        pname = "hex";
+        inherit version src;
+        nativeBuildInputs = [ pkgs.unzip ];
+        sourceRoot = ".";
+        dontFixup = true;
+        installPhase = ''
+          mkdir -p $out/Applications $out/bin
+          cp -R Hex.app $out/Applications/
+          ln -s $out/Applications/Hex.app/Contents/MacOS/hex $out/bin/hex
+        '';
+      }
+    else
+      pkgs.stdenv.mkDerivation {
+        pname = "hex";
+        inherit version src;
+        dontUnpack = true;
+        nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+        buildInputs = [
+          pkgs.stdenv.cc.cc.lib
+          pkgs.alsa-lib
+          pkgs.libxkbcommon
+          pkgs.openssl
+          pkgs.vulkan-loader
+        ];
+        runtimeDependencies = [
+          pkgs.wayland
+          pkgs.libx11
+          pkgs.libxcb
+          pkgs.libxcursor
+          pkgs.libxi
+          pkgs.libxkbcommon
+        ];
+        installPhase = ''
+          install -Dm755 $src $out/bin/hex
+        '';
+      }
+  );
+}
