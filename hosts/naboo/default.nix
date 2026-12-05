@@ -30,8 +30,12 @@
     ../../modules/user/home-gui.nix
     ../../modules/espanso/hm.nix
     ../../modules/hex/hm.nix
+    ../../modules/openchamber/hm.nix
   ];
 
+  home-manager.users.cabero.programs.openchamber.enable = true;
+
+  programs.nix-ld.enable = true;
   programs.java = {
     enable = true;
   };
