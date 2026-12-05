@@ -37,13 +37,40 @@ let
         sha256 = "091e87ba453fbc08641d2bdedd1a732c23455ed22485d1b3469d31166925b532";
       };
 
-  desktop = pkgs.appimageTools.wrapType2 {
+  desktop = pkgs.stdenv.mkDerivation {
     pname = "openchamber";
     inherit version;
     src = pkgs.fetchurl {
-      url = "${releaseUrl}/${appImage.name}";
-      inherit (appImage) sha256;
+      url = "${releaseUrl}/${deb.name}";
+      inherit (deb) sha256;
     };
+    nativeBuildInputs = [
+      pkgs.dpkg
+      pkgs.autoPatchelfHook
+      pkgs.makeWrapper
+    ];
+    buildInputs = [
+      pkgs.glib
+      pkgs.gtk3
+      pkgs.nss
+      pkgs.nspr
+      pkgs.alsa-lib
+      pkgs.cups
+      pkgs.libxkbcommon
+      pkgs.mesa
+      pkgs.libglvnd
+      pkgs.pango
+      pkgs.cairo
+      pkgs.atk
+      pkgs.gdk-pixbuf
+    ];
+    unpackPhase = "dpkg-deb -x $src .";
+    installPhase = ''
+      mkdir -p $out/lib/openchamber $out/bin
+      cp -r opt/OpenChamber/. $out/lib/openchamber/
+      makeWrapper $out/lib/openchamber/openchamber $out/bin/openchamber
+    '';
+    meta.mainProgram = "openchamber";
   };
 
   # The OpenCode server bundled in the .deb. It only runs `opencode serve`.
@@ -74,12 +101,7 @@ in
   options.programs.openchamber.enable = lib.mkEnableOption "the OpenChamber desktop app (Linux AppImage)";
 
   config = lib.mkMerge [
-    (lib.mkIf isLinux {
-      programs.opencode.package = lib.mkDefault opencode;
-    })
-    (lib.mkIf (!isLinux) {
-      programs.opencode.package = lib.mkDefault null;
-    })
+
     (lib.mkIf (cfg.enable && isLinux) {
       home.packages = [ desktop ];
     })
