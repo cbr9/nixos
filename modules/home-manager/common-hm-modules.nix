@@ -27,4 +27,5 @@
   ../openchamber/hm.nix
   ../weave/hm.nix
   ../inspect/hm.nix
+  ../opencode-release/hm.nix
 ]

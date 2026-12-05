@@ -6,10 +6,6 @@
   ...
 }:
 let
-  openchamberPackages = with inputs.openchamber.packages.${pkgs.stdenv.hostPlatform.system}; [
-    openchamber
-    openchamber-desktop
-  ];
   # Files that hold credentials, as path fragments. Reading them is denied
   # through the read tool and through the shell commands that print files.
   credentialPaths = [
@@ -155,8 +151,7 @@ in
     })
     pkgs.playwright-test
     pkgs.claude-code
-  ]
-  ++ openchamberPackages;
+  ];
 
   programs.opencode = {
     enable = true;
@@ -208,7 +203,7 @@ in
       # Monitoring MRs
 
       When the user asks you to monitor, watch, babysit or follow up on one or more MRs (review comments, work-bot comments, CI failures), load the `mr-watch` skill and follow it, even if the request spells out its own steps. Use the user's instructions to fill in or override the skill's details.
-      - Start a `pr.watch` (OpenChamber tool, called through `execute`) instead of a scheduled task or a polling loop. A session can watch several MRs at once, one watch per MR; a wake ends only the watch of the MR it names, so call `pr.watch` again for that MR after every wake, and for every open MR of a stack. It only reports changes from the moment it starts, so also do one manual check of the current CI status and unresolved comments of every MR right after starting it
+      - Start a `wait.start` (OpenChamber tool, called through `execute`) instead of a scheduled task or a polling loop. A session can watch several MRs at once, one watch per MR; a wake ends only the watch of the MR it names, so call `wait.start` again for that MR after every wake, and for every open MR of a stack. It only reports changes from the moment it starts, so also do one manual check of the current CI status and unresolved comments of every MR right after starting it
 
       # Secrets
 
