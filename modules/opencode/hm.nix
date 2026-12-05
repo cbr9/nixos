@@ -160,8 +160,6 @@ in
 
   programs.opencode = {
     enable = true;
-    # OpenCode comes bundled with OpenChamber, so no separate binary is installed.
-    package = null;
     enableMcpIntegration = true;
     context = ''
       # File Editing

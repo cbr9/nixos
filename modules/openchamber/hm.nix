@@ -1,0 +1,87 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.programs.openchamber;
+  system = pkgs.stdenv.hostPlatform.system;
+  isLinux = lib.hasSuffix "-linux" system;
+  isX86 = system == "x86_64-linux";
+
+  version = "2.9.0";
+  releaseUrl = "https://github.com/openchamber/openchamber/releases/download/v${version}";
+
+  appImage =
+    if isX86 then
+      {
+        name = "OpenChamber-${version}-linux-x86_64.AppImage";
+        sha256 = "11285ffe665ea10ef9228f9bfe2e4a553f5b922ab9b6f18184eef90996964702";
+      }
+    else
+      {
+        name = "OpenChamber-${version}-linux-arm64.AppImage";
+        sha256 = "1dd7955a7d77edfff56f0e835a81e177b28216012b1da571a608925a32903460";
+      };
+
+  deb =
+    if isX86 then
+      {
+        name = "OpenChamber-${version}-linux-amd64.deb";
+        sha256 = "4df695edbf359e8f070b6c9e11de645e1b7c862b9934caedbea52ef870bdacca";
+      }
+    else
+      {
+        name = "OpenChamber-${version}-linux-arm64.deb";
+        sha256 = "091e87ba453fbc08641d2bdedd1a732c23455ed22485d1b3469d31166925b532";
+      };
+
+  desktop = pkgs.appimageTools.wrapType2 {
+    pname = "openchamber";
+    inherit version;
+    src = pkgs.fetchurl {
+      url = "${releaseUrl}/${appImage.name}";
+      inherit (appImage) sha256;
+    };
+  };
+
+  # The OpenCode server bundled in the .deb. It only runs `opencode serve`.
+  opencode = pkgs.stdenv.mkDerivation {
+    pname = "opencode";
+    inherit version;
+    src = pkgs.fetchurl {
+      url = "${releaseUrl}/${deb.name}";
+      inherit (deb) sha256;
+    };
+    nativeBuildInputs = [
+      pkgs.dpkg
+      pkgs.makeWrapper
+    ];
+    unpackPhase = "dpkg-deb -x $src .";
+    installPhase = ''
+      mkdir -p $out/lib/opencode $out/bin
+      cp -r opt/OpenChamber/resources/opencode-server/. $out/lib/opencode/
+      makeWrapper ${pkgs.nodejs}/bin/node $out/bin/opencode \
+        --add-flags $out/lib/opencode/serve.mjs \
+        --set SSL_CERT_FILE ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt \
+        --set NODE_EXTRA_CA_CERTS ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt
+    '';
+    meta.mainProgram = "opencode";
+  };
+in
+{
+  options.programs.openchamber.enable = lib.mkEnableOption "the OpenChamber desktop app (Linux AppImage)";
+
+  config = lib.mkMerge [
+    (lib.mkIf isLinux {
+      programs.opencode.package = lib.mkDefault opencode;
+    })
+    (lib.mkIf (!isLinux) {
+      programs.opencode.package = lib.mkDefault null;
+    })
+    (lib.mkIf (cfg.enable && isLinux) {
+      home.packages = [ desktop ];
+    })
+  ];
+}
