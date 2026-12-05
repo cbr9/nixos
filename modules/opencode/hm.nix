@@ -157,7 +157,8 @@ in
 
   programs.opencode = {
     enable = true;
-    package = inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
+    # OpenCode comes bundled with OpenChamber, so no separate binary is installed.
+    package = null;
     enableMcpIntegration = true;
     context = ''
       # File Editing
