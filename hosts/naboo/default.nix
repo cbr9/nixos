@@ -29,6 +29,7 @@
   home-manager.users.cabero.imports = [
     ../../modules/user/home-gui.nix
     ../../modules/espanso/hm.nix
+    ../../modules/hex/hm.nix
   ];
 
   programs.java = {
