@@ -107,6 +107,9 @@ in
       gh_grep = {
         url = "https://mcp.grep.app";
       };
+      weave = {
+        command = "weave-mcp";
+      };
       arxiv = {
         type = "stdio";
         command = "${pkgs.uv}/bin/uvx";
