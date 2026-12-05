@@ -43,10 +43,7 @@ in
     ../../modules/work/fish.nix
     ../../modules/work/hm.nix
     ../../modules/work/mcp.nix
-    ../../modules/opencode/server.nix
   ];
-
-  openchamber.server.enable = true;
 
   home = {
     username = "cabero";
