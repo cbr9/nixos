@@ -8,8 +8,8 @@
         color = "gruvbox";
         mem_as_value = true;
         enable_gpu_memory = true;
-        network_use_bytes = true;
-        enable_cache_memory = true;
+        network.use_bytes = true;
+        memory.cache_memory = true;
         get_threads = true;
       };
     };
