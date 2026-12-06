@@ -34,7 +34,8 @@ with lib;
         strip_trailing_spaces = "smart";
         paste_actions = "quote-urls-at-prompt,confirm-if-large";
         notify_on_cmd_finish = "unfocused";
-      } // lib.optionalAttrs pkgs.stdenv.isLinux {
+      }
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         linux_display_server = "wayland";
       };
       extraConfig = ''
