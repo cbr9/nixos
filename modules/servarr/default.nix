@@ -22,10 +22,18 @@ let
 in
 {
   imports = [
-    (import ./jellyfin.nix { inherit mediaUser mediaGroup; })
+    (import ./jellyfin.nix {
+      inherit
+        config
+        lib
+        pkgs
+        mediaUser
+        mediaGroup
+        ;
+    })
     (import ./networking.nix { inherit pkgs webPorts; })
     (import ./container.nix {
-       inherit
+      inherit
         config
         pkgs
         mediaUser
