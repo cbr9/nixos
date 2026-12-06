@@ -70,8 +70,10 @@ let
       cp -r opt/OpenChamber/. $out/lib/openchamber/
       # Chromium dlopens libEGL/libGL at runtime; without the driver paths it
       # falls back to software compositing (--use-gl=disabled), which is slow.
+      # Pinned to this build's Mesa rather than /run/opengl-driver, which changes
+      # on every switch and crashes a running instance.
       makeWrapper $out/lib/openchamber/openchamber $out/bin/openchamber \
-        --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib:${
+        --prefix LD_LIBRARY_PATH : "${
           lib.makeLibraryPath [
             pkgs.libglvnd
             pkgs.mesa
