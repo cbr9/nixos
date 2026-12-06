@@ -69,7 +69,7 @@
   # needed for VLC chromecasting
   networking.firewall.allowedTCPPorts = [ 8010 ];
 
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelPackages = pkgs.linuxKernel.packages.linux_7_3;
   boot.kernelModules = [ "i2c-dev" ];
   system.stateVersion = "26.05";
   documentation.man.cache.enable = true;

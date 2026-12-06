@@ -360,6 +360,8 @@ binds {
     Super+Alt+L hotkey-overlay-title="Screen Lock" allow-inhibiting=false { spawn "noctalia" "msg" "session" "lock"; }
     Mod+B hotkey-overlay-title="Clipboard Manager" { spawn "noctalia" "msg" "panel-open" "clipboard" "toggle"; }
 
+    Mod+Shift+Y hotkey-overlay-title="Re-probe Displays" { spawn "systemctl" "start" "drm-reprobe.service"; }
+
     Mod+D hotkey-overlay-title="Hex Dictation" { spawn "hex" "dictation" "toggle"; }
 
     // You can also use a shell. Do this if you need pipes, multiple commands, etc.
