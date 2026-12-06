@@ -41,6 +41,7 @@ in
   programs.nushell = {
     enable = true;
     environmentVariables = lib.mapAttrs (_: expandShellVars) config.home.sessionVariables;
+    loadSessionVariables = true;
     extraEnv =
       lib.optionalString (config.home.sessionPath != [ ]) (
         let
