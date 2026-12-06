@@ -28,6 +28,28 @@ let
     url = "https://github.com/anomalyco/hex/releases/download/v${version}/hex-${version}-${asset.file}";
     inherit (asset) sha256;
   };
+  # Upstream's Linux desktop file and its 512px app icon.
+  desktopFile = pkgs.writeText "anomaly.hex.desktop" ''
+    [Desktop Entry]
+    Type=Application
+    Name=Hex
+    Comment=Local voice dictation
+    Exec=@HEX_BIN@
+    Icon=anomaly.hex
+    Terminal=false
+    Categories=Utility;Accessibility;
+    StartupNotify=true
+    StartupWMClass=anomaly.hex
+    Actions=quit;
+
+    [Desktop Action quit]
+    Name=Quit Hex
+    Exec=@HEX_BIN@ quit
+  '';
+  icon = pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/anomalyco/hex/v${version}/packaging/linux/icons/hicolor/512x512/apps/anomaly.hex.png";
+    sha256 = "1a5a2cihq52v92isn5k67054lf8q7qibqlqk80xk9md4fhj8zcdv";
+  };
 in
 {
   home.packages = lib.optional (asset != null) (
@@ -67,6 +89,10 @@ in
         ];
         installPhase = ''
           install -Dm755 $src $out/bin/hex
+          install -Dm644 ${desktopFile} $out/share/applications/anomaly.hex.desktop
+          substituteInPlace $out/share/applications/anomaly.hex.desktop \
+            --replace-fail "@HEX_BIN@" "$out/bin/hex"
+          install -Dm644 ${icon} $out/share/icons/hicolor/512x512/apps/anomaly.hex.png
         '';
       }
   );
