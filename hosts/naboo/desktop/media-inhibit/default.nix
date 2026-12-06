@@ -15,8 +15,8 @@ let
       pkgs.gnugrep
     ];
     text = ''
+      noctalia=/run/current-system/sw/bin/noctalia
       sleep_pid=""
-      screen_off_disabled=""
 
       stop_inhibit() {
         local pid="$1"
@@ -28,7 +28,19 @@ let
       }
 
       set_screen_off() {
-        /run/current-system/sw/bin/noctalia msg config-set idle.behavior.screen-off.enabled "$1" >/dev/null 2>&1 || true
+        local want="$1" current
+        if ! current=$("$noctalia" msg config-get idle.behavior.screen-off.enabled 2>/dev/null); then
+          echo "media-inhibit: cannot read the screen-off setting" >&2
+          return
+        fi
+        if [ "$current" = "$want" ]; then
+          return
+        fi
+        if "$noctalia" msg config-set idle.behavior.screen-off.enabled "$want" >/dev/null 2>&1; then
+          echo "media-inhibit: screen-off enabled=$want" >&2
+        else
+          echo "media-inhibit: failed to set screen-off enabled=$want" >&2
+        fi
       }
 
       restore() {
@@ -37,7 +49,6 @@ let
       }
 
       trap restore EXIT
-      set_screen_off true
 
       media_playing() {
         playerctl -a status 2>/dev/null | grep -qx Playing
@@ -65,15 +76,9 @@ let
         fi
 
         if monitor_playing; then
-          if [ -z "$screen_off_disabled" ]; then
-            set_screen_off false
-            screen_off_disabled=1
-          fi
+          set_screen_off false
         else
-          if [ -n "$screen_off_disabled" ]; then
-            set_screen_off true
-            screen_off_disabled=""
-          fi
+          set_screen_off true
         fi
 
         sleep 5
