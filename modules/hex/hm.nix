@@ -71,7 +71,10 @@ let
         pname = "hex";
         inherit version src;
         dontUnpack = true;
-        nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+        nativeBuildInputs = [
+          pkgs.autoPatchelfHook
+          pkgs.makeWrapper
+        ];
         buildInputs = [
           pkgs.stdenv.cc.cc.lib
           pkgs.alsa-lib
@@ -93,6 +96,44 @@ let
           substituteInPlace $out/share/applications/anomaly.hex.desktop \
             --replace-fail "@HEX_BIN@" "$out/bin/hex"
           install -Dm644 ${icon} $out/share/icons/hicolor/512x512/apps/anomaly.hex.png
+        '';
+        # Hex looks these tools up on PATH, and loads these libraries at runtime
+        # (dlopen), which autoPatchelf can't see.
+        postFixup = ''
+          wrapProgram $out/bin/hex \
+            --prefix PATH : ${
+              lib.makeBinPath [
+                pkgs.curl
+                pkgs.wl-clipboard
+                pkgs.wtype
+                pkgs.ffmpeg-headless
+              ]
+            } \
+            --prefix LD_LIBRARY_PATH : ${
+              lib.makeLibraryPath [
+                pkgs.vulkan-loader
+                pkgs.openblas
+                pkgs.alsa-lib
+                pkgs.wayland
+                pkgs.libxkbcommon
+                pkgs.fontconfig
+                pkgs.libxcb
+                pkgs.libx11
+                pkgs.libxcursor
+                pkgs.libxi
+                pkgs.pipewire
+                pkgs.libva
+              ]
+            } \
+            --set ALSA_PLUGIN_DIR ${
+              pkgs.symlinkJoin {
+                name = "hex-alsa-plugins";
+                paths = [
+                  "${pkgs.pipewire}/lib/alsa-lib"
+                  "${pkgs.alsa-plugins}/lib/alsa-lib"
+                ];
+              }
+            }
         '';
       };
 in
