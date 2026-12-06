@@ -73,6 +73,11 @@
           };
         };
 
+        brightness = {
+          enable_ddcutil = true;
+          sync_all_monitors = false;
+        };
+
         plugins.enabled = [ ];
 
         shell = {
