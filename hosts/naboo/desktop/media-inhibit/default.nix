@@ -16,7 +16,7 @@ let
     ];
     text = ''
       sleep_pid=""
-      idle_pid=""
+      screen_off_disabled=""
 
       stop_inhibit() {
         local pid="$1"
@@ -26,7 +26,18 @@ let
           wait "$pid" 2>/dev/null || true
         fi
       }
-      trap 'stop_inhibit "$sleep_pid"; stop_inhibit "$idle_pid"' EXIT
+
+      set_screen_off() {
+        /run/current-system/sw/bin/noctalia msg config-set idle.behavior.screen-off.enabled "$1" >/dev/null 2>&1 || true
+      }
+
+      restore() {
+        stop_inhibit "$sleep_pid"
+        set_screen_off true
+      }
+
+      trap restore EXIT
+      set_screen_off true
 
       media_playing() {
         playerctl -a status 2>/dev/null | grep -qx Playing
@@ -54,14 +65,15 @@ let
         fi
 
         if monitor_playing; then
-          if [ -z "$idle_pid" ]; then
-            systemd-inhibit --what=idle --who=media-inhibit \
-              --why="Audio is playing on the monitor" --mode=block sleep infinity &
-            idle_pid=$!
+          if [ -z "$screen_off_disabled" ]; then
+            set_screen_off false
+            screen_off_disabled=1
           fi
         else
-          stop_inhibit "$idle_pid"
-          idle_pid=""
+          if [ -n "$screen_off_disabled" ]; then
+            set_screen_off true
+            screen_off_disabled=""
+          fi
         fi
 
         sleep 5
@@ -72,7 +84,7 @@ in
 {
   home-manager.users.cabero.systemd.user.services.media-inhibit = {
     Unit = {
-      Description = "Keep the screen and system awake while media is playing";
+      Description = "Keep the system awake while media is playing, and the screen on while monitor audio plays";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };
