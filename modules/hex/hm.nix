@@ -50,10 +50,10 @@ let
     url = "https://raw.githubusercontent.com/anomalyco/hex/v${version}/packaging/linux/icons/hicolor/512x512/apps/anomaly.hex.png";
     sha256 = "1a5a2cihq52v92isn5k67054lf8q7qibqlqk80xk9md4fhj8zcdv";
   };
-in
-{
-  home.packages = lib.optional (asset != null) (
-    if isDarwin then
+  package =
+    if asset == null then
+      null
+    else if isDarwin then
       pkgs.stdenv.mkDerivation {
         pname = "hex";
         inherit version src;
@@ -94,6 +94,17 @@ in
             --replace-fail "@HEX_BIN@" "$out/bin/hex"
           install -Dm644 ${icon} $out/share/icons/hicolor/512x512/apps/anomaly.hex.png
         '';
-      }
-  );
+      };
+in
+{
+  home.packages = lib.optional (package != null) package;
+
+  # Read-only: serves recorded meetings to OpenCode over stdio.
+  programs.opencode.settings.mcp.hex = lib.mkIf (package != null && config.programs.opencode.enable) {
+    type = "local";
+    command = [
+      "${package}/bin/hex"
+      "mcp"
+    ];
+  };
 }
