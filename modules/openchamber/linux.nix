@@ -74,28 +74,4 @@ in
     '';
     meta.mainProgram = "openchamber";
   };
-
-  # The OpenCode server bundled in the .deb. It only runs `opencode serve`.
-  server = pkgs.stdenv.mkDerivation {
-    pname = "opencode";
-    inherit version;
-    src = pkgs.fetchurl {
-      url = "${releaseUrl}/${deb.name}";
-      inherit (deb) sha256;
-    };
-    nativeBuildInputs = [
-      pkgs.dpkg
-      pkgs.makeWrapper
-    ];
-    unpackPhase = "dpkg-deb -x $src .";
-    installPhase = ''
-      mkdir -p $out/lib/opencode $out/bin
-      cp -r opt/OpenChamber/resources/opencode-server/. $out/lib/opencode/
-      makeWrapper ${pkgs.nodejs}/bin/node $out/bin/opencode \
-        --add-flags $out/lib/opencode/serve.mjs \
-        --set SSL_CERT_FILE ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt \
-        --set NODE_EXTRA_CA_CERTS ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt
-    '';
-    meta.mainProgram = "opencode";
-  };
 }
