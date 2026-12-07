@@ -33,8 +33,6 @@
     ../../modules/openchamber/hm.nix
   ];
 
-  home-manager.users.cabero.programs.openchamber.enable = true;
-
   programs.nix-ld.enable = true;
   programs.java = {
     enable = true;
@@ -48,6 +46,8 @@
       defaultSopsFile = ../../secrets/personal.yaml;
       age.keyFile = "/home/cabero/.config/sops/age/keys.txt";
     };
+
+    programs.openchamber.enable = true;
 
     programs.git.settings.user.signingkey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOe0bugU6xBMHw8bIMlvEr9TnZ3S185UkTzRJUcmcW6v";
