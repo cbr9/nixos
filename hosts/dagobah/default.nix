@@ -18,6 +18,8 @@
     ../../modules/hex/hm.nix
   ];
 
+  home-manager.users.cabero.programs.openchamber.enable = true;
+
   environment.systemPackages = [ pkgs.tailscale ];
   # Set your system.stateVersion - this should be specific to your darwin setup
   system.stateVersion = 4;
