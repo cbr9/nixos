@@ -4,6 +4,7 @@
     ./niri
     ./media-inhibit
     ./noctalia
+    ./spotifyd
   ];
 
   programs.xwayland.enable = true;
