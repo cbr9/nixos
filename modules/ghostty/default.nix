@@ -23,7 +23,7 @@
       settings = {
         theme = "Gruvbox Dark";
         font-size = 15;
-        font-family = "SauceCodePro NF";
+        font-family = "GeistMono Nerd Font Mono";
         unfocused-split-opacity = 0.55;
         quit-after-last-window-closed = false;
         window-padding-x = 10;
