@@ -73,7 +73,7 @@
               "es"
             ];
             mullvadPath = [
-              pkgs.mullvad-vpn
+              config.services.mullvad-vpn.package
               pkgs.coreutils
               pkgs.gnugrep
               pkgs.gawk
