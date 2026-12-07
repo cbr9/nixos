@@ -43,6 +43,7 @@ in
     ../../modules/work/fish.nix
     ../../modules/work/hm.nix
     ../../modules/work/mcp.nix
+    ../../modules/work/privacy-proxy.nix
   ];
 
   home = {
