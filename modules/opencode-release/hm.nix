@@ -34,7 +34,10 @@ let
       inherit (asset) url sha256;
     };
     sourceRoot = ".";
-    nativeBuildInputs = [ pkgs.makeWrapper ];
+    nativeBuildInputs = [
+      pkgs.makeWrapper
+      pkgs.unzip
+    ];
     dontFixup = true;
     installPhase = ''
       install -Dm755 opencode $out/bin/opencode
