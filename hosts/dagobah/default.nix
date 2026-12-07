@@ -16,6 +16,7 @@
   home-manager.users.cabero.imports = [
     ../../modules/user/home-gui.nix
     ../../modules/hex/hm.nix
+    ../../modules/work/privacy-proxy.nix
   ];
 
   home-manager.users.cabero.programs.openchamber.enable = true;
