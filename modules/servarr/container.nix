@@ -57,6 +57,9 @@
         services.mullvad-vpn.enable = true;
         services.resolved.enable = true;
 
+        nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "ookla-speedtest" ];
+        environment.systemPackages = [ pkgs.ookla-speedtest ];
+
         # ── Mullvad setup & rotation ─────────────────────────────────
         systemd.services =
           let
