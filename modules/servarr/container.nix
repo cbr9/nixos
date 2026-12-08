@@ -58,8 +58,10 @@
         services.resolved.enable = true;
 
         # Kill switch independent of the Mullvad daemon: outbound traffic may
-        # only leave through the tunnel. Root (the Mullvad daemon, which builds
-        # the tunnel) is exempt, and replies to inbound connections are allowed.
+        # only leave through the tunnel. The daemon's relay traffic carries
+        # Mullvad's firewall mark 0x6d6f6c65 (the "mole" mark), and its API
+        # calls are root HTTPS, so only those two are exempt. Replies to
+        # inbound connections are allowed.
         networking.nftables = {
           enable = true;
           tables.egress-killswitch = {
@@ -69,7 +71,8 @@
                 type filter hook output priority 0; policy drop;
                 oifname "lo" accept
                 oifname "wg0-mullvad" accept
-                meta skuid 0 accept
+                meta mark 0x6d6f6c65 accept
+                meta skuid 0 tcp dport 443 accept
                 ct state established,related accept
               }
             '';
