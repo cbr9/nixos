@@ -8,8 +8,8 @@
 }:
 {
   home-manager.users.cabero = {
-    # The Kitty module also sets TERMINAL; Ghostty wins where it is installed.
-    home.sessionVariables.TERMINAL = lib.mkIf isNixos (lib.mkForce (lib.getExe pkgs.ghostty));
+    # Mod+Return in niri runs $TERMINAL.
+    home.sessionVariables.TERMINAL = lib.mkIf isNixos (lib.getExe pkgs.ghostty);
     programs.ghostty = {
       enable = true;
       systemd.enable = isNixos;
