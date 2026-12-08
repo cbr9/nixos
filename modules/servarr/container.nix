@@ -57,6 +57,25 @@
         services.mullvad-vpn.enable = true;
         services.resolved.enable = true;
 
+        # Kill switch independent of the Mullvad daemon: outbound traffic may
+        # only leave through the tunnel. Root (the Mullvad daemon, which builds
+        # the tunnel) is exempt, and replies to inbound connections are allowed.
+        networking.nftables = {
+          enable = true;
+          tables.egress-killswitch = {
+            family = "inet";
+            content = ''
+              chain output {
+                type filter hook output priority 0; policy drop;
+                oifname "lo" accept
+                oifname "wg0-mullvad" accept
+                meta skuid 0 accept
+                ct state established,related accept
+              }
+            '';
+          };
+        };
+
         nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "ookla-speedtest" ];
         environment.systemPackages = [ pkgs.ookla-speedtest ];
 
