@@ -25,9 +25,6 @@
     };
   };
 
-  # Optional: Enable Blueman for a graphical Bluetooth manager
-  services.blueman.enable = true;
-
   boot.extraModprobeConfig = ''
     options bluetooth disable_ertm=1
   '';
