@@ -25,9 +25,6 @@
     };
   };
 
-  # Enable the xpadneo driver (Advanced Xbox controller driver)
-  hardware.xpadneo.enable = true;
-
   # Optional: Enable Blueman for a graphical Bluetooth manager
   services.blueman.enable = true;
 

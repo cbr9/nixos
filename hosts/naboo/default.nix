@@ -5,6 +5,7 @@
   imports = import ../../modules/common-system-modules.nix ++ [
     ./base
     ./fonts
+    ./gaming
     ./desktop
     ./hardware
     ./hardware-configuration.nix
@@ -54,13 +55,6 @@
   };
 
   programs.kdeconnect.enable = true;
-  programs.gamescope = {
-    enable = true;
-  };
-  programs.steam = {
-    enable = true;
-  };
-
   programs.localsend = {
     enable = true;
   };
@@ -109,7 +103,6 @@
     pkg-config
     gnome-clocks
     pavucontrol
-    gamescope
     nautilus
   ];
 }
