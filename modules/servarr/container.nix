@@ -105,6 +105,10 @@
                 RemainAfterExit = true;
               };
               script = ''
+                # Turn lockdown back on however this run ends, so a failed
+                # relay change cannot leave the kill switch off.
+                trap 'mullvad lockdown-mode set on' EXIT
+
                 # Wait for the mullvad daemon socket to be ready.
                 for i in $(seq 1 30); do
                   mullvad status >/dev/null 2>&1 && break
@@ -121,7 +125,6 @@
                 mullvad auto-connect set on
                 mullvad lockdown-mode set off
                 ${rotateScript}
-                mullvad lockdown-mode set on
               '';
             };
 
