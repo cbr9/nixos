@@ -21,20 +21,20 @@ with lib;
   config = lib.mkIf config.services.hardware.openrgb.enable {
     environment.systemPackages = [ pkgs.i2c-tools ];
     systemd.services.openrgb = {
-      wantedBy = [
-        "suspend.target"
-        "hibernate.target"
-        "hybrid-sleep.target"
-        "suspend-then-hibernate.target"
-      ];
-      after = [
-        "suspend.target"
-        "hibernate.target"
-        "hybrid-sleep.target"
-        "suspend-then-hibernate.target"
-      ];
       serviceConfig = {
         ExecStart = lib.mkForce "${cfg.package}/bin/openrgb --server --server-port ${toString cfg.server.port} ${lib.concatStringsSep " " cfg.extraArgs}";
+      };
+    };
+
+    # The controllers reset to their default colors on resume, so restart the
+    # server to apply the configured mode again.
+    systemd.services.openrgb-resume = {
+      description = "Reapply OpenRGB colors after resume";
+      wantedBy = [ "post-resume.target" ];
+      after = [ "post-resume.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.systemd}/bin/systemctl restart openrgb.service";
       };
     };
   };
