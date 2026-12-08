@@ -10,5 +10,4 @@
   ./nushell
   ./ghostty
   ./yubikey
-  ./openrgb
 ]
