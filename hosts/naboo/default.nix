@@ -17,7 +17,6 @@
     ../../modules/immich
     ../../modules/networking
     ../../modules/paperless-ngx
-    ../../modules/kitty
     ../../modules/fava
   ];
 
