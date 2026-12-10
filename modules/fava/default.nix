@@ -48,7 +48,7 @@ in
       default = true;
       listen = [
         {
-          addr = "127.0.0.1";
+          addr = "0.0.0.0";
           port = proxyPort;
         }
       ];
@@ -64,8 +64,5 @@ in
     };
   };
 
-  services.tailscale.serve = {
-    enable = true;
-    services.fava.endpoints."tcp:443" = "http://127.0.0.1:${toString proxyPort}";
-  };
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ proxyPort ];
 }
