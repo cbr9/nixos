@@ -5,6 +5,12 @@ over Wi-Fi and sends wake packets to naboo through the home LAN. It has no Home
 Manager development environment, application hosting, external data drive, or
 Restic jobs.
 
+The Pi profile's downstream kernel is overridden with `pkgs.linuxPackages`.
+At the current lock, Linux 6.18.66 and its ARM64 modules are available from
+`cache.nixos.org`, avoiding kernel compilation under emulation. Recheck cache
+availability after updating the lock. USB boot, Wi-Fi, and GPIO still need
+verification on the actual Pi.
+
 ## Prepare and boot
 
 1. Build on naboo (aarch64 emulation must be enabled):

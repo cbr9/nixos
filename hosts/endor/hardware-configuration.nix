@@ -1,6 +1,7 @@
 {
   inputs,
   lib,
+  pkgs,
   ...
 }:
 {
@@ -10,6 +11,10 @@
   ];
 
   services.fan-control.enable = true;
+
+  # The Pi profile defaults to an uncached downstream kernel. The stock ARM64
+  # kernel supports Pi 4 and is available from the nixpkgs binary cache.
+  boot.kernelPackages = pkgs.linuxPackages;
 
   fileSystems."/" = {
     device = "/dev/disk/by-label/NIXOS_SD";
