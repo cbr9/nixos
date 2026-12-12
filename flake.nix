@@ -17,6 +17,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-hardware.url = "github:NixOS/nixos-hardware";
+    deploy-rs = {
+      url = "github:serokell/deploy-rs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -95,6 +99,18 @@
         };
       };
 
+      deploy.nodes.endor = {
+        hostname = "endor";
+        fastConnection = true;
+        profiles.system = {
+          user = "root";
+          sshUser = "cabero";
+          path = inputs.deploy-rs.lib.aarch64-linux.activate.nixos self.nixosConfigurations.endor;
+        };
+      };
+
+      checks = forAllSystems (system: inputs.deploy-rs.lib.${system}.deployChecks self.deploy);
+
       devShells = forAllSystems (
         system:
         let
@@ -103,6 +119,7 @@
         {
           default = pkgs.mkShell {
             nativeBuildInputs = with pkgs; [
+              inputs.deploy-rs.packages.${system}.deploy-rs
               git-crypt
               nixfmt
               nixd
