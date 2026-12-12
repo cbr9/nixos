@@ -1,0 +1,83 @@
+# Endor: wake-on-LAN relay
+
+Endor is a Raspberry Pi 4 with a persistent USB installation. It joins Mandalore
+over Wi-Fi and sends wake packets to naboo through the home LAN. It has no Home
+Manager development environment, application hosting, external data drive, or
+Restic jobs.
+
+## Prepare and boot
+
+1. Build on naboo (aarch64 emulation must be enabled):
+
+   ```sh
+   nix build .#nixosConfigurations.endor.config.system.build.sdImage --out-link result-endor
+   ```
+
+2. Identify the USB drive again by **model, size, and serial**. Unmount its
+   partitions, then write the image under `result-endor/sd-image/` to the **whole
+   USB device**, not a partition. This destroys all existing contents. Do not
+   reuse a `/dev/sdX` name from a previous session without checking it.
+3. Mount the USB's ext4 root partition. Create `/var/lib/endor` there with mode
+   `0700`, owned by root, and provision `wifi.env` with mode `0600`, owned by root.
+   The existing decrypted `wifi/password` secret on naboo is already in the
+   required environment-file format (`password=...`); copy it directly without
+   printing its contents. Never put this file in the repository or Nix store.
+4. Unmount cleanly, insert the USB in the Pi, and power it on. The Pi's EEPROM
+   must already support and enable USB boot; otherwise it needs a separate
+   bootloader update. Remove other boot media to avoid booting the wrong system.
+5. Find Endor's DHCP address in the FRITZ!Box. Connect from naboo using its
+   existing Dev Key:
+
+   ```sh
+   ssh root@<endor-lan-address>
+   ```
+
+   If the key is not offered by the SSH agent, pass `-i` with the local private
+   key path. Do not copy the private key to Endor.
+6. On Endor, run `tailscale up` and open its authentication link to enroll it in
+   the existing tailnet. The shared Tailscale module enables Tailscale SSH;
+   ensure the tailnet SSH policy permits your identity to log in as `cabero`.
+
+The image contains the public administration key, but **no** Wi-Fi password,
+private SSH key, or Tailscale enrollment token. Keep the provisioned USB secure:
+its Wi-Fi credential and, after enrollment, Tailscale identity are not encrypted
+at rest.
+
+## Wake naboo from the phone
+
+Connect the phone to Tailscale and use an SSH app:
+
+```sh
+ssh cabero@endor
+wake-naboo
+```
+
+Use Endor's Tailscale IP if MagicDNS is unavailable. The command sends UDP port 9
+to `192.168.178.255` for MAC `2c:f0:5d:74:c9:5f`; update the address if the home
+subnet changes. It does not need sudo. Output reports a wake-packet attempt,
+**not proof that naboo started**. Check naboo's actual reachability afterward.
+
+No router port forwarding is required. Endor must stay powered on, and the Wi-Fi
+network/extender must forward LAN broadcasts. Test from mobile data while naboo
+is suspended before relying on remote wake.
+
+Wake from shutdown additionally depends on naboo's firmware and Ethernet power
+settings. Its currently enabled WoL setting is temporary until made persistent.
+
+## Administration and logs
+
+Regular OpenSSH accepts the Dev Key for `root` and `cabero`, with password and
+keyboard-interactive authentication disabled. Root key access supports initial
+setup and deploy-rs without passwordless sudo. Tailscale SSH access is separately
+controlled by the tailnet policy.
+
+Useful commands on Endor:
+
+```sh
+journalctl -b -u NetworkManager -u NetworkManager-ensure-profiles
+journalctl -b -u tailscaled
+journalctl -b -u fan-control
+```
+
+Journals are size-limited for the small USB drive. Future deploy-rs updates use
+root SSH authentication. Retain the provisioned Wi-Fi file across updates.

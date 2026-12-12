@@ -75,9 +75,14 @@
           system = "x86_64-linux";
           hostname = "naboo";
         };
-        endor = mkNixOSHost {
+        # Endor is an appliance, without the shared Home Manager/dev environment.
+        endor = lib.nixosSystem {
           system = "aarch64-linux";
-          hostname = "endor";
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./hosts/endor
+            ./hosts/endor/image.nix
+          ];
         };
         exegol = mkNixOSHost {
           system = "x86_64-linux";
@@ -104,7 +109,7 @@
         fastConnection = true;
         profiles.system = {
           user = "root";
-          sshUser = "cabero";
+          sshUser = "root";
           path = inputs.deploy-rs.lib.aarch64-linux.activate.nixos self.nixosConfigurations.endor;
         };
       };
