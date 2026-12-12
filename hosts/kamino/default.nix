@@ -14,19 +14,7 @@ in
     age.keyFile = "/home/cabero/.config/sops/age/keys.txt";
     # Without systemd there is no $XDG_RUNTIME_DIR, so decrypt into the home directory.
     defaultSecretsMountPoint = "/home/cabero/.local/state/sops/secrets.d";
-
-    # modules/work/hm.nix reads this; on macOS it is declared in desktop.nix.
-    secrets."work/grafana-service-account-token" = { };
-    secrets."work/gitlab-api-token" = { };
   };
-
-  home.sessionVariablesExtra = ''
-    export GITLAB_TOKEN="$(cat ${config.sops.secrets."work/gitlab-api-token".path})"
-  '';
-
-  programs.nushell.extraEnv = ''
-    $env.GITLAB_TOKEN = (open ${config.sops.secrets."work/gitlab-api-token".path} | str trim)
-  '';
 
   # kamino runs Linux without systemd, so sops-nix's default activation
   # (which delegates to systemctl) silently skips secret decryption. Override
@@ -50,8 +38,6 @@ in
     username = "cabero";
     homeDirectory = "/home/cabero";
     stateVersion = "26.05";
-
-    packages = [ pkgs.uv ];
   };
 
   programs = {
