@@ -49,9 +49,6 @@ in
       push = {
         autoSetupRemote = true;
       };
-      gpg.format = "ssh";
-      gpg."ssh".program = lib.mkIf config.my.onePassword.enable opSshSign;
-      commit.gpgsign = true;
       # url = {
       #   "ssh://git@ssh.github.com:443/" = {
       #     insteadOf = "git@github.com:";
@@ -67,6 +64,11 @@ in
         signingkey = config.my.user.signingKey;
         merge.tool = "meld";
       };
+    }
+    // lib.optionalAttrs config.my.onePassword.enable {
+      gpg.format = "ssh";
+      gpg."ssh".program = opSshSign;
+      commit.gpgsign = true;
     };
   };
 }
