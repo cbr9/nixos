@@ -2,6 +2,7 @@
   pkgs,
   config,
   lib,
+  usePackagedHelix ? false,
   ...
 }:
 let
@@ -54,10 +55,14 @@ in
     # C23 `_Generic` bsearch macro and fails to compile. Skip it until fixed upstream.
     # Grammars hosted on git.sr.ht (hare, wren, gemini, slisp, metamath) are fetched
     # with builtins.fetchGit at evaluation time, which fails from kamino. Skip them.
-    package = pkgs.helix.override {
-      includeGrammarIf =
-        grammar: grammar.name != "perl" && !(lib.hasPrefix "https://git.sr.ht" (grammar.source.git or ""));
-    };
+    package =
+      if usePackagedHelix then
+        pkgs.helix
+      else
+        pkgs.helix.override {
+          includeGrammarIf =
+            grammar: grammar.name != "perl" && !(lib.hasPrefix "https://git.sr.ht" (grammar.source.git or ""));
+        };
     # extraPackages = [ jupyterReplSend ];
     # package = pkgs.helix.override {
     #   includeGrammarIf = gram: lib.elem gram.name config.programs.helix.grammars;

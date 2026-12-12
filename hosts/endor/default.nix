@@ -23,9 +23,20 @@
           inherit system;
           config.allowUnfree = true;
         };
+        master = import inputs.nixpkgs-master {
+          inherit system;
+          config.allowUnfree = true;
+        };
+        staging = import inputs.nixpkgs-staging {
+          inherit system;
+          config.allowUnfree = true;
+        };
       })
     ];
   };
+
+  # Avoid the source-only grammar override in the shared Helix module.
+  home-manager.extraSpecialArgs.usePackagedHelix = true;
 
   imports = [
     ./hardware-configuration.nix
@@ -130,6 +141,7 @@
     home.homeDirectory = "/home/cabero";
     home.stateVersion = "26.05";
     home.pointerCursor = {
+      enable = true;
       package = pkgs.adwaita-icon-theme;
       name = "Adwaita";
       gtk.enable = true;
