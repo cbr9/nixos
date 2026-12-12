@@ -33,7 +33,6 @@
     ../../modules/1password
     ../../modules/syncthing
     ../../modules/networking
-    ../../modules/paperless-ngx
     ../../modules/fava
   ];
 
