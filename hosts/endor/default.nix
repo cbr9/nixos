@@ -46,7 +46,6 @@
     ../../modules/git
     ../../modules/nix/nix.nix
     ../../modules/restic
-    ../../modules/syncthing
   ];
 
   sops.defaultSopsFile = ../../secrets/personal.yaml;
