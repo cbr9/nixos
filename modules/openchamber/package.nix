@@ -1,7 +1,7 @@
 { pkgs, lib }:
 let
   system = pkgs.stdenv.hostPlatform.system;
-  version = "2.9.0";
+  version = "2.10.0";
   releaseUrl = "https://github.com/openchamber/openchamber/releases/download/v${version}";
   isDarwin = lib.hasSuffix "-darwin" system;
 in
