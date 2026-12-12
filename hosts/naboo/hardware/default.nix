@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 {
   imports = [
     ./cpu.nix
@@ -7,6 +7,9 @@
     ./disk.nix
     ./bluetooth.nix
   ];
+
+  users.users.${config.my.user.name}.extraGroups = [ "plugdev" ];
+
   hardware = {
     i2c.enable = true;
   };

@@ -51,6 +51,7 @@ in
   # Create a matching media user/group on the host so bind-mounted
   # files have consistent ownership across the boundary.
   users.groups.${mediaGroup}.gid = mediaGid;
+  users.users.${config.my.user.name}.extraGroups = [ mediaGroup ];
   users.users.${mediaUser} = {
     uid = mediaUid;
     group = mediaGroup;

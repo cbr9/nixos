@@ -1,5 +1,10 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
+  users.users.${config.my.user.name}.extraGroups = [
+    "scanner"
+    "lp"
+  ];
+
   hardware.sane.extraBackends = [ pkgs.sane-airscan ];
   services.udev.packages = [ pkgs.sane-airscan ];
   hardware.sane.disabledDefaultBackends = [ "escl" ];

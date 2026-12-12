@@ -48,6 +48,8 @@
     };
   };
 
+  users.users.${config.my.user.name}.extraGroups = [ "networkmanager" ];
+
   networking.iproute2.enable = true;
   networking.enableIPv6 = true;
   networking.dhcpcd.enable = true;

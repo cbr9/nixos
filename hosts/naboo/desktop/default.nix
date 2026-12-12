@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   imports = [
     ./niri
@@ -6,6 +6,8 @@
     ./noctalia
     ./spotifyd
   ];
+
+  users.users.${config.my.user.name}.extraGroups = [ "seat" ];
 
   programs.xwayland.enable = true;
   services.flatpak.enable = true;
@@ -18,7 +20,7 @@
     xwayland-satellite
   ];
 
-  home-manager.users.cabero = {
+  home-manager.users.${config.my.user.name} = {
     dconf.settings = {
       "org/gnome/desktop/interface" = {
         color-scheme = "prefer-dark";

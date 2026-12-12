@@ -21,13 +21,7 @@ lib.recursiveUpdate
       extraGroups = [
         "input"
         "wheel"
-        "media"
         "fuse"
-        "plugdev"
-        "seat"
-        "scanner"
-        "lp"
-        "networkmanager"
       ];
     }
     // lib.optionalAttrs isDarwin {
