@@ -45,7 +45,6 @@
     ../../modules/fish
     ../../modules/git
     ../../modules/nix/nix.nix
-    ../../modules/restic
   ];
 
   sops.defaultSopsFile = ../../secrets/personal.yaml;
