@@ -50,6 +50,10 @@
       url = "github:addyosmani/agent-skills";
       flake = false;
     };
+    antigravity-nix = {
+      url = "github:jacopone/antigravity-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

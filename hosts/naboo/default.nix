@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 {
   flakePath = "/data/cabero/Code/dotfiles";
 
@@ -30,6 +35,13 @@
     ../../modules/user/home-gui.nix
     ../../modules/hex/hm.nix
     ../../modules/openchamber/hm.nix
+    {
+      home.packages = with inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}; [
+        default
+        google-antigravity-ide
+        google-antigravity-cli
+      ];
+    }
   ];
 
   programs.nix-ld.enable = true;
