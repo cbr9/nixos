@@ -9,7 +9,6 @@
   my = {
     host.flakePath = "/Users/cabero/Code/nixos";
     profiles = {
-      work.enable = true;
       desktop.enable = true;
     };
   };

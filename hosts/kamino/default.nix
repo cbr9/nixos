@@ -4,8 +4,6 @@
   ...
 }:
 {
-  my.profiles.work.enable = true;
-
   sops = {
     defaultSopsFile = ../../secrets/work.yaml;
     age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";

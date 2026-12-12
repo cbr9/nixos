@@ -30,15 +30,12 @@
           flakePath = lib.mkDefault config.my.host.flakePath;
         };
         profiles = {
-          personal.enable = lib.mkDefault config.my.profiles.personal.enable;
-          work.enable = lib.mkDefault config.my.profiles.work.enable;
           desktop.enable = lib.mkDefault config.my.profiles.desktop.enable;
         };
         onePassword.enable = lib.mkDefault (
           (config.programs._1password.enable or false) || config.my.onePassword.enable
         );
         theme = {
-          name = lib.mkDefault config.my.theme.name;
           cursor = {
             name = lib.mkDefault config.my.theme.cursor.name;
             size = lib.mkDefault config.my.theme.cursor.size;

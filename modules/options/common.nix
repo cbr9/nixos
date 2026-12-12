@@ -47,19 +47,12 @@
     };
 
     profiles = {
-      personal.enable = lib.mkEnableOption "personal environment configuration";
-      work.enable = lib.mkEnableOption "work (work) environment configuration";
       desktop.enable = lib.mkEnableOption "graphical desktop applications and integrations";
     };
 
     onePassword.enable = lib.mkEnableOption "1Password SSH agent and commit signing integration";
 
     theme = {
-      name = lib.mkOption {
-        type = lib.types.str;
-        default = "gruvbox-dark";
-        description = "Logical colorscheme identifier shared across modules.";
-      };
       cursor = {
         name = lib.mkOption {
           type = lib.types.str;
