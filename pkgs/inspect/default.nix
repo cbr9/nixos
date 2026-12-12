@@ -1,11 +1,12 @@
-{ pkgs, lib }:
+{
+  stdenv,
+  fetchurl,
+}:
 let
-  system = pkgs.stdenv.hostPlatform.system;
+  inherit (stdenv.hostPlatform) system isLinux isx86_64;
   version = "0.1.1";
-  isLinux = lib.hasSuffix "-linux" system;
-  isX86 = system == "x86_64-linux" || system == "x86_64-darwin";
   osTag = if isLinux then "linux" else "macos";
-  archTag = if isX86 then "x86_64" else "aarch64";
+  archTag = if isx86_64 then "x86_64" else "aarch64";
   sha256 =
     {
       "x86_64-linux" = "99cf4ea2a2a1048d8e9369a6a5a11e5f84ee3f3c706e0bde072f9b2bd44e96ba";
@@ -16,10 +17,10 @@ let
     .${system};
   name = "inspect-${osTag}-${archTag}";
 in
-pkgs.stdenv.mkDerivation {
+stdenv.mkDerivation {
   pname = "inspect";
   inherit version;
-  src = pkgs.fetchurl {
+  src = fetchurl {
     url = "https://github.com/Ataraxy-Labs/inspect/releases/download/v${version}/${name}";
     inherit sha256;
   };

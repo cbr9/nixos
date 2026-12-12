@@ -5,7 +5,11 @@
   ...
 }:
 {
-  home.packages = builtins.attrValues (import ./package.nix { inherit pkgs lib; });
+  home.packages = [
+    pkgs.weave
+    pkgs.weave-driver
+    pkgs.weave-mcp
+  ];
 
   programs.mcp.servers.weave = lib.mkIf config.programs.opencode.enable {
     command = "weave-mcp";

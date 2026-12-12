@@ -1,14 +1,15 @@
-{ pkgs, lib }:
+{
+  stdenv,
+  fetchurl,
+}:
 let
-  system = pkgs.stdenv.hostPlatform.system;
+  inherit (stdenv.hostPlatform) isLinux isx86_64;
   version = "0.7.1";
-  isLinux = lib.hasSuffix "-linux" system;
-  isX86 = system == "x86_64-linux" || system == "x86_64-darwin";
   target =
     if isLinux then
-      (if isX86 then "x86_64-unknown-linux-gnu" else "aarch64-unknown-linux-gnu")
+      (if isx86_64 then "x86_64-unknown-linux-gnu" else "aarch64-unknown-linux-gnu")
     else
-      (if isX86 then "x86_64-apple-darwin" else "aarch64-apple-darwin");
+      (if isx86_64 then "x86_64-apple-darwin" else "aarch64-apple-darwin");
 
   sha =
     name:
@@ -46,9 +47,9 @@ let
       tarball,
       binary,
     }:
-    pkgs.stdenv.mkDerivation {
+    stdenv.mkDerivation {
       inherit pname version;
-      src = pkgs.fetchurl {
+      src = fetchurl {
         url = "https://github.com/Ataraxy-Labs/weave/releases/download/v${version}/${tarball}";
         sha256 = sha tarball;
       };

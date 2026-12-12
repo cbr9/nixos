@@ -110,6 +110,20 @@
         };
       };
 
+      packages = forAllSystems (
+        system:
+        let
+          pkgs = inputs.nixpkgs.legacyPackages.${system};
+          custom = import ./pkgs pkgs;
+        in
+        lib.filterAttrs (_: lib.isDerivation) (
+          custom
+          // {
+            openchamber = custom.openchamber.app;
+          }
+        )
+      );
+
       checks = forAllSystems (system: inputs.deploy-rs.lib.${system}.deployChecks self.deploy);
 
       devShells = forAllSystems (

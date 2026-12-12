@@ -1,11 +1,12 @@
-{ pkgs, lib }:
+{
+  stdenv,
+  fetchurl,
+}:
 let
-  system = pkgs.stdenv.hostPlatform.system;
+  inherit (stdenv.hostPlatform) system isLinux isx86_64;
   version = "0.30.1";
-  isLinux = lib.hasSuffix "-linux" system;
-  isX86 = system == "x86_64-linux" || system == "x86_64-darwin";
   osTag = if isLinux then "linux" else "darwin";
-  archTag = if isX86 then "x86_64" else "arm64";
+  archTag = if isx86_64 then "x86_64" else "arm64";
   sha256 =
     {
       "x86_64-linux" = "a673a8448d24294ea63c2a366dbc425beeb63b7653322094f6b4d4345406ffb9";
@@ -15,10 +16,10 @@ let
     }
     .${system};
 in
-pkgs.stdenv.mkDerivation {
+stdenv.mkDerivation {
   pname = "sem";
   inherit version;
-  src = pkgs.fetchurl {
+  src = fetchurl {
     url = "https://github.com/Ataraxy-Labs/sem/releases/download/v${version}/sem-${osTag}-${archTag}.tar.gz";
     inherit sha256;
   };

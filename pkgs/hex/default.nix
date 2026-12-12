@@ -1,11 +1,11 @@
 { pkgs, lib }:
 let
-  system = pkgs.stdenv.hostPlatform.system;
+  inherit (pkgs.stdenv.hostPlatform) system isLinux;
   version = "3.8.1";
 in
 if system == "aarch64-darwin" then
   import ./darwin.nix { inherit pkgs version; }
-else if lib.hasSuffix "-linux" system then
+else if isLinux then
   import ./linux.nix {
     inherit
       pkgs

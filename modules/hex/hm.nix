@@ -5,7 +5,7 @@
   ...
 }:
 let
-  package = import ./package.nix { inherit pkgs lib; };
+  package = pkgs.hex;
 in
 {
   home.packages = lib.optional (package != null) package;

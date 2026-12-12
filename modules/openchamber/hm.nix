@@ -6,7 +6,6 @@
 }:
 let
   cfg = config.programs.openchamber;
-  package = import ./package.nix { inherit pkgs lib; };
 in
 {
   options.programs.openchamber.enable = lib.mkEnableOption "the OpenChamber desktop app";
@@ -14,7 +13,7 @@ in
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {
-        home.packages = [ package.app ];
+        home.packages = [ pkgs.openchamber.app ];
       }
 
       (lib.mkIf config.programs.opencode.enable {

@@ -1,9 +1,8 @@
 { pkgs, lib }:
 let
-  system = pkgs.stdenv.hostPlatform.system;
+  inherit (pkgs.stdenv.hostPlatform) system isDarwin;
   version = "2.10.0";
   releaseUrl = "https://github.com/openchamber/openchamber/releases/download/v${version}";
-  isDarwin = lib.hasSuffix "-darwin" system;
 in
 if isDarwin then
   import ./darwin.nix {

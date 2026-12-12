@@ -1,11 +1,11 @@
 {
-  config,
-  lib,
-  pkgs,
-  ...
+  stdenv,
+  fetchurl,
+  makeWrapper,
+  unzip,
 }:
 let
-  system = pkgs.stdenv.hostPlatform.system;
+  system = stdenv.hostPlatform.system;
   version = "2.5.1";
   asset =
     {
@@ -27,16 +27,20 @@ let
       };
     }
     .${system} or null;
-  opencode = pkgs.stdenv.mkDerivation {
+in
+if asset == null then
+  null
+else
+  stdenv.mkDerivation {
     pname = "opencode";
     inherit version;
-    src = pkgs.fetchurl {
+    src = fetchurl {
       inherit (asset) url sha256;
     };
     sourceRoot = ".";
     nativeBuildInputs = [
-      pkgs.makeWrapper
-      pkgs.unzip
+      makeWrapper
+      unzip
     ];
     dontFixup = true;
     installPhase = ''
@@ -46,10 +50,4 @@ let
       wrapProgram $out/bin/opencode --unset LD_LIBRARY_PATH
     '';
     meta.mainProgram = "opencode";
-  };
-in
-{
-  config = lib.mkIf (asset != null) {
-    programs.opencode.package = lib.mkDefault opencode;
-  };
-}
+  }

@@ -103,6 +103,7 @@ in
 
   programs.opencode = {
     enable = true;
+    package = lib.mkIf (pkgs.opencode-release != null) (lib.mkDefault pkgs.opencode-release);
     enableMcpIntegration = true;
     context = ''
       # File Editing
