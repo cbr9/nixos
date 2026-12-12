@@ -4,7 +4,6 @@
     ./niri
     ./media-inhibit
     ./noctalia
-    ./spotifyd
   ];
 
   users.users.${config.my.user.name}.extraGroups = [ "seat" ];
