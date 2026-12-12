@@ -36,15 +36,9 @@
   # Match existing Nix installation GID
   ids.gids.nixbld = 350;
 
-  # fish shell
-  programs.fish.enable = true;
-
   # Command Line Tools (CLT)
   # You might need to enable this if your macOS system needs them, refer to nix-darwin docs
   # programs.command-line-tools.enable = true;
-
-  # Set the Nixpkgs channel to use
-  nixpkgs.hostPlatform = "aarch64-darwin";
 
   # Touch ID for sudo
   security.pam.services.sudo_local.touchIdAuth = true;

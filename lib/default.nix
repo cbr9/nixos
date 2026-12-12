@@ -1,8 +1,4 @@
 lib: rec {
-  # Platform detection helpers
-  isDarwin = system: lib.hasSuffix "-darwin" system;
-  isLinux = system: lib.hasSuffix "-linux" system;
-
   # Returns the 1Password SSH agent socket path, or "" if 1Password is not enabled
   get1PasswordAgent =
     {

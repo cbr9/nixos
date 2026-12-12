@@ -153,7 +153,7 @@ in
 
       Never read a secret into your output. Secrets live in 1Password, and you pass them to commands with `op run`:
       - `op run -- <command>` replaces every environment variable that holds a secret reference (`op://<vault>/<item>/<field>`) with the secret, only for that command, and masks the secret in its output
-      - Some variables already hold references, e.g. `PGPASSWORD` for the shared ephemeral Postgres user, so `op run -- <command>` passes them on without you seeing them
+      - Some environment variables already hold `op://` references, so `op run -- <command>` passes them on without you seeing them
       - For any other secret, write only the references (never the values) into an env file in your scratch directory and run `op run --env-file "$TMPDIR/opencode/<workspace-name>/secrets.env" -- <command>`. Find references with `op item list`
       - `op read`, `op item get`, `op inject`, `op document get` and `op run --no-masking` are denied. Do not work around the masking: never print, encode, transform, or write a secret to a file, and never put one into a command line, a commit, an MR, or a message
       - `env`, `printenv` and `echo` with a `$` are denied because they can print secrets from the environment. To check whether a variable is set, use `test -n "$NAME" && echo set || echo unset`
@@ -176,7 +176,7 @@ in
 
       ## Agent Workflow
 
-      Moving the session changes the environment and tool catalog in the prompt and invalidates the prompt cache, so avoid it when you can. If your session already runs inside a dedicated workspace for this task (`jj workspace list` shows your working directory as a non-`default` workspace, and for a ticket its name matches the ticket ID), skip step 1 and do not move the session. Mention to the user that starting the session inside the workspace directory saves the cache miss.
+      Moving the session changes the environment and tool catalog in the prompt and invalidates the prompt cache, so avoid it when you can. If your session already runs inside a dedicated workspace for this task (`jj workspace list` shows your working directory as a non-`default` workspace), skip step 1 and do not move the session. Mention to the user that starting the session inside the workspace directory saves the cache miss.
 
       When you receive a task that involves making changes, your **first action** must be:
       1. Run `jj-ws-add <workspace-name>` from the repository. It creates the workspace in `<repo>/.ws/<workspace-name>` (inside the repository's main checkout, ignored by jj), records your session ID in its `.jj/opencode-session`, and prints the path. Extra arguments go to `jj workspace add` (e.g. `-r main`). Then move your session into that directory with Code Mode: `execute` calling `tools.opencode.session_move({ directory: "<printed path>" })`. The move takes effect after the current call, so do the rest of the work in later calls. If `session_move` is unavailable, pass the printed path as `workdir` to every shell call and use absolute paths for file tools. Never create workspaces with `jj workspace add ../<name>` or anywhere else (use a short descriptive name of at most 3 words)

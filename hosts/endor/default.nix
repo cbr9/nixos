@@ -1,9 +1,9 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
   # Public key only; the private key stays on naboo.
   adminKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGAw3TAohG5qpcrpv0DWJ+i6zbFHJEmmLscrp+pQ4p67"
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOe0bugU6xBMHw8bIMlvEr9TnZ3S185UkTzRJUcmcW6v"
+    config.my.user.signingKey
   ];
 in
 {
@@ -48,13 +48,13 @@ in
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "prohibit-password";
       AllowUsers = [
-        "cabero"
+        config.my.user.name
         "root"
       ];
     };
   };
   users.users.root.openssh.authorizedKeys.keys = adminKeys;
-  users.users.cabero = {
+  users.users.${config.my.user.name} = {
     isNormalUser = true;
     extraGroups = [
       "wheel"
