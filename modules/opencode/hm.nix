@@ -179,12 +179,12 @@ in
       Moving the session changes the environment and tool catalog in the prompt and invalidates the prompt cache, so avoid it when you can. If your session already runs inside a dedicated workspace for this task (`jj workspace list` shows your working directory as a non-`default` workspace, and for a ticket its name matches the ticket ID), skip step 1 and do not move the session. Mention to the user that starting the session inside the workspace directory saves the cache miss.
 
       When you receive a task that involves making changes, your **first action** must be:
-      1. Run `jj-ws-add <workspace-name>` from the repository. It creates the workspace in `<repo>/.ws/<workspace-name>` (inside the repository's main checkout, ignored by jj), records your session ID in its `.jj/opencode-session`, and prints the path. Extra arguments go to `jj workspace add` (e.g. `-r main`). Then move your session into that directory with Code Mode: `execute` calling `tools.opencode.session_move({ directory: "<printed path>" })`. The move takes effect after the current call, so do the rest of the work in later calls. If `session_move` is unavailable, pass the printed path as `workdir` to every shell call and use absolute paths for file tools. Never create workspaces with `jj workspace add ../<name>` or anywhere else (if you're working from a Linear ticket, the name is the lowercased ticket ID only, e.g. `fix-login-timeout`, never something like "fix-login-timeout". Without a ticket, use a short descriptive name of at most 3 words)
+      1. Run `jj-ws-add <workspace-name>` from the repository. It creates the workspace in `<repo>/.ws/<workspace-name>` (inside the repository's main checkout, ignored by jj), records your session ID in its `.jj/opencode-session`, and prints the path. Extra arguments go to `jj workspace add` (e.g. `-r main`). Then move your session into that directory with Code Mode: `execute` calling `tools.opencode.session_move({ directory: "<printed path>" })`. The move takes effect after the current call, so do the rest of the work in later calls. If `session_move` is unavailable, pass the printed path as `workdir` to every shell call and use absolute paths for file tools. Never create workspaces with `jj workspace add ../<name>` or anywhere else (use a short descriptive name of at most 3 words)
       2. Run `jj new -m '<description>'` before touching any files
 
       Do NOT skip step 1. The workspace MUST be created before any commit or file edit.
 
-      **Pre-edit verification checkpoint.** Before your FIRST file edit in any session, verify the setup is actually in place: run `jj workspace list` and `jj status` to confirm you are in a dedicated (non-`default`) workspace sitting on a fresh commit for this task. If you cannot confirm both, run the Agent Workflow (or Linear Ticket Workflow) steps NOW before editing.
+      **Pre-edit verification checkpoint.** Before your FIRST file edit in any session, verify the setup is actually in place: run `jj workspace list` and `jj status` to confirm you are in a dedicated (non-`default`) workspace sitting on a fresh commit for this task. If you cannot confirm both, run the Agent Workflow steps NOW before editing.
 
       This applies even at the very start of a session and immediately after a context compression. A summarized or compressed history does NOT prove the workspace/commit setup was ever done — never assume prior setup from a summary. When in doubt, re-verify with `jj` commands.
 
@@ -403,7 +403,6 @@ in
         jj-vcs = ./skills/jj-vcs;
         jj-consolidate-stack = ./skills/jj-consolidate-stack;
         jj-split-commit = ./skills/jj-split-commit;
-        multi-repo = ./skills/multi-repo;
       };
   };
 }
