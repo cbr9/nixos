@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 import gpiod
 from gpiod.line import Value, Direction
+import signal
 import time
-import subprocess
 
 PIN = 14
 T_ON = 50
@@ -11,20 +11,49 @@ INTERVAL = 1
 
 
 def get_temp() -> float:
-    try:
-        # vcgencmd is the physicalist standard for Pi SoC temp
-        output = subprocess.check_output(["vcgencmd", "measure_temp"]).decode()
-        return float(output.replace("temp=", "").replace("'C\n", ""))
-    except Exception as e:
-        print(f"Error reading temp: {e}")
-        return 0.0
+    # Endor's Pi SoC thermal zone reports millidegrees Celsius.
+    with open("/sys/class/thermal/thermal_zone0/temp", encoding="ascii") as sensor:
+        temp = float(sensor.read()) / 1000
+    # The comparison also rejects NaN and infinities. Never interpret a bad
+    # sensor reading as a cold CPU.
+    if not 0 <= temp <= 125:
+        raise ValueError(f"Invalid SoC temperature: {temp}")
+    return temp
 
 
-chip_path = "/dev/gpiochip0"
+def run(request):
+    fan_is_on = request.get_value(PIN) == Value.ACTIVE
+    sensor_failed = False
+    print(f"Service started. ON: {T_ON}C, OFF: {T_OFF}C", flush=True)
+    while True:
+        try:
+            temp = get_temp()
+        except (OSError, ValueError) as error:
+            if not sensor_failed:
+                print(f"Temperature sensor failed; forcing fan ON: {error}", flush=True)
+            sensor_failed = True
+            should_run = True
+        else:
+            if sensor_failed:
+                print(f"Temperature sensor recovered: {temp}C", flush=True)
+            sensor_failed = False
+            should_run = temp > T_OFF if fan_is_on else temp >= T_ON
 
-with gpiod.Chip(chip_path) as chip:
+        if should_run != fan_is_on:
+            request.set_value(PIN, Value.ACTIVE if should_run else Value.INACTIVE)
+            fan_is_on = should_run
+            print(f"Fan turned {'ON' if fan_is_on else 'OFF'}", flush=True)
+        time.sleep(INTERVAL)
+
+
+def stop(signum, frame):
+    raise SystemExit(0)
+
+
+def main():
+    signal.signal(signal.SIGTERM, stop)
     with gpiod.request_lines(
-        chip_path,
+        "/dev/gpiochip0",
         consumer="fan-control",
         config={
             PIN: gpiod.LineSettings(
@@ -32,19 +61,14 @@ with gpiod.Chip(chip_path) as chip:
             )
         },
     ) as request:
-        fan_is_on = request.get_value(PIN)
-        print(f"Service started. Monitoring Temp. ON: {T_ON}C, OFF: {T_OFF}C")
+        try:
+            run(request)
+        finally:
+            # Best effort while still holding the line. Releasing it below does
+            # NOT guarantee a high output afterward; SIGKILL/power loss also
+            # bypass this cleanup. Continuous fail-safe cooling needs hardware.
+            request.set_value(PIN, Value.ACTIVE)
 
-        while True:
-            temp = get_temp()
 
-            if not fan_is_on and temp >= T_ON:
-                request.set_value(PIN, Value.ACTIVE)
-                fan_is_on = True
-                print(f"Temp: {temp}C - Fan turned ON")
-            elif fan_is_on and temp <= T_OFF:
-                request.set_value(PIN, Value.INACTIVE)
-                fan_is_on = False
-                print(f"Temp: {temp}C - Fan turned OFF")
-
-            time.sleep(INTERVAL)
+if __name__ == "__main__":
+    main()

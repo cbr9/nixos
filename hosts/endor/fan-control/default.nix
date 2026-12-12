@@ -25,10 +25,6 @@ in
   config = mkIf cfg.enable {
     systemd.services.fan-control = {
       description = "Raspberry Pi Fan Control";
-      path = with pkgs; [
-        libraspberrypi
-      ];
-      after = [ "network.target" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
