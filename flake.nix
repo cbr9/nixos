@@ -25,10 +25,6 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    vicinae-extensions = {
-      url = "github:vicinaehq/extensions";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     homebrew-core = {
       url = "github:homebrew/homebrew-core";
@@ -87,10 +83,6 @@
             ./hosts/endor
             ./hosts/endor/image.nix
           ];
-        };
-        exegol = mkNixOSHost {
-          system = "x86_64-linux";
-          hostname = "exegol";
         };
       };
 
