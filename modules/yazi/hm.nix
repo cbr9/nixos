@@ -2,15 +2,14 @@
   pkgs,
   lib,
   config,
-  isDarwin ? false,
-  osConfig ? null,
   ...
 }:
 let
   sshHosts = config.programs.ssh.settings;
 
   agent = lib.get1PasswordAgent {
-    inherit osConfig isDarwin;
+    enable = config.my.onePassword.enable;
+    isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
     homeDir = config.home.homeDirectory;
   };
 
@@ -46,7 +45,7 @@ let
     name: hostConfig:
     lib.nameValuePair name {
       host = getOpt hostConfig "HostName" name;
-      user = getOpt hostConfig "User" "cabero";
+      user = getOpt hostConfig "User" config.my.user.name;
       port = getOpt hostConfig "Port" 22;
       identity_agent = agent;
     };

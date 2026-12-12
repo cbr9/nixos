@@ -13,11 +13,7 @@ inputs.home-manager.lib.homeManagerConfiguration {
     overlays = import ../nix/overlays.nix { inherit inputs system; };
   };
   extraSpecialArgs = {
-    inherit inputs system;
-    isLinux = lib.isLinux system;
-    isNixos = false;
-    isDarwin = lib.isDarwin system;
-    flakePath = "/home/cabero/Code/nixos";
+    inherit inputs;
   }
   // extraSpecialArgs;
   modules = [

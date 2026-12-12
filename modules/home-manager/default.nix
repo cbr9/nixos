@@ -2,9 +2,6 @@
   lib,
   inputs,
   config,
-  isLinux ? false,
-  isNixos ? false,
-  isDarwin ? false,
   ...
 }:
 {
@@ -12,13 +9,7 @@
   home-manager.useUserPackages = true;
   home-manager.backupFileExtension = "backup";
   home-manager.extraSpecialArgs = {
-    flakePath = config.my.host.flakePath;
-    inherit
-      inputs
-      isLinux
-      isNixos
-      isDarwin
-      ;
+    inherit inputs;
   };
 
   home-manager.sharedModules = [

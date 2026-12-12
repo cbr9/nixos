@@ -1,14 +1,13 @@
 {
   config,
-  osConfig ? null,
   pkgs,
   lib,
-  isDarwin ? false,
   ...
 }:
 let
   agent = lib.get1PasswordAgent {
-    inherit osConfig isDarwin;
+    enable = config.my.onePassword.enable;
+    isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
     homeDir = config.home.homeDirectory;
   };
 in

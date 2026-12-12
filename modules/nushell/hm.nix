@@ -1,16 +1,16 @@
 {
   config,
-  osConfig ? null,
   pkgs,
   lib,
-  isDarwin ? false,
   ...
 }:
 let
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   userAutoload =
     if isDarwin then "Library/Application Support/nushell/autoload" else ".config/nushell/autoload";
   agent = lib.get1PasswordAgent {
-    inherit osConfig isDarwin;
+    enable = config.my.onePassword.enable;
+    inherit isDarwin;
     homeDir = config.home.homeDirectory;
   };
   expandShellVars =

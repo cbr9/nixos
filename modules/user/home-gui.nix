@@ -1,11 +1,12 @@
 {
   pkgs,
   lib,
-  isLinux ? false,
-  isDarwin ? false,
   ...
 }:
 let
+  isLinux = pkgs.stdenv.hostPlatform.isLinux;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+
   # GUI apps that produce .app bundles — excluded on Darwin (managed via Homebrew casks instead)
   guiPackages = with pkgs; lib.optionals (!isDarwin) [
     vscode

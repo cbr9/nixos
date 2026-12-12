@@ -1,13 +1,14 @@
 {
   pkgs,
-  flakePath,
-  osConfig ? null,
-  isLinux ? false,
+  lib,
+  config,
   ...
 }:
 let
-  hostname = if osConfig != null then osConfig.networking.hostName else "unknown";
-  configType = if isLinux then "nixosConfigurations" else "darwinConfigurations";
+  hostname = config.my.host.name;
+  configType = config.my.host.configType;
+  flakePath = config.my.host.flakePath;
+  isStandaloneHM = configType == "homeConfigurations";
 in
 {
   # keep this for the future
@@ -58,14 +59,16 @@ in
             formatting = {
               command = [ "nixfmt" ];
             };
-            options = {
-              nixos = {
-                expr = "${flake}.${configType}.${hostname}.options";
-              };
-              home-manager = {
-                expr = "${flake}.${configType}.${hostname}.options.home-manager.users.type.getSubOptions []";
-              };
-            };
+            options =
+              if isStandaloneHM then
+                {
+                  home-manager.expr = "${flake}.homeConfigurations.${hostname}.options";
+                }
+              else
+                {
+                  nixos.expr = "${flake}.${configType}.${hostname}.options";
+                  home-manager.expr = "${flake}.${configType}.${hostname}.options.home-manager.users.type.getSubOptions []";
+                };
           };
       };
       beancount-language-server = {

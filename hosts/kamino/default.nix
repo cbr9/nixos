@@ -1,21 +1,16 @@
 {
   config,
   lib,
-  pkgs,
-  flakePath,
   ...
 }:
-let
-  flake = "(builtins.getFlake \"${flakePath}\")";
-in
 {
   my.profiles.work.enable = true;
 
   sops = {
     defaultSopsFile = ../../secrets/work.yaml;
-    age.keyFile = "/home/cabero/.config/sops/age/keys.txt";
+    age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
     # Without systemd there is no $XDG_RUNTIME_DIR, so decrypt into the home directory.
-    defaultSecretsMountPoint = "/home/cabero/.local/state/sops/secrets.d";
+    defaultSecretsMountPoint = "${config.home.homeDirectory}/.local/state/sops/secrets.d";
   };
 
   # kamino runs Linux without systemd, so sops-nix's default activation
@@ -37,25 +32,10 @@ in
   ];
 
   home = {
-    username = "cabero";
-    homeDirectory = "/home/cabero";
+    username = config.my.user.name;
+    homeDirectory = "/home/${config.my.user.name}";
     stateVersion = "26.05";
   };
 
-  programs = {
-    home-manager.enable = true;
-
-    # Override helix nixd config for this host
-    helix.languages.language-server.nixd = {
-      command = "nixd";
-      args = [ ];
-      config.nixd = {
-        nixpkgs.expr = "import ${flake}.inputs.nixpkgs { }";
-        formatting.command = [ "nixfmt" ];
-        options = {
-          home-manager.expr = lib.mkForce "${flake}.homeConfigurations.kamino.options";
-        };
-      };
-    };
-  };
+  programs.home-manager.enable = true;
 }

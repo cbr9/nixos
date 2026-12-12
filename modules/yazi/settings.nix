@@ -2,10 +2,12 @@
   pkgs,
   config,
   lib,
-  isNixos ? false,
-  isDarwin ? false,
   ...
 }:
+let
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+  isNixos = config.my.host.configType == "nixosConfigurations";
+in
 {
   programs.yazi.settings = {
     plugin = {

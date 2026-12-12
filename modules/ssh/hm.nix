@@ -1,13 +1,13 @@
 {
   lib,
-  isDarwin,
-  osConfig,
+  pkgs,
   config,
   ...
 }:
 let
   agent = lib.get1PasswordAgent {
-    inherit osConfig isDarwin;
+    enable = config.my.onePassword.enable;
+    isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
     homeDir = config.home.homeDirectory;
   };
 in
@@ -20,12 +20,12 @@ in
         IdentityAgent = "\"${agent}\"";
       };
       naboo = {
-        User = "cabero";
+        User = config.my.user.name;
         HostName = "naboo";
         ForwardAgent = true;
       };
       endor = {
-        User = "cabero";
+        User = config.my.user.name;
         HostName = "endor";
         ForwardAgent = true;
       };
