@@ -13,6 +13,19 @@ verification on the actual Pi.
 
 ## Prepare and boot
 
+On naboo, temporarily stop `devmon` before flashing:
+
+```sh
+systemctl --user stop devmon.service
+```
+
+Its explicit `udisksctl mount` calls can ignore `UDISKS_IGNORE=1` and mount
+partitions read-write as soon as the image write finishes. This changes
+filesystem metadata and invalidates a byte-for-byte comparison, even if the
+write succeeded. Keep it stopped through image verification, Wi-Fi provisioning,
+and unplugging the USB. Then restore automatic mounting with
+`systemctl --user start devmon.service`. Do not skip comparison failures.
+
 1. Build on naboo (aarch64 emulation must be enabled):
 
    ```sh
