@@ -2,11 +2,11 @@
   pkgs,
   config,
   lib,
-  isLinux ? false,
-  isDarwin ? false,
+  system,
   ...
 }:
 let
+  isLinux = lib.hasSuffix "-linux" system;
   cfg = config.programs._1password;
 in
 {

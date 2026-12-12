@@ -1,10 +1,12 @@
 {
   lib,
-  isLinux ? false,
-  isDarwin ? false,
+  system,
   ...
 }:
-
+let
+  isLinux = lib.hasSuffix "-linux" system;
+  isDarwin = lib.hasSuffix "-darwin" system;
+in
 {
   imports =
     lib.optionals isLinux [ ./system-nixos.nix ]

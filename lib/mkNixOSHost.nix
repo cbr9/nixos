@@ -8,9 +8,6 @@ lib.nixosSystem {
   inherit system;
   specialArgs = {
     inherit inputs system lib;
-    isLinux = true;
-    isNixos = true;
-    isDarwin = false;
   };
   modules = [
     inputs.home-manager.nixosModules.home-manager

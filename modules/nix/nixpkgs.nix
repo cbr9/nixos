@@ -3,11 +3,11 @@
   inputs,
   lib,
   system,
-  isLinux ? false,
-  isDarwin ? false,
   ...
 }:
 let
+  isLinux = lib.hasSuffix "-linux" system;
+  isDarwin = lib.hasSuffix "-darwin" system;
   unfreeVar = {
     NIXPKGS_ALLOW_UNFREE = if (config.nixpkgs.config.allowUnfree or false) then "1" else "0";
   };

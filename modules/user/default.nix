@@ -2,11 +2,12 @@
   pkgs,
   lib,
   config,
-  isLinux ? false,
-  isDarwin ? false,
+  system,
   ...
 }:
 let
+  isLinux = lib.hasSuffix "-linux" system;
+  isDarwin = lib.hasSuffix "-darwin" system;
   user = config.my.user.name;
 in
 lib.recursiveUpdate

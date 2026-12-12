@@ -3,10 +3,13 @@
   lib,
   pkgs,
   config,
-  isLinux ? false,
-  isDarwin ? false,
+  system,
   ...
 }:
+let
+  isLinux = lib.hasSuffix "-linux" system;
+  isDarwin = lib.hasSuffix "-darwin" system;
+in
 {
   nix = {
     nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];
