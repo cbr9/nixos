@@ -31,7 +31,6 @@
     ../../modules/fonts
     ../../modules/servarr
     ../../modules/1password
-    ../../modules/syncthing
     ../../modules/networking
     ../../modules/fava
   ];
