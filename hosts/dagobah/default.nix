@@ -15,6 +15,7 @@
   };
   imports = import ../../modules/common-system-modules.nix ++ [
     ../../modules/1password
+    ../../modules/homebrew
     ../../modules/work
   ];
 
