@@ -88,6 +88,7 @@
   services.ddccontrol.enable = true;
 
   networking.hostName = "naboo";
+  networking.interfaces.enp42s0.wakeOnLan.enable = true;
   environment.systemPackages = with pkgs; [
     killall
     simple-scan
