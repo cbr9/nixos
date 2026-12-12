@@ -336,9 +336,9 @@ in
         // denyCredentialReads;
         bash = denyCredentialShellReads // {
           "*" = "ask";
-          # Denied rather than asked, so they stay blocked under auto-accept.
-          "sudo" = "deny";
-          "sudo *" = "deny";
+          # Ask for approval before attempting sudo. PAM still handles elevation.
+          "sudo" = "ask";
+          "sudo *" = "ask";
           # rm on the home directory or / itself, with any flags. "/?" and
           # "~/?" catch the globs "/*" and "~/*" (patterns can't escape "*").
           "rm *--no-preserve-root*" = "deny";
