@@ -2,10 +2,10 @@
   config,
   lib,
   pkgs,
-  mediaUser,
-  mediaGroup,
+  ...
 }:
 let
+  cfg = config.my.services.servarr;
   apiKeyFile = config.sops.secrets."jellyfin/api-key".path;
 
   streamInhibit = pkgs.writeShellApplication {
@@ -52,10 +52,10 @@ in
 {
   services.jellyfin = {
     enable = true;
-    dataDir = "/data/media/jellyfin";
-    cacheDir = "/data/media/jellyfin/cache";
-    user = mediaUser;
-    group = mediaGroup;
+    dataDir = "${cfg.dataDir}/jellyfin";
+    cacheDir = "${cfg.dataDir}/jellyfin/cache";
+    user = cfg.mediaUser;
+    group = cfg.mediaGroup;
   };
 
   sops.secrets."jellyfin/api-key" = { };

@@ -5,129 +5,147 @@
   ...
 }:
 let
-  mediaUser = "media";
-  mediaGroup = "media";
-  mediaUid = 1100;
-  mediaGid = 1100;
-  webPorts = [
-    5055 # Jellyseerr
-    8080 # qBittorrent
-    8096 # Jellyfin
-    8989 # Sonarr
-    7878 # Radarr
-    9696 # Prowlarr
-    6767 # Bazarr
-    8686 # Lidarr
-  ];
+  cfg = config.my.services.servarr;
 in
 {
   imports = [
-    (import ./jellyfin.nix {
-      inherit
-        config
-        lib
-        pkgs
-        mediaUser
-        mediaGroup
-        ;
-    })
-    (import ./networking.nix { inherit pkgs webPorts; })
-    (import ./container.nix {
-      inherit
-        config
-        pkgs
-        mediaUser
-        mediaGroup
-        mediaUid
-        mediaGid
-        webPorts
-        ;
-    })
+    ./jellyfin.nix
+    ./networking.nix
+    ./container.nix
   ];
 
-  # Decrypt the Mullvad account token on the host; bind-mounted into the container.
-  sops.secrets."mullvad/account" = { };
+  options.my.services.servarr = {
+    dataDir = lib.mkOption {
+      type = lib.types.str;
+      default = "${config.my.storage.dataDir}/media";
+      description = "Base directory for media files and servarr service state.";
+    };
+    externalInterface = lib.mkOption {
+      type = lib.types.str;
+      default = "wlp4s0";
+      description = "Host external network interface used for NAT masquerading of the servarr container.";
+    };
+    mediaUser = lib.mkOption {
+      type = lib.types.str;
+      default = "media";
+      description = "Shared media service user.";
+    };
+    mediaGroup = lib.mkOption {
+      type = lib.types.str;
+      default = "media";
+      description = "Shared media service group.";
+    };
+    mediaUid = lib.mkOption {
+      type = lib.types.int;
+      default = 1100;
+      description = "UID for the shared media user across host and container.";
+    };
+    mediaGid = lib.mkOption {
+      type = lib.types.int;
+      default = 1100;
+      description = "GID for the shared media group across host and container.";
+    };
+    webPorts = lib.mkOption {
+      type = lib.types.listOf lib.types.port;
+      default = [
+        5055 # Jellyseerr
+        8080 # qBittorrent
+        8096 # Jellyfin
+        8989 # Sonarr
+        7878 # Radarr
+        9696 # Prowlarr
+        6767 # Bazarr
+        8686 # Lidarr
+      ];
+      description = "TCP ports exposed for servarr web interfaces over Tailscale and the container bridge.";
+    };
+  };
 
-  # Create a matching media user/group on the host so bind-mounted
-  # files have consistent ownership across the boundary.
-  users.groups.${mediaGroup}.gid = mediaGid;
-  users.users.${config.my.user.name}.extraGroups = [ mediaGroup ];
-  users.users.${mediaUser} = {
-    uid = mediaUid;
-    group = mediaGroup;
-    isSystemUser = true;
-    extraGroups = [
-      "video"
-      "render"
+  config = {
+    # Decrypt the Mullvad account token on the host; bind-mounted into the container.
+    sops.secrets."mullvad/account" = { };
+
+    # Create a matching media user/group on the host so bind-mounted
+    # files have consistent ownership across the boundary.
+    users.groups.${cfg.mediaGroup}.gid = cfg.mediaGid;
+    users.users.${config.my.user.name}.extraGroups = [ cfg.mediaGroup ];
+    users.users.${cfg.mediaUser} = {
+      uid = cfg.mediaUid;
+      group = cfg.mediaGroup;
+      isSystemUser = true;
+      extraGroups = [
+        "video"
+        "render"
+      ];
+    };
+
+    systemd.tmpfiles.rules = [
+      "d ${cfg.dataDir} 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/jellyfin 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/jellyfin/cache 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/sonarr 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/radarr 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/bazarr 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/movies 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/tv 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/downloads 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/downloads/.incomplete 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/lidarr 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/music 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/prowlarr 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+      "d ${cfg.dataDir}/jellyseerr 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
     ];
-  };
 
-  systemd.tmpfiles.rules = [
-    "d /data/media 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/jellyfin 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/jellyfin/cache 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/sonarr 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/radarr 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/bazarr 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/movies 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/tv 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/downloads 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/downloads/.incomplete 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/lidarr 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/music 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/prowlarr 0755 ${mediaUser} ${mediaGroup} -"
-    "d /data/media/jellyseerr 0755 ${mediaUser} ${mediaGroup} -"
-  ];
+    services.sonarr = {
+      enable = true;
+      dataDir = "${cfg.dataDir}/sonarr";
+      user = cfg.mediaUser;
+      group = cfg.mediaGroup;
+    };
 
-  services.sonarr = {
-    enable = true;
-    dataDir = "/data/media/sonarr";
-    user = mediaUser;
-    group = mediaGroup;
-  };
+    services.lidarr = {
+      enable = true;
+      dataDir = "${cfg.dataDir}/lidarr";
+      user = cfg.mediaUser;
+      group = cfg.mediaGroup;
+    };
 
-  services.lidarr = {
-    enable = true;
-    dataDir = "/data/media/lidarr";
-    user = mediaUser;
-    group = mediaGroup;
-  };
+    services.radarr = {
+      enable = true;
+      dataDir = "${cfg.dataDir}/radarr";
+      user = cfg.mediaUser;
+      group = cfg.mediaGroup;
+    };
 
-  services.radarr = {
-    enable = true;
-    dataDir = "/data/media/radarr";
-    user = mediaUser;
-    group = mediaGroup;
-  };
+    services.prowlarr = {
+      enable = true;
+      dataDir = "${cfg.dataDir}/prowlarr";
+    };
 
-  services.prowlarr = {
-    enable = true;
-    dataDir = "/data/media/prowlarr";
-  };
+    systemd.services.prowlarr.serviceConfig = {
+      DynamicUser = lib.mkForce false;
+      User = lib.mkForce cfg.mediaUser;
+      Group = lib.mkForce cfg.mediaGroup;
+      ExecStart = lib.mkForce "${lib.getExe pkgs.prowlarr} -nobrowser -data=${config.services.prowlarr.dataDir}";
+    };
 
-  systemd.services.prowlarr.serviceConfig = {
-    DynamicUser = lib.mkForce false;
-    User = lib.mkForce mediaUser;
-    Group = lib.mkForce mediaGroup;
-    ExecStart = lib.mkForce "${lib.getExe pkgs.prowlarr} -nobrowser -data=${config.services.prowlarr.dataDir}";
-  };
+    services.seerr = {
+      enable = true;
+      configDir = "${cfg.dataDir}/jellyseerr";
+    };
 
-  services.seerr = {
-    enable = true;
-    configDir = "/data/media/jellyseerr";
-  };
+    systemd.services.seerr.serviceConfig = {
+      DynamicUser = lib.mkForce false;
+      User = lib.mkForce cfg.mediaUser;
+      Group = lib.mkForce cfg.mediaGroup;
+      ReadWritePaths = [ "${cfg.dataDir}/jellyseerr" ];
+    };
 
-  systemd.services.seerr.serviceConfig = {
-    DynamicUser = lib.mkForce false;
-    User = lib.mkForce mediaUser;
-    Group = lib.mkForce mediaGroup;
-    ReadWritePaths = [ "/data/media/jellyseerr" ];
-  };
-
-  services.bazarr = {
-    enable = true;
-    user = mediaUser;
-    group = mediaGroup;
-    dataDir = "/data/media/bazarr";
+    services.bazarr = {
+      enable = true;
+      user = cfg.mediaUser;
+      group = cfg.mediaGroup;
+      dataDir = "${cfg.dataDir}/bazarr";
+    };
   };
 }

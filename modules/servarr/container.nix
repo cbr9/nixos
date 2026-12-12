@@ -1,12 +1,11 @@
 {
   config,
-  mediaUser,
-  mediaGroup,
-  mediaUid,
-  mediaGid,
-  webPorts,
   ...
 }:
+let
+  cfg = config.my.services.servarr;
+  primaryUser = config.my.user.name;
+in
 {
   containers.servarr = {
     autoStart = true;
@@ -15,8 +14,8 @@
     enableTun = true;
 
     bindMounts = {
-      "/data/media" = {
-        hostPath = "/data/media";
+      ${cfg.dataDir} = {
+        hostPath = cfg.dataDir;
         isReadOnly = false;
       };
       "/run/secrets/mullvad/account" = {
@@ -49,7 +48,7 @@
           firewall = {
             enable = true;
             trustedInterfaces = [ "wg0-mullvad" ];
-            allowedTCPPorts = webPorts;
+            allowedTCPPorts = cfg.webPorts;
           };
         };
 
@@ -171,27 +170,27 @@
         };
 
         systemd.tmpfiles.rules = [
-          "d /data/media 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/downloads 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/downloads/.incomplete 0755 ${mediaUser} ${mediaGroup} -"
-          "d /data/media/qbittorrent 0755 ${mediaUser} ${mediaGroup} -"
+          "d ${cfg.dataDir} 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+          "d ${cfg.dataDir}/downloads 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+          "d ${cfg.dataDir}/downloads/.incomplete 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
+          "d ${cfg.dataDir}/qbittorrent 0755 ${cfg.mediaUser} ${cfg.mediaGroup} -"
         ];
 
         # ── Shared media user ──────────────────────────────────────────
-        users.groups.${mediaGroup}.gid = mediaGid;
-        users.users.${mediaUser} = {
-          uid = mediaUid;
-          group = mediaGroup;
+        users.groups.${cfg.mediaGroup}.gid = cfg.mediaGid;
+        users.users.${cfg.mediaUser} = {
+          uid = cfg.mediaUid;
+          group = cfg.mediaGroup;
           isSystemUser = true;
-          home = "/var/lib/${mediaUser}";
+          home = "/var/lib/${cfg.mediaUser}";
           createHome = true;
         };
 
         services.qbittorrent = {
           enable = true;
-          profileDir = "/data/media/qbittorrent";
-          user = mediaUser;
-          group = mediaGroup;
+          profileDir = "${cfg.dataDir}/qbittorrent";
+          user = cfg.mediaUser;
+          group = cfg.mediaGroup;
           serverConfig = {
             LegalNotice.Accepted = true;
             BitTorrent.Session = {
@@ -203,12 +202,12 @@
               QueueingSystemEnabled = false;
             };
             Preferences.WebUI = {
-              Username = "cabero";
+              Username = primaryUser;
               Password_PBKDF2 = "__QBITTORRENT_PASSWORD_PBKDF2__";
             };
             Preferences.Downloads = {
-              SavePath = "/data/media/downloads";
-              TempPath = "/data/media/downloads/.incomplete";
+              SavePath = "${cfg.dataDir}/downloads";
+              TempPath = "${cfg.dataDir}/downloads/.incomplete";
               TempPathEnabled = true;
             };
           };

@@ -17,6 +17,7 @@
       password = "wifi/password";
       ipv6Token = "::100";
     };
+    services.servarr.externalInterface = "wlp4s0";
   };
 
   imports = import ../../modules/common-system-modules.nix ++ [

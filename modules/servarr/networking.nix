@@ -1,6 +1,11 @@
-{ pkgs, webPorts }:
+{
+  config,
+  pkgs,
+  ...
+}:
 let
-  webPortsList = builtins.concatStringsSep ", " (map toString webPorts);
+  cfg = config.my.services.servarr;
+  webPortsList = builtins.concatStringsSep ", " (map toString cfg.webPorts);
   # qBittorrent runs inside the container; the rest run on the host.
   containerPort = 8080;
 in
@@ -15,8 +20,8 @@ in
   ];
 
   # Only allow the web UI ports from the container bridge and Tailscale.
-  networking.firewall.interfaces.br-media.allowedTCPPorts = webPorts;
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = webPorts;
+  networking.firewall.interfaces.br-media.allowedTCPPorts = cfg.webPorts;
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = cfg.webPorts;
 
   # Allow DNAT'd traffic to traverse the host between Tailscale and
   # the container bridge, and permit established return traffic back.
@@ -31,7 +36,7 @@ in
   networking.nat = {
     enable = true;
     internalInterfaces = [ "br-media" ];
-    externalInterface = "wlp4s0";
+    externalInterface = cfg.externalInterface;
   };
 
   # Bypass Tailscale exit node routing for container traffic.
