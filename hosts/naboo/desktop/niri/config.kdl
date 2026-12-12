@@ -250,7 +250,6 @@ layout {
 
 // Add lines like this to spawn processes at startup.
 spawn-at-startup "noctalia-shell"
-spawn-at-startup "volume-ctrl" "100"
 
 
 // Uncomment this line to ask the clients to omit their client-side decorations if possible.

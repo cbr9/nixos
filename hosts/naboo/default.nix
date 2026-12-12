@@ -5,7 +5,7 @@
   ...
 }:
 {
-  flakePath = "/data/cabero/Code/dotfiles";
+  flakePath = "/data/cabero/Code/nixos";
 
   imports = import ../../modules/common-system-modules.nix ++ [
     ./base
@@ -100,10 +100,8 @@
   networking.interfaces.enp42s0.wakeOnLan.enable = true;
   security.pam.u2f.enable = lib.mkForce false;
   security.pam.services = {
-    sudo.u2f.enable = lib.mkForce false;
-    login.u2f.enable = lib.mkForce false;
-    swaylock.u2f.enable = lib.mkForce false;
-    cosmic-greeter.u2f.enable = lib.mkForce false;
+    sudo.u2fAuth = lib.mkForce false;
+    login.u2fAuth = lib.mkForce false;
   };
   environment.systemPackages = with pkgs; [
     killall

@@ -9,6 +9,5 @@
   ];
   hardware = {
     i2c.enable = true;
-    sane.enable = true;
   };
 }

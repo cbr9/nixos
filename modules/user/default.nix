@@ -54,6 +54,5 @@ lib.recursiveUpdate
   (
     lib.optionalAttrs isLinux {
       users.mutableUsers = true;
-      services.pcscd.enable = true;
     }
   )

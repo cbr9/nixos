@@ -36,7 +36,6 @@
     beancount-language-server
     marksman
     kdlfmt
-    nixfmt
     bash-language-server
     vscode-json-languageserver
     yaml-language-server

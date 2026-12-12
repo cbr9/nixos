@@ -84,10 +84,6 @@
           ];
         }
         {
-          mime = "application/json";
-          use = "edit";
-        }
-        {
           url = "*.toml";
           use = "edit";
         }

@@ -1,14 +1,4 @@
-{
-  pkgs,
-  config,
-  lib,
-  ...
-}:
-with pkgs;
-with lib;
-let
-  cfg = config.sys;
-in
+{ ... }:
 {
   time.timeZone = "Europe/Berlin";
 
