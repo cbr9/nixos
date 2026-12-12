@@ -9,12 +9,12 @@
 }:
 let
   unfreeVar = {
-    NIXPKGS_ALLOW_UNFREE = if config.nixpkgs.pkgs.config.allowUnfree then "1" else "0";
+    NIXPKGS_ALLOW_UNFREE = if (config.nixpkgs.config.allowUnfree or false) then "1" else "0";
   };
 in
 {
-  nixpkgs.pkgs = import inputs.nixpkgs {
-    inherit system;
+  nixpkgs = {
+    hostPlatform = lib.mkDefault system;
     config.allowUnfree = true;
     overlays = import ../../nix/overlays.nix { inherit inputs system; };
   };
