@@ -34,8 +34,8 @@
       };
 
       # Enable U2F for relevant PAM services
-      services.sudo.u2fAuth = true;
-      services.login.u2fAuth = true;
+      services.sudo.u2f.enable = true;
+      services.login.u2f.enable = true;
     };
   };
 }
