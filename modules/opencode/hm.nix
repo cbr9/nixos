@@ -46,51 +46,8 @@ let
       cmd: map (path: lib.nameValuePair "${cmd} *${path}*" "deny") credentialPaths
     ) fileReaders
   );
-  workSpeechMcp = {
-    port = 8765;
-    project = "${config.home.homeDirectory}/Code/work/machine-learning/example-repo/.ws/eval-api-api/projects/work_speech";
-    log = "${config.home.homeDirectory}/Library/Logs/work-speech-mcp.log";
-    # The server reads the Postgres reference and the like from the session
-    # variables, and runs `op` and `uv` from the profile.
-    script = pkgs.writeShellScript "work-speech-mcp" ''
-      . ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh
-      export PATH="${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
-      exec ${pkgs.uv}/bin/uv run \
-        --project "${workSpeechMcp.project}" \
-        --extra api \
-        eval-tool api mcp \
-        --transport streamable-http \
-        --host 127.0.0.1 \
-        --port ${toString workSpeechMcp.port} \
-        --cache-mb 256
-    '';
-  };
 in
 {
-  # Served once and kept running, so a reload of opencode only reconnects, and
-  # the result cache survives it. Bound to localhost: the tools can start
-  # evaluations and the server has no login.
-  launchd.agents.work-speech-mcp = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-    enable = true;
-    config = {
-      ProgramArguments = [ "${workSpeechMcp.script}" ];
-      RunAtLoad = true;
-      KeepAlive = true;
-      ProcessType = "Background";
-      StandardOutPath = workSpeechMcp.log;
-      StandardErrorPath = workSpeechMcp.log;
-    };
-  };
-
-  systemd.user.services.work-speech-mcp = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    Unit.Description = "work speech evaluation MCP server";
-    Service = {
-      ExecStart = "${workSpeechMcp.script}";
-      Restart = "on-failure";
-    };
-    Install.WantedBy = [ "default.target" ];
-  };
-
   programs.mcp = {
     enable = true;
     servers = {
@@ -194,11 +151,6 @@ in
       - Subagents work in your workspace: do not tell them to create their own workspace or move their session. A move invalidates the subagent's prompt cache and stops it sharing cached prompt prefixes with its siblings. Give a subagent its own workspace only when it needs real isolation, such as overlapping files or its own commit stack
       - You coordinate: plan the parts, start the subagents, review their results, create the commits (one per part, see Version Control) and verify the combined result
 
-      # Monitoring MRs
-
-      When the user asks you to monitor, watch, babysit or follow up on one or more MRs (review comments, work-bot comments, CI failures), load the `mr-watch` skill and follow it, even if the request spells out its own steps. Use the user's instructions to fill in or override the skill's details.
-      - Start a `wait.start` (OpenChamber tool, called through `execute`) instead of a scheduled task or a polling loop. A session can watch several MRs at once, one watch per MR; a wake ends only the watch of the MR it names, so call `wait.start` again for that MR after every wake, and for every open MR of a stack. It only reports changes from the moment it starts, so also do one manual check of the current CI status and unresolved comments of every MR right after starting it
-
       # Secrets
 
       Never read a secret into your output. Secrets live in 1Password, and you pass them to commands with `op run`:
@@ -277,25 +229,6 @@ in
       When facing open questions or implementation choices, ALWAYS use the `question` tool to ask the user before proceeding. Do not guess or pick a default silently. Examples of things to ask about: which file or module to edit, which approach or algorithm to use, whether to create a new module vs. extend an existing one.
 
       If you are ever unsure whether the workspace/commit setup has been done (for example after a context compression), STOP and verify with `jj workspace list` and `jj status` before any edit. Treat missing workspace/commit setup as a blocking condition — do not edit files until it is resolved.
-
-      ## Linear Ticket Workflow
-
-      Before starting work on any new task:
-      1. Use the `question` tool to ask the user for a Linear ticket identifier (e.g. ABC-123).
-      2. If the user says there is no ticket, create one:
-         a. List the available projects with `linear_list_projects`.
-         b. Use the `question` tool to ask the user which project the ticket should belong to, presenting the projects from step (a) as the options.
-         c. Create the issue with `linear_save_issue`, passing a concise title describing the task and the chosen `project`, then confirm the created issue identifier with the user.
-      3. Fetch the issue with `linear_get_issue` to obtain its `gitBranchName` field. The format is `<username>/<id>-<slugified-title>` (e.g. `alice/scce-42-fix-auth`); it is used as the bookmark name. The workspace name is the lowercased ticket ID only (e.g. `scce-42`), never the slug.
-      4. Run `jj workspace list` and check whether a workspace already exists for that ticket (look for a workspace named after the ticket ID). If one exists, compare its `.jj/opencode-session` with `$OPENCODE_SESSION_ID`. If it is yours, or the user tells you to take it over, switch to it and run `jj new -m '<description>'` before making any changes — do NOT create a duplicate workspace. If another session owns it, ask the user whether to take it over or create a second workspace named `<ticket-id>-2`.
-      5. If no workspace exists yet:
-         a. Use the `question` tool to ask which branch the work should be based on (e.g. `master`, `main`, or another branch).
-         b. Follow the Agent Workflow steps above to create the workspace (named after the lowercased ticket ID), then create the initial commit on top of the chosen branch with `jj new <base-branch> -m '<description>'`.
-         c. Run `jj bookmark set <gitBranchName> -r @` so the branch name matches the Linear issue.
-         d. Track the bookmark before pushing it: run `jj bookmark track <gitBranchName>` (no `@origin` suffix for a newly created local bookmark). After tracking, push with `jj git push --bookmark <gitBranchName>` and future pushes can use `jj git push --tracked`.
-         e. Create a draft GitLab MR: run `glab mr create --draft --title '<title>' --target-branch <base> --yes` (use the Linear ticket title and the base branch chosen in step 5a).
-      6. At the end of the task (after all commits and pushes), update the MR description: run `glab mr view --branch <gitBranchName>` to fetch the MR, then run `glab mr update <gitBranchName> --description '<description>'` with a summary of the work done. Note: `glab mr view` with no arguments does not work with jj because git is in detached HEAD state — always pass `--branch <gitBranchName>` explicitly.
-      7. Clean up the workspace as soon as the MR is pushed and its description updated; do not wait for the user to end the session. Switch back to the main checkout and run `jj-ws-gc --remove <workspace-name>` (see Workspace Cleanup).
     '';
 
     settings = {
@@ -304,14 +237,6 @@ in
       plugins = [
         "${config.home.homeDirectory}/.config/openchamber/plugins/openchamber"
       ];
-      # Not in programs.mcp: its opencode transform drops `protocol`. The server
-      # (MCP SDK 2.x) takes both handshakes; 2026-07-28 is stateless, so a
-      # restart of the server needs no new session.
-      mcp.work-speech = {
-        type = "remote";
-        url = "http://127.0.0.1:${toString workSpeechMcp.port}/mcp";
-        protocol = "2026-07-28";
-      };
       permission = {
         external_directory = {
           "~/Code/nixos/**" = "allow";
@@ -485,12 +410,7 @@ in
         jj-vcs = ./skills/jj-vcs;
         jj-consolidate-stack = ./skills/jj-consolidate-stack;
         jj-split-commit = ./skills/jj-split-commit;
-        glab = ./skills/glab;
-        glab-stack = ./skills/glab-stack;
-        mr-watch = ./skills/mr-watch;
         multi-repo = ./skills/multi-repo;
-        eval-tool = ./skills/eval-tool;
-        kamino-nix-recovery = ./skills/kamino-nix-recovery;
       };
   };
 
