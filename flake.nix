@@ -80,6 +80,13 @@
           system = "aarch64-linux";
           specialArgs = { inherit inputs; };
           modules = [
+            ./modules/options/common.nix
+            {
+              my.host = {
+                name = "endor";
+                configType = "nixosConfigurations";
+              };
+            }
             ./hosts/endor
             ./hosts/endor/image.nix
           ];
