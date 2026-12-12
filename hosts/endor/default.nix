@@ -1,7 +1,10 @@
 { pkgs, ... }:
 let
   # Public key only; the private key stays on naboo.
-  adminKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII28j4OHg1Q7iHQiSSskAxI7AhT8slBXpKUeN6ofbBEv";
+  adminKeys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGAw3TAohG5qpcrpv0DWJ+i6zbFHJEmmLscrp+pQ4p67"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOe0bugU6xBMHw8bIMlvEr9TnZ3S185UkTzRJUcmcW6v"
+  ];
 in
 {
   imports = [
@@ -50,14 +53,14 @@ in
       ];
     };
   };
-  users.users.root.openssh.authorizedKeys.keys = [ adminKey ];
+  users.users.root.openssh.authorizedKeys.keys = adminKeys;
   users.users.cabero = {
     isNormalUser = true;
     extraGroups = [
       "wheel"
       "networkmanager"
     ];
-    openssh.authorizedKeys.keys = [ adminKey ];
+    openssh.authorizedKeys.keys = adminKeys;
   };
 
   environment.systemPackages = [
