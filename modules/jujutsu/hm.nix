@@ -33,12 +33,12 @@ in
     configLua = ./config.lua;
   };
 
-  programs.fish.binds."ctrl-j" = {
+  programs.fish.binds."ctrl-j" = lib.mkIf config.programs.fish.enable {
     command = "set old_tty (stty -g); stty sane; ${lib.getExe config.programs.jjui.package}; stty $old_tty";
     repaint = true;
   };
 
-  programs.nushell.extraConfig = # nu
+  programs.nushell.extraConfig = lib.mkIf config.programs.nushell.enable # nu
     ''
       $env.config.keybindings = ($env.config.keybindings | append {
         name: jjui
@@ -74,26 +74,6 @@ in
       ui = {
         editor = "hx";
         default-command = "status";
-        merge-editor = "weave";
-      };
-      merge-tools = {
-        weave = {
-          program = "weave-driver";
-          merge-args = [
-            "$base"
-            "$left"
-            "$right"
-            "-o"
-            "$output"
-            "-l"
-            "$marker_length"
-            "-p"
-            "$path"
-          ];
-          merge-conflict-exit-codes = [ 1 ];
-          merge-tool-edits-conflict-markers = true;
-          conflict-marker-style = "git";
-        };
       };
       aliases = {
         # Move bookmark along with the working copy commit

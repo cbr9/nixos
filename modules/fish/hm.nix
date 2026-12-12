@@ -30,7 +30,7 @@ in
     # keybindings
     binds = {
       "ctrl-e".command = "edit_command_buffer";
-      "ctrl-w" = {
+      "ctrl-w" = lib.mkIf config.programs.yazi.enable {
         command = "set old_tty (stty -g); stty sane; ${config.programs.yazi.shellWrapperName}; stty $old_tty";
         repaint = true;
       };

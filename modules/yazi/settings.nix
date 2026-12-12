@@ -7,6 +7,7 @@
 let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   isNixos = config.my.host.configType == "nixosConfigurations";
+  isDesktop = config.my.profiles.desktop.enable;
 in
 {
   programs.yazi.settings = {
@@ -32,6 +33,8 @@ in
           desc = "Helix";
         }
       ];
+    }
+    // lib.optionalAttrs isDesktop {
       play = [
         {
           run = "${if isDarwin then pkgs.vlc-bin-universal else pkgs.vlc}/bin/vlc %S";
@@ -40,7 +43,7 @@ in
         }
       ];
     }
-    // lib.optionalAttrs isNixos {
+    // lib.optionalAttrs (isDesktop && isNixos) {
       image = [
         {
           run = "${pkgs.loupe}/bin/loupe %S";
