@@ -32,7 +32,6 @@
     ../../modules/servarr
     ../../modules/1password
     ../../modules/syncthing
-    ../../modules/immich
     ../../modules/networking
     ../../modules/paperless-ngx
     ../../modules/fava
