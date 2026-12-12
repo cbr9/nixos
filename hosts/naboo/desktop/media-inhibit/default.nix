@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   # HDMI audio of the GPU, where the monitor's speakers are attached.
   monitorSink = "alsa_output.pci-0000_2d_00.1";
@@ -87,7 +92,7 @@ let
   };
 in
 {
-  home-manager.users.cabero.systemd.user.services.media-inhibit = {
+  home-manager.users.${config.my.user.name}.systemd.user.services.media-inhibit = {
     Unit = {
       Description = "Keep the system awake while media is playing, and the screen on while monitor audio plays";
       PartOf = [ "graphical-session.target" ];

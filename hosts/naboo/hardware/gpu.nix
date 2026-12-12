@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   services.libinput.enable = true;
 
@@ -32,7 +32,7 @@
     polkit.addRule(function(action, subject) {
       if (action.id == "org.freedesktop.systemd1.manage-units" &&
           action.lookup("unit") == "drm-reprobe.service" &&
-          subject.user == "cabero") {
+          subject.user == "${config.my.user.name}") {
         return polkit.Result.YES;
       }
     });

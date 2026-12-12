@@ -6,6 +6,9 @@
 }:
 let
   hostname = config.networking.hostName;
+  user = config.my.user.name;
+  dataDir = config.my.storage.dataDir;
+  userDataDir = "${dataDir}/${user}";
 
   coruscant = "coruscant";
   naboo = "naboo";
@@ -26,14 +29,14 @@ in
   services.syncthing = {
     enable = true;
     package = pkgs.syncthing;
-    user = "cabero";
+    user = user;
     overrideDevices = true;
     overrideFolders = true;
-    dataDir = "/data/syncthing";
+    dataDir = "${dataDir}/syncthing";
     guiAddress = "0.0.0.0:8384";
     guiPasswordFile = config.sops.secrets."syncthing/password".path;
     settings = {
-      gui.user = "cabero";
+      gui.user = user;
       devices = {
         ${coruscant} = {
           id = "FKZNKQ5-UGQST6F-5E4MUAW-PMTFTC6-QWYNZPM-KL4XMSV-OK3ZNVS-FMH44AN";
@@ -60,23 +63,23 @@ in
 
       folders = {
         "Wallpapers" = {
-          path = "/data/cabero/Pictures/Wallpapers";
+          path = "${userDataDir}/Pictures/Wallpapers";
           devices = allOtherDevices;
         };
         "Camera" = {
-          path = "/data/cabero/Pictures/Camera";
+          path = "${userDataDir}/Pictures/Camera";
           devices = allOtherDevices;
         };
         "Screenshots" = {
-          path = "/data/cabero/Pictures/Screenshots";
+          path = "${userDataDir}/Pictures/Screenshots";
           devices = allOtherDevices;
         };
         "Videos" = {
-          path = "/data/cabero/Videos";
+          path = "${userDataDir}/Videos";
           devices = lib.filter (d: d != coruscant) allOtherDevices;
         };
         "Documents" = {
-          path = "/data/cabero/Documents";
+          path = "${userDataDir}/Documents";
           devices = allOtherDevices;
           versioning = {
             type = "simple";
@@ -84,7 +87,7 @@ in
           };
         };
         "Downloads" = {
-          path = "/data/cabero/Downloads";
+          path = "${userDataDir}/Downloads";
           devices = allOtherDevices;
         };
       };

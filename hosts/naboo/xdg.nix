@@ -1,8 +1,8 @@
-{ lib, ... }:
+{ config, lib, ... }:
 with lib;
 let
-  userName = "cabero";
-  baseDataPath = "/data/${userName}";
+  userName = config.my.user.name;
+  baseDataPath = "${config.my.storage.dataDir}/${userName}";
 
   defaultApplications = {
     browser = "google-chrome.desktop";

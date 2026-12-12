@@ -1,4 +1,9 @@
-{ inputs, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 {
   imports = [
     inputs.noctalia-greeter.nixosModules.default
@@ -28,7 +33,7 @@
     };
   };
 
-  home-manager.users.cabero = {
+  home-manager.users.${config.my.user.name} = {
     imports = [
       inputs.noctalia.homeModules.default
     ];
@@ -89,8 +94,8 @@
           fill_color = "primary";
           transition_on_startup = true;
           automation.interval_seconds = 120;
-          default.path = "/home/cabero/Pictures/Wallpapers/redd-francisco-TOLaK1QxOWM-unsplash.jpg";
-          last.path = "/home/cabero/Pictures/Wallpapers/redd-francisco-TOLaK1QxOWM-unsplash.jpg";
+          default.path = "/home/${config.my.user.name}/Pictures/Wallpapers/redd-francisco-TOLaK1QxOWM-unsplash.jpg";
+          last.path = "/home/${config.my.user.name}/Pictures/Wallpapers/redd-francisco-TOLaK1QxOWM-unsplash.jpg";
         };
 
         idle.behavior = {

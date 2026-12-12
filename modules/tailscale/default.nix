@@ -24,7 +24,7 @@ in
       enable = true;
       package = pkgs.tailscale;
       extraSetFlags = [
-        "--operator=cabero"
+        "--operator=${config.my.user.name}"
         "--ssh"
       ];
     };

@@ -4,7 +4,8 @@
   ...
 }:
 let
-  ledger = "/data/cabero/Code/ledger";
+  user = config.my.user.name;
+  ledger = "${config.my.storage.dataDir}/${user}/Code/ledger";
   main = "${ledger}/main.beancount";
   favaPort = 5001;
   proxyPort = 5000;
@@ -35,7 +36,7 @@ in
       Restart = "always";
       RestartSec = "10s";
 
-      User = "cabero";
+      User = user;
       PrivateTmp = true;
       ProtectSystem = "full";
       ReadWritePaths = [ ledger ];
@@ -44,8 +45,7 @@ in
 
   services.nginx = {
     enable = true;
-    virtualHosts."_" = {
-      default = true;
+    virtualHosts."fava" = {
       listen = [
         {
           addr = "0.0.0.0";

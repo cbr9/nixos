@@ -1,12 +1,17 @@
-{ pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   zeroconfPort = 57000;
 
   # Runs as the user so it plays through the user's PipeWire session and
   # exposes MPRIS on the session bus, which media-inhibit reads.
-  config = (pkgs.formats.toml { }).generate "spotifyd.conf" {
+  spotifydConfig = (pkgs.formats.toml { }).generate "spotifyd.conf" {
     global = {
-      device_name = "naboo";
+      device_name = config.networking.hostName;
       device_type = "computer";
       backend = "alsa";
       device = "default";
@@ -18,14 +23,14 @@ in
 {
   networking.firewall.allowedTCPPorts = [ zeroconfPort ];
 
-  home-manager.users.cabero.systemd.user.services.spotifyd = {
+  home-manager.users.${config.my.user.name}.systemd.user.services.spotifyd = {
     Unit = {
       Description = "Spotify Connect device";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };
     Service = {
-      ExecStart = "${lib.getExe pkgs.spotifyd} --no-daemon --config-path ${config}";
+      ExecStart = "${lib.getExe pkgs.spotifyd} --no-daemon --config-path ${spotifydConfig}";
       Restart = "on-failure";
     };
     Install.WantedBy = [ "graphical-session.target" ];

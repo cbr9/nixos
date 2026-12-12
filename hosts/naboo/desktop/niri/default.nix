@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 {
   nixpkgs.overlays = [
     inputs.niri.overlays.default
@@ -9,7 +9,7 @@
   };
   services.displayManager.defaultSession = "niri";
 
-  home-manager.users.cabero = {
+  home-manager.users.${config.my.user.name} = {
     home.file.".config/niri/config.kdl".source = ./config.kdl;
     wayland.systemd.target = "niri.service";
   };

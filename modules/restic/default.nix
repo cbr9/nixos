@@ -6,6 +6,7 @@
 }:
 let
   hostname = config.networking.hostName;
+  dataDir = config.my.storage.dataDir;
 in
 {
   sops.secrets = {
@@ -22,9 +23,9 @@ in
   services.restic.backups = {
     data = {
       initialize = true;
-      paths = lib.mkDefault [ "/data" ];
+      paths = lib.mkDefault [ dataDir ];
       backupPrepareCommand = lib.mkIf config.services.postgresql.enable ''
-        ${pkgs.sudo}/bin/sudo -u postgres ${config.services.postgresql.package}/bin/pg_dumpall > /data/postgresql-backup.sql
+        ${pkgs.sudo}/bin/sudo -u postgres ${config.services.postgresql.package}/bin/pg_dumpall > ${dataDir}/postgresql-backup.sql
       '';
       repository = lib.mkDefault "s3:s3.amazonaws.com/cbr9-archive/backups/${hostname}";
       passwordFile = lib.mkDefault config.sops.secrets."restic/password".path;

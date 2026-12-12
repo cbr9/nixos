@@ -56,6 +56,6 @@
 
   services.taildrop = {
     enable = true;
-    directory = "/data/cabero/Downloads/Taildrop";
+    directory = lib.mkDefault "${config.my.storage.dataDir}/${config.my.user.name}/Downloads/Taildrop";
   };
 }

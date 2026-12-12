@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   services.immich = {
@@ -7,6 +7,6 @@
     host = "0.0.0.0";
     port = 2283;
     openFirewall = true;
-    mediaLocation = "/data/immich";
+    mediaLocation = "${config.my.storage.dataDir}/immich";
   };
 }

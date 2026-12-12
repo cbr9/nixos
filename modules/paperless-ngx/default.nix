@@ -1,11 +1,11 @@
-{ pkgs, ... }:
+{ config, ... }:
 
 {
   services.paperless = {
     enable = true;
     address = "0.0.0.0";
     port = 28981;
-    dataDir = "/data/paperless";
+    dataDir = "${config.my.storage.dataDir}/paperless";
     database.createLocally = false;
     settings = {
       PAPERLESS_FILENAME_FORMAT = "{{ document_type }}/{{ correspondent }}/{{ created_year }}/{{ title }}";
