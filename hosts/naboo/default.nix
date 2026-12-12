@@ -18,6 +18,7 @@
       ipv6Token = "::100";
     };
     services.servarr.externalInterface = "wlp4s0";
+    yubikey.pamU2f.enable = false;
   };
 
   imports = import ../../modules/common-system-modules.nix ++ [
@@ -102,11 +103,6 @@
   services.ddccontrol.enable = true;
 
   networking.interfaces.enp42s0.wakeOnLan.enable = true;
-  security.pam.u2f.enable = lib.mkForce false;
-  security.pam.services = {
-    sudo.u2fAuth = lib.mkForce false;
-    login.u2fAuth = lib.mkForce false;
-  };
   environment.systemPackages = with pkgs; [
     killall
     simple-scan
