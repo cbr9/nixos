@@ -5,6 +5,7 @@
     ./media-inhibit
     ./noctalia
     ./packet
+    ./localsend
   ];
 
   users.users.${config.my.user.name}.extraGroups = [ "seat" ];
