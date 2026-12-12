@@ -2,6 +2,7 @@
   inputs,
   lib,
   pkgs,
+  config,
   ...
 }:
 {
@@ -36,18 +37,26 @@
     ../../modules/fava
   ];
 
-  home-manager.users.cabero.imports = [
-    ../../profiles/personal/hm.nix
-    ../../modules/user/home-gui.nix
-    ../../modules/hex/hm.nix
-    {
-      home.packages = with inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}; [
-        default
-        google-antigravity-ide
-        google-antigravity-cli
-      ];
-    }
-  ];
+  home-manager.users.${config.my.user.name} = {
+    imports = [
+      ../../profiles/personal/hm.nix
+      ../../profiles/desktop/hm.nix
+      {
+        home.packages = with inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}; [
+          default
+          google-antigravity-ide
+          google-antigravity-cli
+        ];
+      }
+    ];
+
+    sops = {
+      defaultSopsFile = ../../secrets/personal.yaml;
+      age.keyFile = "/home/${config.my.user.name}/.config/sops/age/keys.txt";
+    };
+
+    programs.openchamber.enable = true;
+  };
 
   programs.nix-ld.enable = true;
   programs.java = {
@@ -56,15 +65,6 @@
   sops.defaultSopsFile = ../../secrets/personal.yaml;
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
   sops.age.plugins = [ pkgs.age-plugin-yubikey ];
-
-  home-manager.users.cabero = {
-    sops = {
-      defaultSopsFile = ../../secrets/personal.yaml;
-      age.keyFile = "/home/cabero/.config/sops/age/keys.txt";
-    };
-
-    programs.openchamber.enable = true;
-  };
 
   programs.kdeconnect.enable = true;
   programs.localsend = {

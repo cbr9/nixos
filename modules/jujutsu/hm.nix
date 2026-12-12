@@ -5,6 +5,12 @@
   ...
 }:
 let
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+  opSshSign =
+    if isDarwin then
+      "${pkgs._1password-gui}/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+    else
+      "${pkgs._1password-gui}/bin/op-ssh-sign";
   themesSrc = pkgs.fetchFromGitHub {
     owner = "vic";
     repo = "tinted-jjui";
@@ -57,7 +63,14 @@ in
         name = config.my.user.fullName;
         email = config.my.user.email;
       };
-      signing.key = config.my.user.signingKey;
+      signing = {
+        key = config.my.user.signingKey;
+      }
+      // lib.optionalAttrs config.my.onePassword.enable {
+        sign-all = true;
+        backend = "ssh";
+        backends.ssh.program = opSshSign;
+      };
       ui = {
         editor = "hx";
         default-command = "status";

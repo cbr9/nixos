@@ -27,12 +27,4 @@
   imports = [
     ../../profiles/work/hm.nix
   ];
-
-  home = {
-    username = config.my.user.name;
-    homeDirectory = "/home/${config.my.user.name}";
-    stateVersion = "26.05";
-  };
-
-  programs.home-manager.enable = true;
 }

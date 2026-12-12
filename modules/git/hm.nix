@@ -1,8 +1,17 @@
 {
   pkgs,
+  lib,
   config,
   ...
 }:
+let
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+  opSshSign =
+    if isDarwin then
+      "${pkgs._1password-gui}/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+    else
+      "${pkgs._1password-gui}/bin/op-ssh-sign";
+in
 {
   home.packages = [ pkgs.git-crypt ];
   programs.delta = {
@@ -40,6 +49,9 @@
       push = {
         autoSetupRemote = true;
       };
+      gpg.format = "ssh";
+      gpg."ssh".program = lib.mkIf config.my.onePassword.enable opSshSign;
+      commit.gpgsign = true;
       # url = {
       #   "ssh://git@ssh.github.com:443/" = {
       #     insteadOf = "git@github.com:";

@@ -7,7 +7,6 @@
 
 {
   imports =
-    [ ./home.nix ]
-    ++ lib.optionals isLinux [ ./system-nixos.nix ]
+    lib.optionals isLinux [ ./system-nixos.nix ]
     ++ lib.optionals isDarwin [ ./system-darwin.nix ];
 }

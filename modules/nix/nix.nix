@@ -2,6 +2,7 @@
   inputs,
   lib,
   pkgs,
+  config,
   isLinux ? false,
   isDarwin ? false,
   ...
@@ -30,7 +31,7 @@
       ];
       trusted-users = [
         "@wheel"
-        "cabero"
+        config.my.user.name
         "root"
       ];
 

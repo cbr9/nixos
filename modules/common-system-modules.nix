@@ -3,10 +3,7 @@
 [
   ./fish
   ./nushell
-  ./git
-  ./jujutsu
   ./nix
   ./user
-  ./ghostty
   ./yubikey
 ]

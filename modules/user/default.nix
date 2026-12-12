@@ -6,9 +6,12 @@
   isDarwin ? false,
   ...
 }:
+let
+  user = config.my.user.name;
+in
 lib.recursiveUpdate
   {
-    users.users.cabero = {
+    users.users.${user} = {
       shell = pkgs.fish;
     }
     // lib.optionalAttrs isLinux {
@@ -28,27 +31,8 @@ lib.recursiveUpdate
       ];
     }
     // lib.optionalAttrs isDarwin {
-      name = "cabero";
-      home = "/Users/cabero";
-    };
-
-    home-manager.users.cabero = {
-      home.username = "cabero";
-      home.homeDirectory =
-        if isDarwin then
-          "/Users/${config.home-manager.users.cabero.home.username}"
-        else
-          "/home/${config.home-manager.users.cabero.home.username}";
-      home.stateVersion = "26.05";
-      home.pointerCursor = {
-        enable = isLinux;
-        package = pkgs.adwaita-icon-theme;
-        name = "Adwaita";
-        gtk.enable = true;
-        x11.enable = true;
-        size = 24;
-      };
-      programs.home-manager.enable = true;
+      name = user;
+      home = "/Users/${user}";
     };
   }
   (

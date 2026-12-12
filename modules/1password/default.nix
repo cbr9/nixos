@@ -18,7 +18,7 @@ in
     _1password-gui = {
       enable = cfg.enable;
       package = pkgs._1password-gui;
-      polkitPolicyOwners = [ "cabero" ];
+      polkitPolicyOwners = [ config.my.user.name ];
     };
   };
 }

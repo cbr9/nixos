@@ -14,6 +14,7 @@
   ../ssh/hm.nix
   ../starship/hm.nix
   ../television/hm.nix
+  ../user/hm.nix
   ../user/home-base.nix
   ../yazi/hm.nix
   ../zoxide/hm.nix

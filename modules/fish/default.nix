@@ -1,11 +1,11 @@
 {
-  config,
+  pkgs,
   ...
 }:
 {
   programs.fish = {
     enable = true;
-    package = config.home-manager.users.cabero.programs.fish.package;
+    package = pkgs.fish;
   };
-  environment.shells = [ config.home-manager.users.cabero.programs.fish.package ];
+  environment.shells = [ pkgs.fish ];
 }

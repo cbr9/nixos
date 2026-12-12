@@ -19,18 +19,19 @@
     ../../profiles/work/darwin.nix
   ];
 
-  home-manager.users.cabero.imports = [
-    ../../profiles/work/desktop-hm.nix
-    ../../modules/user/home-gui.nix
-    ../../modules/hex/hm.nix
-  ];
+  home-manager.users.${config.my.user.name} = {
+    imports = [
+      ../../profiles/work/desktop-hm.nix
+      ../../profiles/desktop/hm.nix
+    ];
 
-  home-manager.users.cabero.programs.openchamber.enable = true;
+    programs.openchamber.enable = true;
+  };
 
   environment.systemPackages = [ pkgs.tailscale ];
   # Set your system.stateVersion - this should be specific to your darwin setup
   system.stateVersion = 4;
-  system.primaryUser = "cabero";
+  system.primaryUser = config.my.user.name;
 
   # Match existing Nix installation GID
   ids.gids.nixbld = 350;
@@ -78,7 +79,7 @@
       "com.apple.swipescrolldirection" = false;
     };
     screencapture = {
-      location = "${config.home-manager.users.cabero.home.homeDirectory}/Pictures/Screenshots";
+      location = "/Users/${config.my.user.name}/Pictures/Screenshots";
     };
     trackpad = {
       Clicking = true; # Tap to click
@@ -101,5 +102,5 @@
   ];
 
   # Apps started from the Dock do not inherit the shell PATH, so opencode needs the Claude Code path here
-  launchd.user.envVariables.OPENCODE_CLAUDE_PATH = "${config.home-manager.users.cabero.home.profileDirectory}/bin/claude";
+  launchd.user.envVariables.OPENCODE_CLAUDE_PATH = "/etc/profiles/per-user/${config.my.user.name}/bin/claude";
 }
