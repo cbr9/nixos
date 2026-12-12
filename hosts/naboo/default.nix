@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   flakePath = "/data/cabero/Code/dotfiles";
 
@@ -89,6 +89,13 @@
 
   networking.hostName = "naboo";
   networking.interfaces.enp42s0.wakeOnLan.enable = true;
+  security.pam.u2f.enable = lib.mkForce false;
+  security.pam.services = {
+    sudo.u2f.enable = lib.mkForce false;
+    login.u2f.enable = lib.mkForce false;
+    swaylock.u2f.enable = lib.mkForce false;
+    cosmic-greeter.u2f.enable = lib.mkForce false;
+  };
   environment.systemPackages = with pkgs; [
     killall
     simple-scan
