@@ -7,8 +7,6 @@
 }:
 {
   home-manager.users.cabero = {
-    imports = [ ./hm.nix ];
-
     programs.git.settings = {
       gpg.format = "ssh";
       gpg."ssh".program = lib.mkIf config.programs._1password.enable (

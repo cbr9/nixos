@@ -7,7 +7,6 @@
   ./jujutsu
   ./nix
   ./user
-  ./nushell
   ./ghostty
   ./yubikey
 ]

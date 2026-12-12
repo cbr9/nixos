@@ -34,7 +34,6 @@
   home-manager.users.cabero.imports = [
     ../../modules/user/home-gui.nix
     ../../modules/hex/hm.nix
-    ../../modules/openchamber/hm.nix
     {
       home.packages = with inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}; [
         default
@@ -83,7 +82,6 @@
     binfmt = true;
   };
 
-  services.libinput.enable = true;
   environment = {
     pathsToLink = [ "/libexec" ]; # links /libexec from derivations to /run/current-system/sw
   };
@@ -99,7 +97,6 @@
   };
   services.ddccontrol.enable = true;
 
-  networking.hostName = "naboo";
   networking.interfaces.enp42s0.wakeOnLan.enable = true;
   security.pam.u2f.enable = lib.mkForce false;
   security.pam.services = {
