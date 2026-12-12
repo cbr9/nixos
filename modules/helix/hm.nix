@@ -2,7 +2,7 @@
   pkgs,
   config,
   lib,
-  usePackagedHelix ? false,
+  usePackagedHelix,
   ...
 }:
 let
@@ -22,6 +22,9 @@ in
     ./languages.nix
     ./settings.nix
   ];
+
+  # Module arguments need a default in the module system.
+  config._module.args.usePackagedHelix = lib.mkDefault false;
 
   # options.programs.helix.grammars = lib.mkOption {
   #   type = lib.types.listOf lib.types.str;
