@@ -19,16 +19,6 @@ in
       "*" = lib.optionalAttrs (agent != "") {
         IdentityAgent = "\"${agent}\"";
       };
-      naboo = {
-        User = config.my.user.name;
-        HostName = "naboo";
-        ForwardAgent = true;
-      };
-      endor = {
-        User = config.my.user.name;
-        HostName = "endor";
-        ForwardAgent = true;
-      };
     };
   };
 }

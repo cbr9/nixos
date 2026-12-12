@@ -15,13 +15,6 @@ in
 {
   home.packages = [
     pkgs.diffnav
-    (pkgs.writers.writePython3Bin "jj-glab" {
-      flakeIgnore = [
-        "E"
-        "W"
-        "F"
-      ];
-    } (builtins.readFile ./jj-glab))
   ];
 
   programs.jjui = {
@@ -61,9 +54,10 @@ in
     enable = true;
     settings = {
       user = {
-        name = "cbr9";
-        email = "cabero96@gmail.com";
+        name = config.my.user.fullName;
+        email = config.my.user.email;
       };
+      signing.key = config.my.user.signingKey;
       ui = {
         editor = "hx";
         default-command = "status";

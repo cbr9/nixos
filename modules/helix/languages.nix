@@ -71,21 +71,6 @@ in
                 };
           };
       };
-      beancount-language-server = {
-        command = "beancount-language-server";
-        args = [ "--stdio" ];
-        config = {
-          journal_file = "~/Code/ledger/main.beancount";
-          formatting = {
-            prefix_width = 30;
-            num_width = 10;
-            currency_column = 60;
-            account_amount_spacing = 2;
-            number_currency_spacing = 1;
-          };
-          diagnostic_flags = [ "!" ];
-        };
-      };
       rust-analyzer.config = {
         checkOnSave = true;
         cachePriming.enable = true;
@@ -126,10 +111,6 @@ in
       {
         name = "tsx";
         language-servers = [ "typescript-language-server" ];
-      }
-      {
-        name = "beancount";
-        auto-format = false;
       }
       {
         name = "python";

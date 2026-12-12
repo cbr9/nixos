@@ -9,7 +9,7 @@
       };
       fullName = lib.mkOption {
         type = lib.types.str;
-        default = "Andres Cabero Busto";
+        default = "cbr9";
         description = "Full name used for VCS identities.";
       };
       email = lib.mkOption {

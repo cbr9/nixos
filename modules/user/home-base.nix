@@ -33,7 +33,6 @@
     kotlin-language-server
     gopls
     lua-language-server
-    beancount-language-server
     marksman
     kdlfmt
     bash-language-server

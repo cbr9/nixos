@@ -37,6 +37,7 @@
   ];
 
   home-manager.users.cabero.imports = [
+    ../../profiles/personal/hm.nix
     ../../modules/user/home-gui.nix
     ../../modules/hex/hm.nix
     {
@@ -63,9 +64,6 @@
     };
 
     programs.openchamber.enable = true;
-
-    programs.git.settings.user.signingkey =
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOe0bugU6xBMHw8bIMlvEr9TnZ3S185UkTzRJUcmcW6v";
   };
 
   programs.kdeconnect.enable = true;

@@ -7,7 +7,5 @@
     devenv
     jupyter
     kalker
-    beancount
-    beanquery
   ];
 }

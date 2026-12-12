@@ -1,5 +1,6 @@
 {
   pkgs,
+  config,
   ...
 }:
 {
@@ -49,8 +50,9 @@
       # };
 
       user = {
-        name = "cbr9";
-        email = "cabero96@gmail.com";
+        name = config.my.user.fullName;
+        email = config.my.user.email;
+        signingkey = config.my.user.signingKey;
         merge.tool = "meld";
       };
     };

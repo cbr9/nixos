@@ -16,13 +16,13 @@
   imports = import ../../modules/common-system-modules.nix ++ [
     ../../modules/1password
     ../../modules/homebrew
-    ../../modules/work
+    ../../profiles/work/darwin.nix
   ];
 
   home-manager.users.cabero.imports = [
+    ../../profiles/work/desktop-hm.nix
     ../../modules/user/home-gui.nix
     ../../modules/hex/hm.nix
-    ../../modules/work/privacy-proxy.nix
   ];
 
   home-manager.users.cabero.programs.openchamber.enable = true;
