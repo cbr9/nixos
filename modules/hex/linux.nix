@@ -9,11 +9,11 @@ let
     {
       "x86_64-linux" = {
         file = "linux-x64";
-        sha256 = "e0bd0e0806a1d644ac412c62795f12af441688d219904131957c23d5996ad41b";
+        sha256 = "95f8b500691be908c9e501f2ba20cc875debd729abd9f74bab2aa457cb2cc7e5";
       };
       "aarch64-linux" = {
         file = "linux-arm64";
-        sha256 = "b45da3ffec8e9e303627efec02133bc1a3da5f83a00dd6176f19a16f78a97fb2";
+        sha256 = "60733e20d879cfe44ada96ee476768c6061d27dc683183b7efb361104a32c792";
       };
     }
     .${system};
@@ -41,7 +41,7 @@ let
   '';
   icon = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/anomalyco/hex/v${version}/packaging/linux/icons/hicolor/512x512/apps/anomaly.hex.png";
-    sha256 = "1a5a2cihq52v92isn5k67054lf8q7qibqlqk80xk9md4fhj8zcdv";
+    sha256 = "sha256-u7GPJHSk1TQ7QBNTvCI+GDlKCjhmFqujSFsUDCMTqqg=";
   };
 in
 pkgs.stdenv.mkDerivation {
