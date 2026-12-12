@@ -10,6 +10,7 @@
   ../nix-index/hm.nix
   ../pueue/hm.nix
   ../jujutsu/hm.nix
+  ../sops-env/hm.nix
   ../ssh/hm.nix
   ../starship/hm.nix
   ../television/hm.nix

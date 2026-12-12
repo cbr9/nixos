@@ -130,13 +130,7 @@ in
     sopsFile = ../../secrets/personal.yaml;
   };
 
-  home.sessionVariablesExtra = ''
-    export CONTEXT7_API_KEY="$(cat ${config.sops.secrets."context7/api-key".path})"
-  '';
-
-  programs.nushell.extraEnv = ''
-    $env.CONTEXT7_API_KEY = (open ${config.sops.secrets."context7/api-key".path} | str trim)
-  '';
+  my.sopsEnv.CONTEXT7_API_KEY = "context7/api-key";
 
   home.packages = [
     (pkgs.writeShellApplication {
