@@ -5,7 +5,18 @@
   ...
 }:
 {
-  flakePath = "/data/cabero/Code/nixos";
+  my = {
+    host.flakePath = "/data/cabero/Code/nixos";
+    profiles = {
+      personal.enable = true;
+      desktop.enable = true;
+    };
+    wifi = {
+      ssid = "Mandalore";
+      password = "wifi/password";
+      ipv6Token = "::100";
+    };
+  };
 
   imports = import ../../modules/common-system-modules.nix ++ [
     ./base
@@ -24,12 +35,6 @@
     ../../modules/paperless-ngx
     ../../modules/fava
   ];
-
-  wifi = {
-    ssid = "Mandalore";
-    password = "wifi/password";
-    ipv6Token = "::100";
-  };
 
   home-manager.users.cabero.imports = [
     ../../modules/user/home-gui.nix

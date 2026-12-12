@@ -9,6 +9,8 @@ let
   flake = "(builtins.getFlake \"${flakePath}\")";
 in
 {
+  my.profiles.work.enable = true;
+
   sops = {
     defaultSopsFile = ../../secrets/work.yaml;
     age.keyFile = "/home/cabero/.config/sops/age/keys.txt";

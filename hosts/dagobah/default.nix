@@ -6,7 +6,13 @@
 }:
 
 {
-  flakePath = "/Users/cabero/Code/nixos";
+  my = {
+    host.flakePath = "/Users/cabero/Code/nixos";
+    profiles = {
+      work.enable = true;
+      desktop.enable = true;
+    };
+  };
   imports = import ../../modules/common-system-modules.nix ++ [
     ../../modules/1password
     ../../modules/work
@@ -34,8 +40,6 @@
   # Command Line Tools (CLT)
   # You might need to enable this if your macOS system needs them, refer to nix-darwin docs
   # programs.command-line-tools.enable = true;
-
-  networking.hostName = "dagobah"; # Set your hostname
 
   # Set the Nixpkgs channel to use
   nixpkgs.hostPlatform = "aarch64-darwin";

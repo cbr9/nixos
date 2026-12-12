@@ -17,8 +17,15 @@ inputs.nix-darwin.lib.darwinSystem {
     inputs.sops-nix.darwinModules.sops
     inputs.nix-index-database.darwinModules.nix-index
     inputs.nix-homebrew.darwinModules.nix-homebrew
-    ../modules/options.nix
+    ../modules/options/common.nix
     ../modules/home-manager
+    {
+      networking.hostName = hostname;
+      my.host = {
+        name = hostname;
+        configType = "darwinConfigurations";
+      };
+    }
     ../hosts/${hostname}
   ]
   ++ extraModules;

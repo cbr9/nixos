@@ -23,6 +23,14 @@ inputs.home-manager.lib.homeManagerConfiguration {
   modules = [
     inputs.nix-index-database.homeModules.nix-index
     inputs.sops-nix.homeManagerModules.sops
+    ../modules/options/common.nix
+    {
+      my.host = {
+        name = hostname;
+        configType = "homeConfigurations";
+        flakePath = lib.mkDefault "/home/cabero/Code/nixos";
+      };
+    }
     ../hosts/${hostname}
   ]
   ++ import ../modules/home-manager/common-hm-modules.nix

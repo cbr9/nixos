@@ -4,7 +4,7 @@
     ../tailscale
   ];
 
-  sops.secrets.${config.wifi.password} = {
+  sops.secrets.${config.my.wifi.password} = {
     owner = "root";
     group = "root";
     mode = "0400";
@@ -16,12 +16,12 @@
     wifi.powersave = false;
     ensureProfiles = {
       environmentFiles = [
-        config.sops.secrets.${config.wifi.password}.path
+        config.sops.secrets.${config.my.wifi.password}.path
       ];
 
       profiles =
         let
-          wifi = config.wifi;
+          wifi = config.my.wifi;
         in
         {
           ${wifi.ssid} = {
