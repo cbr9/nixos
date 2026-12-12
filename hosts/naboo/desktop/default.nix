@@ -16,7 +16,6 @@
   environment.systemPackages = with pkgs; [
     wl-clipboard
     papers
-    apple-cursor
     xwayland-satellite
   ];
 

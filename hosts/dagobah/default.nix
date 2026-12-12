@@ -14,6 +14,7 @@
   };
   imports = import ../../modules/common-system-modules.nix ++ [
     ../../modules/1password
+    ../../modules/fonts
     ../../modules/homebrew
     ../../profiles/work/darwin.nix
   ];
@@ -80,15 +81,6 @@
       DragLock = true;
     };
   };
-
-  # Fonts
-  fonts.packages =
-    with pkgs;
-    [
-      nerd-fonts.jetbrains-mono
-      nerd-fonts.fira-code
-    ]
-    ++ (builtins.filter lib.attrsets.isDerivation (builtins.attrValues pkgs.nerd-fonts));
 
   environment.systemPath = [
     "/opt/homebrew/bin"

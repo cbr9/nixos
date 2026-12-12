@@ -1,3 +1,5 @@
 .direnv/
 result
 .env
+__pycache__/
+*.pyc

@@ -22,13 +22,13 @@
 
   imports = import ../../modules/common-system-modules.nix ++ [
     ./base
-    ./fonts
     ./gaming
     ./desktop
     ./hardware
     ./hardware-configuration.nix
     ./printing.nix
     ./xdg.nix
+    ../../modules/fonts
     ../../modules/servarr
     ../../modules/1password
     ../../modules/syncthing
