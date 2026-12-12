@@ -14,4 +14,5 @@
   # This is a persistent installation, usable on USB as well as an SD card.
   # Credentials are provisioned outside the image build.
   sdImage.compressImage = false;
+  boot.zfs.forceImportRoot = false;
 }
