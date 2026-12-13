@@ -74,7 +74,9 @@ class FanControlTests(unittest.TestCase):
                 self.module.get_temp()
 
     def test_hysteresis_and_exact_thresholds(self):
-        request, _ = self.run_samples([49, 45, 46, 49, 50, 46, 45])
+        request, _ = self.run_samples(
+            [54, 48, 49, 54, 55, 55, 55, 55, 55, 49, 48]
+        )
         self.assertEqual(
             request.set_value.call_args_list,
             [
@@ -84,23 +86,30 @@ class FanControlTests(unittest.TestCase):
             ],
         )
 
+    def test_on_debounce_ignores_brief_spikes(self):
+        # 4 hot samples, a drop below T_ON, then 4 more hot samples must not turn ON.
+        request, _ = self.run_samples(
+            [55, 56, 55, 57, 54.9, 55, 56, 55, 55], initial=Value.INACTIVE
+        )
+        request.set_value.assert_not_called()
+
     def test_inactive_enum_is_not_treated_as_on(self):
-        request, _ = self.run_samples([50], initial=Value.INACTIVE)
+        request, _ = self.run_samples([55] * 5, initial=Value.INACTIVE)
         request.set_value.assert_called_once_with(14, Value.ACTIVE)
 
     def test_off_fan_stays_off_below_on_threshold(self):
-        for temp in (44, 45, 47, 49.999):
+        for temp in (47, 48, 51, 54.999):
             with self.subTest(temp=temp):
-                request, _ = self.run_samples([temp], initial=Value.INACTIVE)
+                request, _ = self.run_samples([temp] * 5, initial=Value.INACTIVE)
                 request.set_value.assert_not_called()
 
     def test_off_fan_turns_on_above_on_threshold(self):
-        request, _ = self.run_samples([51], initial=Value.INACTIVE)
+        request, _ = self.run_samples([56] * 5, initial=Value.INACTIVE)
         request.set_value.assert_called_once_with(14, Value.ACTIVE)
 
-    def test_failure_turns_fan_on_and_logs_once_until_recovery(self):
+    def test_failure_turns_fan_on_immediately_and_logs_once_until_recovery(self):
         request, log = self.run_samples(
-            [45, OSError("missing"), ValueError("invalid"), 47, OSError("again")]
+            [48, OSError("missing"), ValueError("invalid"), 50, OSError("again")]
         )
         self.assertEqual(
             request.set_value.call_args_list,
@@ -119,7 +128,10 @@ class FanControlTests(unittest.TestCase):
         request = MagicMock()
         request.get_value.return_value = Value.INACTIVE
         request.set_value.side_effect = OSError("GPIO unavailable")
-        with patch.object(self.module, "get_temp", return_value=50):
+        with (
+            patch.object(self.module, "get_temp", return_value=55),
+            patch.object(self.module.time, "sleep"),
+        ):
             with self.assertRaisesRegex(OSError, "GPIO unavailable"):
                 self.module.run(request)
 

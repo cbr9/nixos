@@ -9,9 +9,10 @@ import gpiod
 from gpiod.line import Direction, Value
 
 PIN = 14
-T_ON = 50
-T_OFF = 45
+T_ON = 55
+T_OFF = 48
 INTERVAL = 1
+ON_DEBOUNCE_SAMPLES = 5
 DEFAULT_METRICS_PORT = 9105
 
 
@@ -97,7 +98,11 @@ def get_temp() -> float:
 def run(request, metrics: MetricsState | None = None):
     fan_is_on = request.get_value(PIN) == Value.ACTIVE
     sensor_failed = False
-    print(f"Service started. ON: {T_ON}C, OFF: {T_OFF}C", flush=True)
+    hot_samples = 0
+    print(
+        f"Service started. ON: {T_ON}C (for {ON_DEBOUNCE_SAMPLES * INTERVAL}s), OFF: {T_OFF}C",
+        flush=True,
+    )
     while True:
         try:
             temp = get_temp()
@@ -105,18 +110,26 @@ def run(request, metrics: MetricsState | None = None):
             if not sensor_failed:
                 print(f"Temperature sensor failed; forcing fan ON: {error}", flush=True)
             sensor_failed = True
+            hot_samples = 0
             should_run = True
             temp = None
         else:
             if sensor_failed:
                 print(f"Temperature sensor recovered: {temp}C", flush=True)
             sensor_failed = False
-            should_run = temp > T_OFF if fan_is_on else temp >= T_ON
+            if fan_is_on:
+                hot_samples = 0
+                should_run = temp > T_OFF
+            else:
+                hot_samples = hot_samples + 1 if temp >= T_ON else 0
+                should_run = hot_samples >= ON_DEBOUNCE_SAMPLES
 
         if should_run != fan_is_on:
             request.set_value(PIN, Value.ACTIVE if should_run else Value.INACTIVE)
             fan_is_on = should_run
-            print(f"Fan turned {'ON' if fan_is_on else 'OFF'}", flush=True)
+            hot_samples = 0
+            detail = f" at {temp:.1f}C" if temp is not None else " (sensor error)"
+            print(f"Fan turned {'ON' if fan_is_on else 'OFF'}{detail}", flush=True)
 
         if metrics is not None:
             metrics.update(
