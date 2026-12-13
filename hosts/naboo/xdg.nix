@@ -10,7 +10,7 @@ let
     documentViewer = "org.gnome.Papers.desktop";
     textEditor = "Helix.desktop";
     fileManager = "yazi.desktop";
-    imageViewer = "loupe.desktop";
+    imageViewer = "org.gnome.Loupe.desktop";
   };
 
   userDirs = [
