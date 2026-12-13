@@ -75,7 +75,7 @@ class FanControlTests(unittest.TestCase):
 
     def test_hysteresis_and_exact_thresholds(self):
         request, _ = self.run_samples(
-            [54, 48, 49, 54, 55, 55, 55, 55, 55, 49, 48]
+            [54, 45, 46, 54, 55, 55, 55, 55, 55, 46, 45]
         )
         self.assertEqual(
             request.set_value.call_args_list,
@@ -98,7 +98,7 @@ class FanControlTests(unittest.TestCase):
         request.set_value.assert_called_once_with(14, Value.ACTIVE)
 
     def test_off_fan_stays_off_below_on_threshold(self):
-        for temp in (47, 48, 51, 54.999):
+        for temp in (44, 45, 51, 54.999):
             with self.subTest(temp=temp):
                 request, _ = self.run_samples([temp] * 5, initial=Value.INACTIVE)
                 request.set_value.assert_not_called()
@@ -109,7 +109,7 @@ class FanControlTests(unittest.TestCase):
 
     def test_failure_turns_fan_on_immediately_and_logs_once_until_recovery(self):
         request, log = self.run_samples(
-            [48, OSError("missing"), ValueError("invalid"), 50, OSError("again")]
+            [45, OSError("missing"), ValueError("invalid"), 50, OSError("again")]
         )
         self.assertEqual(
             request.set_value.call_args_list,

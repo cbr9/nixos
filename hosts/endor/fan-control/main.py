@@ -10,7 +10,7 @@ from gpiod.line import Direction, Value
 
 PIN = 14
 T_ON = 55
-T_OFF = 48
+T_OFF = 45
 INTERVAL = 1
 ON_DEBOUNCE_SAMPLES = 5
 DEFAULT_METRICS_PORT = 9105
