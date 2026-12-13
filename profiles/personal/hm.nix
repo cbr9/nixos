@@ -22,7 +22,7 @@
     beancount
     beanquery
     beancount-language-server
-    stable.zotero
+    zotero
   ];
 
   programs.helix.languages = lib.mkIf config.programs.helix.enable {

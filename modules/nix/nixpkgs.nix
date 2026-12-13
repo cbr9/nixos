@@ -15,7 +15,13 @@ in
 {
   nixpkgs = {
     hostPlatform = lib.mkDefault system;
-    config.allowUnfree = true;
+    config = {
+      allowUnfree = true;
+      # Required by Zotero 10 until upstream moves off Firefox ESR 140.
+      permittedInsecurePackages = [
+        "firefox-esr-140-bin-unwrapped-140.17.0esr"
+      ];
+    };
     overlays = import ../../nix/overlays.nix { inherit inputs system; };
   };
 }
