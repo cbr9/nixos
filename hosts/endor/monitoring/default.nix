@@ -21,7 +21,8 @@ in
     scrapeConfigs = [
       {
         job_name = "fan-control";
-        scrape_interval = "5s";
+        scrape_interval = "1s";
+        scrape_timeout = "1s";
         static_configs = [
           {
             targets = [ "127.0.0.1:${toString fanMetricsPort}" ];
