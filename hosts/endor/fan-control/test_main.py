@@ -133,11 +133,14 @@ class FanControlTests(unittest.TestCase):
         )
         with (
             patch.object(self.gpiod, "request_lines", return_value=context) as acquire,
+            patch.object(self.module, "start_metrics_server") as start_server,
             patch.object(self.module, "run", side_effect=KeyboardInterrupt),
             patch.object(self.module.signal, "signal"),
         ):
             with self.assertRaises(KeyboardInterrupt):
                 self.module.main()
+        start_server.assert_called_once()
+        start_server.return_value.shutdown.assert_called_once()
         self.assertEqual(acquire.call_args.args[0], "/dev/gpiochip0")
         self.assertEqual(list(acquire.call_args.kwargs["config"]), [14])
         self.gpiod.LineSettings.assert_called_with(
@@ -149,6 +152,37 @@ class FanControlTests(unittest.TestCase):
     def test_sigterm_raises_system_exit_for_cleanup(self):
         with self.assertRaises(SystemExit):
             self.module.stop(None, None)
+
+    def test_metrics_render_tracks_temp_fan_and_sensor_errors(self):
+        metrics = self.module.MetricsState(fan_is_on=False)
+        metrics.update(temp_celsius=47.25, fan_is_on=False, sensor_failed=False)
+        rendered = metrics.render()
+        self.assertIn("endor_fan_active 0\n", rendered)
+        self.assertIn("endor_cpu_temperature_celsius 47.250\n", rendered)
+        self.assertIn("endor_temp_sensor_error 0\n", rendered)
+
+        metrics.update(temp_celsius=None, fan_is_on=True, sensor_failed=True)
+        failed = metrics.render()
+        self.assertIn("endor_fan_active 1\n", failed)
+        self.assertIn("endor_temp_sensor_error 1\n", failed)
+        self.assertNotIn("endor_cpu_temperature_celsius", failed)
+
+    def test_metrics_http_endpoint_serves_prometheus_text(self):
+        import urllib.request
+
+        metrics = self.module.MetricsState(fan_is_on=True)
+        metrics.update(temp_celsius=51.5, fan_is_on=True, sensor_failed=False)
+        server = self.module.start_metrics_server(metrics, port=0)
+        try:
+            port = server.server_address[1]
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics") as resp:
+                self.assertEqual(resp.status, 200)
+                body = resp.read().decode("utf-8")
+            self.assertIn("endor_cpu_temperature_celsius 51.500\n", body)
+            self.assertIn("endor_fan_active 1\n", body)
+        finally:
+            server.shutdown()
+            server.server_close()
 
 
 if __name__ == "__main__":
