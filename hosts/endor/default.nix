@@ -9,6 +9,7 @@ in
 {
   imports = [
     ./hardware-configuration.nix
+    ./monitoring
     ../../modules/tailscale
   ];
 

@@ -96,7 +96,12 @@ Useful commands on Endor:
 journalctl -b -u NetworkManager -u NetworkManager-ensure-profiles
 journalctl -b -u tailscaled
 journalctl -b -u fan-control
+journalctl -b -u prometheus -u grafana
 ```
+
+## Thermal & Fan Monitoring
+
+`fan-control` exposes Prometheus metrics on `127.0.0.1:9105/metrics`, scraped every 5s by a local Prometheus instance (30d / 256MB retention) and visualized in Grafana at `http://endor:3000` (reachable over Tailscale, anonymous read-only viewer enabled).
 
 Journals are size-limited for the small USB drive. Future deploy-rs updates use
 root SSH authentication. Retain the provisioned Wi-Fi file across updates.
