@@ -21,22 +21,45 @@ in
       # Provision this root-only file on the USB root filesystem after flashing.
       # Never put its contents into the repository or a Nix expression.
       environmentFiles = [ "/var/lib/endor/wifi.env" ];
-      profiles.Mandalore = {
-        connection = {
-          id = "Mandalore";
-          type = "wifi";
-          autoconnect = true;
+      profiles = {
+        "Mandalore-2.4" = {
+          connection = {
+            id = "Mandalore-2.4";
+            type = "wifi";
+            autoconnect = true;
+            autoconnect-priority = 10;
+            autoconnect-retries = 0;
+          };
+          wifi = {
+            ssid = "Mandalore-2.4";
+            mode = "infrastructure";
+          };
+          wifi-security = {
+            key-mgmt = "wpa-psk";
+            psk = "$password";
+          };
+          ipv4.method = "auto";
+          ipv6.method = "auto";
         };
-        wifi = {
-          ssid = "Mandalore";
-          mode = "infrastructure";
+        Mandalore = {
+          connection = {
+            id = "Mandalore";
+            type = "wifi";
+            autoconnect = true;
+            autoconnect-priority = 5;
+            autoconnect-retries = 0;
+          };
+          wifi = {
+            ssid = "Mandalore";
+            mode = "infrastructure";
+          };
+          wifi-security = {
+            key-mgmt = "wpa-psk";
+            psk = "$password";
+          };
+          ipv4.method = "auto";
+          ipv6.method = "auto";
         };
-        wifi-security = {
-          key-mgmt = "wpa-psk";
-          psk = "$password";
-        };
-        ipv4.method = "auto";
-        ipv6.method = "auto";
       };
     };
   };

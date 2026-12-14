@@ -20,6 +20,13 @@
   # stock ARM64 kernel from thrashing udev, logind, and journald.
   boot.blacklistedKernelModules = [ "vc4" ];
 
+  # Use DE regulatory domain for proper 5 GHz channel handling and disable
+  # Broadcom firmware roaming (known to wedge brcmfmac on Pi 4).
+  boot.extraModprobeConfig = ''
+    options cfg80211 ieee80211_regdom=DE
+    options brcmfmac roamoff=1
+  '';
+
   fileSystems."/" = {
     device = "/dev/disk/by-label/NIXOS_SD";
     fsType = "ext4";
