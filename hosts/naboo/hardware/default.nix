@@ -8,6 +8,7 @@
     ./bluetooth.nix
   ];
 
+  users.groups.plugdev = { };
   users.users.${config.my.user.name}.extraGroups = [ "plugdev" ];
 
   hardware = {

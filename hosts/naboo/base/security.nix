@@ -30,9 +30,11 @@
     security.auditd.enable = true;
     security.audit = {
       enable = true;
-      # Log all commands executed as root
+      # Log root commands initiated by interactive users (exclude background daemons)
+      # and raise the backlog buffer to avoid boot-time kauditd queue overflows.
       rules = [
-        "-a exit,always -F arch=b64 -S execve -F euid=0"
+        "-b 8192"
+        "-a exit,always -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=4294967295"
       ];
     };
 

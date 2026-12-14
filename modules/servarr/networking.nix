@@ -52,17 +52,33 @@ in
   # reach Tailscale clients instead of going out the default gateway.
   systemd.services.media-tailscale-route = {
     description = "Add Tailscale CGNAT route for media container replies";
-    after = [ "sys-subsystem-net-devices-tailscale0.device" ];
+    after = [
+      "tailscaled.service"
+      "sys-subsystem-net-devices-tailscale0.device"
+    ];
     bindsTo = [ "sys-subsystem-net-devices-tailscale0.device" ];
     wantedBy = [
       "multi-user.target"
       "post-resume.target"
     ];
-    path = [ pkgs.iproute2 ];
+    path = [
+      pkgs.iproute2
+      pkgs.coreutils
+    ];
     serviceConfig = {
       Type = "oneshot";
-      ExecStart = "${pkgs.iproute2}/bin/ip route replace 100.64.0.0/10 dev tailscale0";
+      RemainAfterExit = true;
     };
+    # tailscale0 appears as a udev device before tailscaled brings the link UP.
+    script = ''
+      for _ in $(seq 1 30); do
+        if ip route replace 100.64.0.0/10 dev tailscale0 2>/dev/null; then
+          exit 0
+        fi
+        sleep 1
+      done
+      exec ip route replace 100.64.0.0/10 dev tailscale0
+    '';
   };
 
   networking.nftables = {
