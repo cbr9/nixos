@@ -86,6 +86,12 @@
       setSocketVariable = true;
     };
   };
+  # servarr sets networking.firewall.filterForward = true (default-drop forward),
+  # which otherwise blocks rootful Docker containers (e.g. WolfSteam) from reaching the internet.
+  networking.firewall.extraForwardRules = ''
+    iifname "docker0" accept
+    oifname "docker0" ct state established,related accept
+  '';
   services.ddccontrol.enable = true;
 
   networking.interfaces.enp42s0.wakeOnLan.enable = true;
