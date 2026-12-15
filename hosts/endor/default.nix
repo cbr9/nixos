@@ -22,16 +22,16 @@ in
       # Never put its contents into the repository or a Nix expression.
       environmentFiles = [ "/var/lib/endor/wifi.env" ];
       profiles = {
-        "Mandalore-2.4" = {
+        "iot" = {
           connection = {
-            id = "Mandalore-2.4";
+            id = "iot";
             type = "wifi";
             autoconnect = true;
             autoconnect-priority = 10;
             autoconnect-retries = 0;
           };
           wifi = {
-            ssid = "Mandalore-2.4";
+            ssid = "iot";
             mode = "infrastructure";
           };
           wifi-security = {
