@@ -14,6 +14,7 @@
   # (own virtual Wayland display, virtual audio, and seat9 virtual input).
   systemd.tmpfiles.rules = [
     "d /etc/wolf 0755 root root -"
+    "d /tmp/sockets 0755 root root -"
   ];
 
   # Official 85-wolf.rules: allow Wolf virtual input devices and park them on
@@ -37,6 +38,7 @@
       };
       volumes = [
         "/etc/wolf:/etc/wolf:rw"
+        "/tmp/sockets:/tmp/sockets:rw"
         "/var/run/docker.sock:/var/run/docker.sock:rw"
         "/dev:/dev:rw"
         "/run/udev:/run/udev:rw"
@@ -64,6 +66,8 @@
       48000
       48002
       48010
+      48100
+      48200
     ];
   };
 
