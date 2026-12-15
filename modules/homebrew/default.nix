@@ -43,6 +43,7 @@
       "alt-tab"
       "betterdisplay"
       "jetbrains-toolbox"
+      "moonlight"
     ];
   };
 }
