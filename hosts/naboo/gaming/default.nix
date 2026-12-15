@@ -1,7 +1,37 @@
 {
+  config,
+  lib,
   pkgs,
   ...
 }:
+let
+  userName = config.my.user.name;
+  steamAppsMount = "/home/${userName}/.local/share/Steam/steamapps:/home/retro/nvme-steam/steamapps:rw";
+
+  # Idempotently inject the host NVMe steamapps bind mount into Wolf's mutable
+  # config.toml (which also stores paired Moonlight client certs).
+  ensureWolfSteamMount = pkgs.writeScript "ensure-wolf-steam-mount" ''
+    #!${pkgs.python3}/bin/python3
+    from pathlib import Path
+    import re
+
+    cfg_path = Path("/etc/wolf/cfg/config.toml")
+    if not cfg_path.exists():
+        raise SystemExit(0)
+
+    mount = ${builtins.toJSON steamAppsMount}
+    text = cfg_path.read_text(encoding="utf-8")
+    if mount in text:
+        raise SystemExit(0)
+
+    pattern = re.compile(
+        r"(image = 'ghcr\.io/games-on-whales/steam:fedora'\n\s*mounts = )\[\](\n\s*name = 'WolfSteam')"
+    )
+    updated, count = pattern.subn(rf"\1[ '{mount}' ]\2", text, count=1)
+    if count:
+        cfg_path.write_text(updated, encoding="utf-8")
+  '';
+in
 {
   programs.steam.enable = true;
 
@@ -15,6 +45,9 @@
   systemd.tmpfiles.rules = [
     "d /etc/wolf 0755 root root -"
     "d /tmp/sockets 0755 root root -"
+    # Pre-create parent dir owned by UID 1000 so Docker doesn't create it as root
+    # and Steam can write libraryfolder.vdf inside /home/retro/nvme-steam.
+    "d /etc/wolf/profile-data/user/WolfSteam/nvme-steam 0755 ${userName} users -"
   ];
 
   # Official 85-wolf.rules: allow Wolf virtual input devices and park them on
@@ -57,6 +90,10 @@
       ];
     };
   };
+
+  systemd.services.docker-wolf.preStart = lib.mkAfter ''
+    ${ensureWolfSteamMount}
+  '';
 
   # Moonlight / GameStream ports for Wolf (mDNS UDP 5353 is opened by Avahi).
   networking.firewall = {
