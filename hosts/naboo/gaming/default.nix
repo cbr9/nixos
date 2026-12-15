@@ -9,27 +9,65 @@ let
   steamAppsMount = "/home/${userName}/.local/share/Steam/steamapps:/home/retro/nvme-steam/steamapps:rw";
 
   # Idempotently inject the host NVMe steamapps bind mount into Wolf's mutable
-  # config.toml (which also stores paired Moonlight client certs).
+  # config.toml and register /home/retro/nvme-steam in WolfSteam's libraryfolders.vdf.
   ensureWolfSteamMount = pkgs.writeScript "ensure-wolf-steam-mount" ''
     #!${pkgs.python3}/bin/python3
+    import os
     from pathlib import Path
+    import pwd
     import re
 
     cfg_path = Path("/etc/wolf/cfg/config.toml")
-    if not cfg_path.exists():
-        raise SystemExit(0)
-
     mount = ${builtins.toJSON steamAppsMount}
-    text = cfg_path.read_text(encoding="utf-8")
-    if mount in text:
-        raise SystemExit(0)
+    if cfg_path.exists():
+        text = cfg_path.read_text(encoding="utf-8")
+        if mount not in text:
+            pattern = re.compile(
+                r"(image = 'ghcr\.io/games-on-whales/steam:fedora'\n\s*mounts = )\[\](\n\s*name = 'WolfSteam')"
+            )
+            updated, count = pattern.subn(rf"\1[ '{mount}' ]\2", text, count=1)
+            if count:
+                cfg_path.write_text(updated, encoding="utf-8")
 
-    pattern = re.compile(
-        r"(image = 'ghcr\.io/games-on-whales/steam:fedora'\n\s*mounts = )\[\](\n\s*name = 'WolfSteam')"
+    pw = pwd.getpwnam(${builtins.toJSON userName})
+    wolf_steam = Path("/etc/wolf/profile-data/user/WolfSteam")
+    nvme_dir = wolf_steam / "nvme-steam"
+    folder_vdf = nvme_dir / "libraryfolder.vdf"
+    if nvme_dir.is_dir() and not folder_vdf.exists():
+        folder_vdf.write_text(
+            '"libraryfolder"\n{\n\t"contentid"\t\t"3786650866149046404"\n\t"label"\t\t"NVMe"\n}\n',
+            encoding="utf-8",
+        )
+        os.chown(folder_vdf, pw.pw_uid, pw.pw_gid)
+
+    nvme_entry = (
+        '\t"1"\n'
+        '\t{\n'
+        '\t\t"path"\t\t"/home/retro/nvme-steam"\n'
+        '\t\t"label"\t\t"NVMe"\n'
+        '\t\t"contentid"\t\t"3786650866149046404"\n'
+        '\t\t"totalsize"\t\t"0"\n'
+        '\t\t"update_clean_bytes_tally"\t\t"0"\n'
+        '\t\t"time_last_update_verified"\t\t"0"\n'
+        '\t\t"apps"\n'
+        '\t\t{\n'
+        '\t\t}\n'
+        '\t}\n'
     )
-    updated, count = pattern.subn(rf"\1[ '{mount}' ]\2", text, count=1)
-    if count:
-        cfg_path.write_text(updated, encoding="utf-8")
+    for rel in (
+        ".local/share/Steam/steamapps/libraryfolders.vdf",
+        ".local/share/Steam/config/libraryfolders.vdf",
+    ):
+        vdf_path = wolf_steam / rel
+        if not vdf_path.exists():
+            continue
+        content = vdf_path.read_text(encoding="utf-8")
+        if "/home/retro/nvme-steam" in content:
+            continue
+        idx = content.rfind("}")
+        if idx != -1:
+            vdf_path.write_text(content[:idx] + nvme_entry + content[idx:], encoding="utf-8")
+            os.chown(vdf_path, pw.pw_uid, pw.pw_gid)
   '';
 in
 {
