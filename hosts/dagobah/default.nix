@@ -80,6 +80,23 @@
       Dragging = true;
       DragLock = true;
     };
+    CustomUserPreferences = {
+      "com.apple.NetworkBrowser".DisableAirDrop = true;
+    };
+  };
+
+  # Keep awdl0 (AirDrop/Handoff Wi-Fi off-channel scanning) down to prevent
+  # periodic Wi-Fi latency/jitter spikes during Moonlight game streaming.
+  launchd.daemons.disable-awdl = {
+    serviceConfig = {
+      ProgramArguments = [
+        "/sbin/ifconfig"
+        "awdl0"
+        "down"
+      ];
+      RunAtLoad = true;
+      StartInterval = 5;
+    };
   };
 
   environment.systemPath = [
