@@ -72,7 +72,7 @@ wake-naboo
 ```
 
 Use Endor's Tailscale IP if MagicDNS is unavailable. The command sends UDP port 9
-to `192.168.178.255` for MAC `2c:f0:5d:74:c9:5f`; update the address if the home
+to `192.168.0.255` for MAC `2c:f0:5d:74:c9:5f`; update the address if the home
 subnet changes. It does not need sudo. Output reports a wake-packet attempt,
 **not proof that naboo started**. Check naboo's actual reachability afterward.
 

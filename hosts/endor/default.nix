@@ -89,7 +89,7 @@ in
 
   environment.systemPackages = [
     (pkgs.writeShellScriptBin "wake-naboo" ''
-      exec ${pkgs.wakeonlan}/bin/wakeonlan -i 192.168.178.255 -p 9 2c:f0:5d:74:c9:5f
+      exec ${pkgs.wakeonlan}/bin/wakeonlan -i 192.168.0.255 -p 9 2c:f0:5d:74:c9:5f
     '')
   ];
 
