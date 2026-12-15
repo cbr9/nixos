@@ -103,9 +103,11 @@ in
     capSysAdmin = true;
     openFirewall = true;
     settings = {
-      capture = "kms";
-      # DP-1 is the first DRM connector on card1 (index 0), whether HDMI-A-1 is on or off.
-      output_name = 0;
+      # Use Wayland wlr-screencopy + VA-API instead of KMS + Vulkan Video to
+      # avoid AMD RX 7600 (RADV) display flickering on active monitors.
+      capture = "wlr";
+      encoder = "vaapi";
+      output_name = "DP-1";
       audio_sink = "sunshine-sink";
       global_prep_cmd = builtins.toJSON [
         {
