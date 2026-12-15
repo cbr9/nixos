@@ -77,12 +77,6 @@ output "HDMI-A-1" {
     position x=0 y=0
 }
 
-// Virtual display for Sunshine game streaming (toggled on/off by Sunshine prep scripts)
-output "DP-1" {
-    off
-    position x=3440 y=0
-}
-
 hotkey-overlay {
     skip-at-startup
 }
