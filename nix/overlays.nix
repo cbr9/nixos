@@ -22,7 +22,4 @@
       });
     }
   )
-
-  # App overlays
-  inputs.helix.overlays.default
 ]
