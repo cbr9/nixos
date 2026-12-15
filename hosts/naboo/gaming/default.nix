@@ -106,9 +106,6 @@ in
       environment = {
         XDG_RUNTIME_DIR = "/tmp/sockets";
         HOST_APPS_STATE_FOLDER = "/etc/wolf";
-        # Work around AMD RDNA3 DMABuf modifier (AR24:0x0200000018601b04)
-        # caps negotiation failure in Wolf's GStreamer VA-API zero-copy path.
-        WOLF_USE_ZERO_COPY = "FALSE";
         # Avoid repeated Tailscale tun interface MAC lookup warnings.
         WOLF_INTERNAL_MAC = "2c:f0:5d:74:c9:5f";
       };
