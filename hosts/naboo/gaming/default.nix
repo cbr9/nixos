@@ -8,26 +8,153 @@ let
   userName = config.my.user.name;
   steamAppsMount = "/home/${userName}/.local/share/Steam/steamapps:/home/retro/nvme-steam/steamapps:rw";
 
-  # Idempotently inject the host NVMe steamapps bind mount into Wolf's mutable
-  # config.toml and register /home/retro/nvme-steam in WolfSteam's libraryfolders.vdf.
+  # Idempotently inject the host NVMe steamapps bind mount and private IPC/shm
+  # settings into Wolf's mutable config.toml, and register /home/retro/nvme-steam
+  # in WolfSteam's libraryfolders.vdf.
   ensureWolfSteamMount = pkgs.writeScript "ensure-wolf-steam-mount" ''
     #!${pkgs.python3}/bin/python3
+    import json
     import os
     from pathlib import Path
     import pwd
     import re
+    import tomllib
+
+    SHM_SIZE_BYTES = 2 * 1024 * 1024 * 1024  # 2 GiB
+    TRIPLE_SQ = "'" * 3
+    TRIPLE_DQ = '"' * 3
+
+    def scan_multiline_delim(line: str, in_delim: str | None) -> str | None:
+        i = 0
+        n = len(line)
+        while i < n:
+            if in_delim is None:
+                if line[i] == "#":
+                    break
+                if line[i : i + 3] in (TRIPLE_SQ, TRIPLE_DQ):
+                    in_delim = line[i : i + 3]
+                    i += 3
+                    continue
+                if line[i] in ("'", '"'):
+                    q = line[i]
+                    i += 1
+                    while i < n:
+                        if q == '"' and line[i] == "\\":
+                            i += 2
+                            continue
+                        if line[i] == q:
+                            i += 1
+                            break
+                        i += 1
+                    continue
+                i += 1
+            else:
+                if in_delim == TRIPLE_DQ and line[i] == "\\":
+                    i += 2
+                    continue
+                if line[i : i + 3] == in_delim:
+                    in_delim = None
+                    i += 3
+                    continue
+                i += 1
+        return in_delim
+
+    def split_toml_sections(text: str) -> list[tuple[str, list[str]]]:
+        sections: list[tuple[str, list[str]]] = [("", [])]
+        in_delim: str | None = None
+        for line in text.splitlines(keepends=True):
+            if in_delim is None and re.match(r"^\s*\[", line):
+                sections.append((line, []))
+            else:
+                sections[-1][1].append(line)
+            in_delim = scan_multiline_delim(line, in_delim)
+        return sections
+
+    def replace_or_append_assignment(
+        lines: list[str], key: str, replacement: str
+    ) -> list[str]:
+        key_re = re.compile(rf"^(\s*){re.escape(key)}\s*=")
+        in_delim: str | None = None
+        for idx, line in enumerate(lines):
+            if in_delim is None:
+                m = key_re.match(line)
+                if m:
+                    indent = m.group(1)
+                    end = idx
+                    delim = scan_multiline_delim(line, None)
+                    while delim is not None and end + 1 < len(lines):
+                        end += 1
+                        delim = scan_multiline_delim(lines[end], delim)
+                    indented = "".join(
+                        (indent + l if l.strip() else l)
+                        for l in replacement.splitlines(keepends=True)
+                    )
+                    return lines[:idx] + [indented] + lines[end + 1 :]
+            in_delim = scan_multiline_delim(line, in_delim)
+        indent = ""
+        for line in lines:
+            if line.strip() and not line.lstrip().startswith("#"):
+                indent = line[: len(line) - len(line.lstrip())]
+                break
+        indented = "".join(
+            (indent + l if l.strip() else l)
+            for l in replacement.splitlines(keepends=True)
+        )
+        return lines + [indented]
+
+    def patch_wolf_steam_ipc(text: str) -> str:
+        sections = split_toml_sections(text)
+        changed = False
+        out: list[str] = []
+        for header, body in sections:
+            stripped_header = header.strip()
+            if stripped_header in ("[profiles.apps.runner]", "[apps.runner]"):
+                try:
+                    data = tomllib.loads("".join(body))
+                except tomllib.TOMLDecodeError:
+                    data = {}
+                if data.get("name") == "WolfSteam":
+                    raw_json = data.get("base_create_json")
+                    obj = json.loads(raw_json) if raw_json else {}
+                    host_cfg = obj.setdefault("HostConfig", {})
+                    if (
+                        host_cfg.get("IpcMode") != "private"
+                        or host_cfg.get("ShmSize", 0) < SHM_SIZE_BYTES
+                    ):
+                        host_cfg["IpcMode"] = "private"
+                        host_cfg["ShmSize"] = max(
+                            int(host_cfg.get("ShmSize", 0)), SHM_SIZE_BYTES
+                        )
+                        rendered = (
+                            f"base_create_json = {TRIPLE_SQ}\n"
+                            + json.dumps(obj, indent=2)
+                            + f"\n{TRIPLE_SQ}\n"
+                        )
+                        body = replace_or_append_assignment(
+                            body, "base_create_json", rendered
+                        )
+                        changed = True
+            out.append(header)
+            out.extend(body)
+        if not changed:
+            return text
+        updated = "".join(out)
+        tomllib.loads(updated)
+        return updated
 
     cfg_path = Path("/etc/wolf/cfg/config.toml")
     mount = ${builtins.toJSON steamAppsMount}
     if cfg_path.exists():
         text = cfg_path.read_text(encoding="utf-8")
-        if mount not in text:
+        updated = text
+        if mount not in updated:
             pattern = re.compile(
                 r"(image = 'ghcr\.io/games-on-whales/steam:fedora'\n\s*mounts = )\[\](\n\s*name = 'WolfSteam')"
             )
-            updated, count = pattern.subn(rf"\1[ '{mount}' ]\2", text, count=1)
-            if count:
-                cfg_path.write_text(updated, encoding="utf-8")
+            updated, _ = pattern.subn(rf"\1[ '{mount}' ]\2", updated, count=1)
+        updated = patch_wolf_steam_ipc(updated)
+        if updated != text:
+            cfg_path.write_text(updated, encoding="utf-8")
 
     pw = pwd.getpwnam(${builtins.toJSON userName})
     wolf_steam = Path("/etc/wolf/profile-data/user/WolfSteam")
