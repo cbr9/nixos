@@ -6,12 +6,12 @@
 }:
 let
   userName = config.my.user.name;
-  steamAppsMount = "/home/${userName}/.local/share/Steam/steamapps:/home/retro/nvme-steam/steamapps:rw";
+  legacySteamAppsMount = "/home/${userName}/.local/share/Steam/steamapps:/home/retro/nvme-steam/steamapps:rw";
 
-  # Idempotently inject the host NVMe steamapps bind mount and private IPC/shm
-  # settings into Wolf's mutable config.toml, and register /home/retro/nvme-steam
-  # in WolfSteam's libraryfolders.vdf.
-  ensureWolfSteamMount = pkgs.writeScript "ensure-wolf-steam-mount" ''
+  # Idempotently enforce WolfSteam isolation in Wolf's mutable config.toml:
+  # - Private IPC namespace with 2 GiB /dev/shm (avoid /dev/shm UID 1000 Steam IPC collision).
+  # - Remove any previously injected host steamapps bind mount and libraryfolders.vdf entry.
+  ensureWolfSteamIsolation = pkgs.writeScript "ensure-wolf-steam-isolation" ''
     #!${pkgs.python3}/bin/python3
     import json
     import os
@@ -23,8 +23,12 @@ let
     SHM_SIZE_BYTES = 2 * 1024 * 1024 * 1024  # 2 GiB
     TRIPLE_SQ = "'" * 3
     TRIPLE_DQ = '"' * 3
+    LEGACY_MOUNT = ${builtins.toJSON legacySteamAppsMount}
+    LEGACY_CONTAINER_PATH = "/home/retro/nvme-steam"
 
-    def scan_multiline_delim(line: str, in_delim: str | None) -> str | None:
+    def scan_toml_line(
+        line: str, in_delim: str | None, bracket_depth: int = 0
+    ) -> tuple[str | None, int]:
         i = 0
         n = len(line)
         while i < n:
@@ -47,6 +51,10 @@ let
                             break
                         i += 1
                     continue
+                if line[i] == "[":
+                    bracket_depth += 1
+                elif line[i] == "]":
+                    bracket_depth = max(0, bracket_depth - 1)
                 i += 1
             else:
                 if in_delim == TRIPLE_DQ and line[i] == "\\":
@@ -57,7 +65,7 @@ let
                     i += 3
                     continue
                 i += 1
-        return in_delim
+        return in_delim, bracket_depth
 
     def split_toml_sections(text: str) -> list[tuple[str, list[str]]]:
         sections: list[tuple[str, list[str]]] = [("", [])]
@@ -67,7 +75,7 @@ let
                 sections.append((line, []))
             else:
                 sections[-1][1].append(line)
-            in_delim = scan_multiline_delim(line, in_delim)
+            in_delim, _ = scan_toml_line(line, in_delim)
         return sections
 
     def replace_or_append_assignment(
@@ -81,16 +89,17 @@ let
                 if m:
                     indent = m.group(1)
                     end = idx
-                    delim = scan_multiline_delim(line, None)
-                    while delim is not None and end + 1 < len(lines):
+                    rhs = line[m.end() :]
+                    delim, bdepth = scan_toml_line(rhs, None, 0)
+                    while (delim is not None or bdepth > 0) and end + 1 < len(lines):
                         end += 1
-                        delim = scan_multiline_delim(lines[end], delim)
+                        delim, bdepth = scan_toml_line(lines[end], delim, bdepth)
                     indented = "".join(
                         (indent + l if l.strip() else l)
                         for l in replacement.splitlines(keepends=True)
                     )
                     return lines[:idx] + [indented] + lines[end + 1 :]
-            in_delim = scan_multiline_delim(line, in_delim)
+            in_delim, _ = scan_toml_line(line, in_delim)
         indent = ""
         for line in lines:
             if line.strip() and not line.lstrip().startswith("#"):
@@ -102,7 +111,18 @@ let
         )
         return lines + [indented]
 
-    def patch_wolf_steam_ipc(text: str) -> str:
+    def format_toml_string_list(items: list[str]) -> str:
+        if not items:
+            return "[]"
+        return "[ " + ", ".join(json.dumps(item) for item in items) + " ]"
+
+    def is_legacy_steamapps_mount(entry: str) -> bool:
+        return (
+            entry == LEGACY_MOUNT
+            or f":{LEGACY_CONTAINER_PATH}/steamapps" in entry
+        )
+
+    def patch_wolf_steam_config(text: str) -> str:
         sections = split_toml_sections(text)
         changed = False
         out: list[str] = []
@@ -134,6 +154,19 @@ let
                             body, "base_create_json", rendered
                         )
                         changed = True
+
+                    mounts = data.get("mounts", [])
+                    if isinstance(mounts, list):
+                        filtered = [
+                            m for m in mounts if not is_legacy_steamapps_mount(str(m))
+                        ]
+                        if len(filtered) != len(mounts):
+                            body = replace_or_append_assignment(
+                                body,
+                                "mounts",
+                                f"mounts = {format_toml_string_list(filtered)}\n",
+                            )
+                            changed = True
             out.append(header)
             out.extend(body)
         if not changed:
@@ -142,45 +175,53 @@ let
         tomllib.loads(updated)
         return updated
 
+    def remove_vdf_library_entry(content: str, target_path: str) -> str:
+        if target_path not in content:
+            return content
+        # Remove brace-balanced child entry blocks inside "libraryfolders" { ... }
+        # whose body references target_path.
+        outer_open = content.find("{")
+        if outer_open == -1:
+            return content
+        out = [content[: outer_open + 1]]
+        i = outer_open + 1
+        n = len(content)
+        while i < n:
+            m = re.match(r'[ \t\r\n]*"[^"]*"[ \t\r\n]*\{', content[i:])
+            if not m:
+                out.append(content[i:])
+                break
+            block_start = i
+            j = i + m.end()
+            depth = 1
+            in_quote = False
+            while j < n and depth > 0:
+                ch = content[j]
+                if ch == '"' and (j == 0 or content[j - 1] != "\\"):
+                    in_quote = not in_quote
+                elif not in_quote:
+                    if ch == "{":
+                        depth += 1
+                    elif ch == "}":
+                        depth -= 1
+                j += 1
+            if j < n and content[j] == "\n":
+                j += 1
+            block = content[block_start:j]
+            if f'"{target_path}"' not in block:
+                out.append(block)
+            i = j
+        return "".join(out)
+
     cfg_path = Path("/etc/wolf/cfg/config.toml")
-    mount = ${builtins.toJSON steamAppsMount}
     if cfg_path.exists():
         text = cfg_path.read_text(encoding="utf-8")
-        updated = text
-        if mount not in updated:
-            pattern = re.compile(
-                r"(image = 'ghcr\.io/games-on-whales/steam:fedora'\n\s*mounts = )\[\](\n\s*name = 'WolfSteam')"
-            )
-            updated, _ = pattern.subn(rf"\1[ '{mount}' ]\2", updated, count=1)
-        updated = patch_wolf_steam_ipc(updated)
+        updated = patch_wolf_steam_config(text)
         if updated != text:
             cfg_path.write_text(updated, encoding="utf-8")
 
     pw = pwd.getpwnam(${builtins.toJSON userName})
     wolf_steam = Path("/etc/wolf/profile-data/user/WolfSteam")
-    nvme_dir = wolf_steam / "nvme-steam"
-    folder_vdf = nvme_dir / "libraryfolder.vdf"
-    if nvme_dir.is_dir() and not folder_vdf.exists():
-        folder_vdf.write_text(
-            '"libraryfolder"\n{\n\t"contentid"\t\t"3786650866149046404"\n\t"label"\t\t"NVMe"\n}\n',
-            encoding="utf-8",
-        )
-        os.chown(folder_vdf, pw.pw_uid, pw.pw_gid)
-
-    nvme_entry = (
-        '\t"1"\n'
-        '\t{\n'
-        '\t\t"path"\t\t"/home/retro/nvme-steam"\n'
-        '\t\t"label"\t\t"NVMe"\n'
-        '\t\t"contentid"\t\t"3786650866149046404"\n'
-        '\t\t"totalsize"\t\t"0"\n'
-        '\t\t"update_clean_bytes_tally"\t\t"0"\n'
-        '\t\t"time_last_update_verified"\t\t"0"\n'
-        '\t\t"apps"\n'
-        '\t\t{\n'
-        '\t\t}\n'
-        '\t}\n'
-    )
     for rel in (
         ".local/share/Steam/steamapps/libraryfolders.vdf",
         ".local/share/Steam/config/libraryfolders.vdf",
@@ -189,12 +230,20 @@ let
         if not vdf_path.exists():
             continue
         content = vdf_path.read_text(encoding="utf-8")
-        if "/home/retro/nvme-steam" in content:
-            continue
-        idx = content.rfind("}")
-        if idx != -1:
-            vdf_path.write_text(content[:idx] + nvme_entry + content[idx:], encoding="utf-8")
+        updated = remove_vdf_library_entry(content, LEGACY_CONTAINER_PATH)
+        if updated != content:
+            vdf_path.write_text(updated, encoding="utf-8")
             os.chown(vdf_path, pw.pw_uid, pw.pw_gid)
+
+    nvme_dir = wolf_steam / "nvme-steam"
+    folder_vdf = nvme_dir / "libraryfolder.vdf"
+    if folder_vdf.exists():
+        folder_vdf.unlink()
+    if nvme_dir.is_dir():
+        try:
+            nvme_dir.rmdir()
+        except OSError:
+            pass
   '';
 in
 {
@@ -210,9 +259,6 @@ in
   systemd.tmpfiles.rules = [
     "d /etc/wolf 0755 root root -"
     "d /tmp/sockets 0755 root root -"
-    # Pre-create parent dir owned by UID 1000 so Docker doesn't create it as root
-    # and Steam can write libraryfolder.vdf inside /home/retro/nvme-steam.
-    "d /etc/wolf/profile-data/user/WolfSteam/nvme-steam 0755 ${userName} users -"
   ];
 
   # Official 85-wolf.rules: allow Wolf virtual input devices and park them on
@@ -254,7 +300,7 @@ in
   };
 
   systemd.services.docker-wolf.preStart = lib.mkAfter ''
-    ${ensureWolfSteamMount}
+    ${ensureWolfSteamIsolation}
   '';
 
   # Moonlight / GameStream ports for Wolf (mDNS UDP 5353 is opened by Avahi).
