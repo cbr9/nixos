@@ -261,15 +261,20 @@ in
     "d /tmp/sockets 0755 root root -"
   ];
 
-  # Official 85-wolf.rules: allow Wolf virtual input devices and park them on
-  # phantom seat9 (without uaccess) so Moonlight input never leaks into Niri.
-  services.udev.extraRules = ''
-    KERNEL=="uinput", SUBSYSTEM=="misc", MODE="0660", GROUP="input", OPTIONS+="static_node=uinput", TAG+="uaccess"
-    KERNEL=="uhid", MODE="0660", GROUP="input", TAG+="uaccess"
-    SUBSYSTEM=="input",  ATTR{name}=="Wolf *virtual*",  MODE="0660", GROUP="input", ENV{ID_SEAT}="seat9", TAG-="uaccess"
-    SUBSYSTEMS=="input", ATTRS{name}=="Wolf *virtual*", MODE="0660", GROUP="input", ENV{ID_SEAT}="seat9", TAG-="uaccess"
-    KERNEL=="hidraw*",   ATTRS{uevent}=="*HID_NAME=Wolf *virtual*", MODE="0660", GROUP="input", ENV{ID_SEAT}="seat9", TAG-="uaccess"
-  '';
+  # Install as 72-wolf.rules (after 60-steam-input.rules / 70-uaccess.rules /
+  # 71-seat.rules and before 73-seat-late.rules) so ENV{ID_SEAT}="seat9" and
+  # TAG-="uaccess" take effect before systemd applies uaccess ACLs.
+  # Lock virtual devices to root:0600 (not group input) so host Steam cannot
+  # open them directly via the user's `input` group membership.
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/72-wolf.rules" ''
+      KERNEL=="uinput", SUBSYSTEM=="misc", MODE="0660", GROUP="input", OPTIONS+="static_node=uinput", TAG+="uaccess"
+      KERNEL=="uhid", MODE="0660", GROUP="input", TAG+="uaccess"
+      SUBSYSTEM=="input",  ATTR{name}=="Wolf *virtual*",  MODE:="0600", GROUP:="root", ENV{ID_SEAT}="seat9", TAG-="uaccess"
+      SUBSYSTEMS=="input", ATTRS{name}=="Wolf *virtual*", MODE:="0600", GROUP:="root", ENV{ID_SEAT}="seat9", TAG-="uaccess"
+      KERNEL=="hidraw*",   ATTRS{uevent}=="*HID_NAME=Wolf *virtual*", MODE:="0600", GROUP:="root", ENV{ID_SEAT}="seat9", TAG-="uaccess"
+    '')
+  ];
 
   virtualisation.oci-containers = {
     backend = "docker";
