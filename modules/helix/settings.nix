@@ -74,10 +74,8 @@
       cursorline = true;
       cursorcolumn = true;
       default-line-ending = "lf";
-      rainbow-brackets = true;
       end-of-line-diagnostics = "hint";
       insert-final-newline = false;
-      kitty-keyboard-protocol = "enabled";
       gutters = [
         "diff"
         "line-numbers"
@@ -111,7 +109,6 @@
       lsp = {
         display-inlay-hints = true;
         display-progress-messages = true;
-        auto-document-highlight = true;
         goto-reference-include-declaration = false;
       };
 
@@ -125,7 +122,6 @@
           "spinner"
         ];
         right = [
-          "code-action-hint"
           "read-only-indicator"
           "version-control"
           "selections"
