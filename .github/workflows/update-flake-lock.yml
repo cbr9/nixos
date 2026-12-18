@@ -51,3 +51,34 @@ jobs:
     with:
       ref: ${{ needs.lockfile.outputs.branch }}
       pr_number: ${{ needs.lockfile.outputs.pr_number }}
+
+  automerge:
+    name: Automerge update-flake-lock PR
+    needs: [lockfile, ci]
+    if: success() && needs.lockfile.outputs.pr_number != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Squash-merge PR and delete branch
+        uses: actions/github-script@v7
+        env:
+          PR_NUMBER: ${{ needs.lockfile.outputs.pr_number }}
+          BRANCH: ${{ needs.lockfile.outputs.branch }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = Number(process.env.PR_NUMBER);
+            await github.rest.pulls.merge({
+              owner,
+              repo,
+              pull_number,
+              merge_method: "squash",
+            });
+            try {
+              await github.rest.git.deleteRef({
+                owner,
+                repo,
+                ref: `heads/${process.env.BRANCH}`,
+              });
+            } catch (e) {
+              core.info(`Branch cleanup skipped: ${e.message}`);
+            }
