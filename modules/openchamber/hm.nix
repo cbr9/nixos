@@ -8,13 +8,16 @@ let
   cfg = config.programs.openchamber;
 in
 {
-  options.programs.openchamber.enable = lib.mkEnableOption "the OpenChamber desktop app";
+  options.programs.openchamber = {
+    enable = lib.mkEnableOption "OpenChamber";
+    headless = lib.mkEnableOption "headless mode (skip installing the desktop app)";
+  };
 
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
-      {
+      (lib.mkIf (!cfg.headless) {
         home.packages = [ pkgs.openchamber.app ];
-      }
+      })
 
       (lib.mkIf config.programs.opencode.enable {
         # OpenChamber writes this folder itself. The shared `opencode serve

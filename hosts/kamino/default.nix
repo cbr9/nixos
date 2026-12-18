@@ -40,6 +40,23 @@ let
         >>"$log_file" 2>&1 </dev/null
     '';
   };
+  openchamberPrefix = "${config.home.homeDirectory}/.openchamber/npm-global";
+  openchamberWeb = pkgs.writeShellApplication {
+    name = "openchamber";
+    runtimeInputs = [ pkgs.nodejs_24 ];
+    text = ''
+      bin="${openchamberPrefix}/bin/openchamber"
+      if [ ! -x "$bin" ]; then
+        npm install -g @openchamber/web --prefix "${openchamberPrefix}" >&2
+      fi
+      if [ -f "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh" ]; then
+        # shellcheck disable=SC1091
+        . "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
+      fi
+      export PATH="${config.home.profileDirectory}/bin:${openchamberPrefix}/bin:$PATH"
+      exec "$bin" "$@"
+    '';
+  };
 in
 {
   sops = {
@@ -60,9 +77,16 @@ in
     ''
   );
 
-  home.packages = [ opencodeServeEnsure ];
+  home.packages = [
+    opencodeServeEnsure
+    openchamberWeb
+    pkgs.nodejs_24
+  ];
 
-  programs.openchamber.enable = true;
+  programs.openchamber = {
+    enable = true;
+    headless = true;
+  };
 
   programs.fish.loginShellInit = ''
     ${opencodeServeEnsure}/bin/opencode-serve-ensure
