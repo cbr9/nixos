@@ -116,7 +116,7 @@ jobs:
             .#packages.x86_64-linux.hex \
             .#packages.x86_64-linux.inspect \
             .#packages.x86_64-linux.openchamber \
-            .#packages.x86_64-linux.opencode \
+            .#packages.x86_64-linux.opencode-release \
             .#packages.x86_64-linux.sem \
             .#packages.x86_64-linux.weave
 
