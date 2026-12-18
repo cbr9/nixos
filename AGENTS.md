@@ -13,9 +13,10 @@ Test as much as possible, and keep tests fast, deterministic, and offline so the
   - Runtime networking, firewall, container, or service interactions (e.g. `servarr` NAT/killswitch/WireGuard): add or extend NixOS VM tests (`pkgs.testers.runNixOSTest`) such as `tests/servarr-vm.nix`.
   - Standalone scripts (Python, shell, jj skills): add unit/self-tests and wire them into `tests/default.nix`.
 - **Keep `checks` offline and credential-free**:
-  - Do not make default flake checks depend on private work repositories (note: `dagobah` and `kamino` import `modules/work/plugins-src.nix`, which fetches a private GitLab repo).
+  - Do not make default flake checks depend on private work repositories (`config-invariants` overrides `my.work.pluginsSrc` with an empty stub so `dagobah` and `kamino` evaluate offline without private GitLab SSH access).
   - Never commit plaintext secrets; encrypt secrets with `sops` into `secrets/*.yaml` and verify key presence via `config-invariants`.
+- **Format Nix files**: run `nix fmt` (checked by `nix-lints`, along with `deadnix`).
 - **Run relevant checks before committing**:
-  - Fast checks: `nix build --no-link -L .#checks.x86_64-linux.{lib-unit,config-invariants,endor-fan-control,jj-consolidate-stack-selftest,jj-split-commit-selftest}`
+  - Fast checks: `nix build --no-link -L .#checks.x86_64-linux.{lib-unit,config-invariants,endor-fan-control,jj-consolidate-stack-selftest,jj-split-commit-selftest,jj-ws-selftest,script-lints,nix-lints,deploy-schema}`
   - VM integration test (Linux with KVM): `nix build --no-link -L .#checks.x86_64-linux.servarr-vm`
   - All checks: `nix flake check`

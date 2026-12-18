@@ -4,10 +4,27 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref to check out (used by scheduled update-flake-lock PRs)"
+        required: false
+        type: string
+        default: ""
+      pr_number:
+        description: "PR number to post the build summary comment on"
+        required: false
+        type: string
+        default: ""
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  actions: read
 
 jobs:
   checks:
@@ -15,22 +32,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
-      - name: Run unit, invariant, and skill tests
+      - name: Run unit, invariant, lint, script, and deploy checks
         run: |
           nix build --no-link -L \
             .#checks.x86_64-linux.lib-unit \
             .#checks.x86_64-linux.config-invariants \
             .#checks.x86_64-linux.endor-fan-control \
             .#checks.x86_64-linux.jj-consolidate-stack-selftest \
-            .#checks.x86_64-linux.jj-split-commit-selftest
+            .#checks.x86_64-linux.jj-split-commit-selftest \
+            .#checks.x86_64-linux.jj-ws-selftest \
+            .#checks.x86_64-linux.script-lints \
+            .#checks.x86_64-linux.nix-lints \
+            .#checks.x86_64-linux.deploy-schema
 
   servarr-vm:
     name: Servarr VM integration test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - name: Enable KVM for Nix sandbox
         run: |
           if [ -e /dev/kvm ]; then
@@ -43,9 +68,25 @@ jobs:
       - name: Run servarr-vm NixOS test
         run: nix build --no-link -L .#checks.x86_64-linux.servarr-vm
 
-  # Build public/personal host systems.
-  # Work hosts (dagobah, kamino) are skipped here because modules/work/plugins-src.nix
-  # fetches a private GitLab repository via SSH.
+  build-packages:
+    name: Build custom packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - name: Build pkgs/*
+        run: |
+          nix build --no-link \
+            .#packages.x86_64-linux.hex \
+            .#packages.x86_64-linux.inspect \
+            .#packages.x86_64-linux.openchamber \
+            .#packages.x86_64-linux.opencode \
+            .#packages.x86_64-linux.sem \
+            .#packages.x86_64-linux.weave
+
   build-hosts:
     name: Build ${{ matrix.host }}
     runs-on: ${{ matrix.runner }}
@@ -55,16 +96,94 @@ jobs:
         include:
           - host: naboo
             runner: ubuntu-latest
-            attr: .#nixosConfigurations.naboo.config.system.build.toplevel
+            cmd: nix build --no-link .#nixosConfigurations.naboo.config.system.build.toplevel
           - host: endor
             runner: ubuntu-24.04-arm
-            attr: .#nixosConfigurations.endor.config.system.build.toplevel
+            cmd: nix build --no-link .#nixosConfigurations.endor.config.system.build.toplevel
+          # Build dagobah and kamino with an empty pluginsSrc stub so runners never
+          # pull proprietary Work repositories while still verifying the full Nix closure.
+          - host: dagobah
+            runner: macos-latest
+            cmd: >-
+              nix build --no-link --impure --expr
+              'let f = builtins.getFlake (toString ./.); pkgs = f.inputs.nixpkgs.legacyPackages.aarch64-darwin; in (f.darwinConfigurations.dagobah.extendModules { modules = [ { home-manager.users.cabero.my.work.pluginsSrc = pkgs.emptyDirectory; } ]; }).system'
+          - host: kamino
+            runner: ubuntu-latest
+            cmd: >-
+              nix build --no-link --impure --expr
+              'let f = builtins.getFlake (toString ./.); pkgs = f.inputs.nixpkgs.legacyPackages.x86_64-linux; in (f.homeConfigurations.kamino.extendModules { modules = [ { my.work.pluginsSrc = pkgs.emptyDirectory; } ]; }).activationPackage'
     steps:
       - uses: actions/checkout@v4
-      - name: Free disk space on runner
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Free disk space on Linux runner
+        if: runner.os == 'Linux'
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
       - name: Build ${{ matrix.host }} system
-        run: nix build --no-link "${{ matrix.attr }}"
+        run: ${{ matrix.cmd }}
+
+  summary:
+    name: Post PR build summary
+    runs-on: ubuntu-latest
+    needs: [checks, servarr-vm, build-packages, build-hosts]
+    if: always() && (github.event_name == 'pull_request' || inputs.pr_number != '')
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
+        with:
+          script: |
+            const prNumber = Number(process.env.PR_NUMBER);
+            if (!prNumber) return;
+
+            const { owner, repo } = context.repo;
+            const jobs = await github.paginate(
+              github.rest.actions.listJobsForWorkflowRun,
+              { owner, repo, run_id: context.runId }
+            );
+
+            const icon = (c) => ({
+              success: "✅",
+              failure: "❌",
+              cancelled: "⚪",
+              skipped: "⏭️",
+            }[c] || "⏳");
+
+            const rows = jobs
+              .filter((j) => j.name !== "Post PR build summary" && !j.name.endsWith("/ Post PR build summary"))
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .map((j) => `| ${j.name} | ${icon(j.conclusion)} ${j.conclusion || j.status} | [Logs](${j.html_url}) |`);
+
+            const marker = "<!-- nixos-ci-summary -->";
+            const body = [
+              marker,
+              "### CI Build & Test Summary",
+              "",
+              "| Check / Host | Status | Details |",
+              "| --- | --- | --- |",
+              ...rows,
+            ].join("\n");
+
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              { owner, repo, issue_number: prNumber }
+            );
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: prNumber,
+                body,
+              });
+            }
