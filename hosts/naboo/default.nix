@@ -96,7 +96,6 @@
   environment.systemPackages = with pkgs; [
     killall
     simple-scan
-    jetbrains.idea
     ddcutil
     git
     nodejs
