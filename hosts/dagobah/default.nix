@@ -3,7 +3,9 @@
   config,
   ...
 }:
-
+let
+  ocServer = config.home-manager.users.${config.my.user.name}.programs.openchamber.opencodeServer;
+in
 {
   my = {
     host.flakePath = "/Users/cabero/Code/nixos";
@@ -102,6 +104,11 @@
     "/opt/homebrew/bin"
   ];
 
-  # Apps started from the Dock do not inherit the shell PATH, so opencode needs the Claude Code path here
-  launchd.user.envVariables.OPENCODE_CLAUDE_PATH = "/etc/profiles/per-user/${config.my.user.name}/bin/claude";
+  # Apps started from the Dock do not inherit the shell PATH, so opencode needs
+  # the Claude Code path and OpenChamber needs the external OpenCode server vars here.
+  launchd.user.envVariables = {
+    OPENCODE_CLAUDE_PATH = "/etc/profiles/per-user/${config.my.user.name}/bin/claude";
+    OPENCODE_HOST = "http://${ocServer.host}:${toString ocServer.port}";
+    OPENCODE_SKIP_START = "true";
+  };
 }

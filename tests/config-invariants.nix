@@ -150,6 +150,39 @@ let
         && lib.hasInfix "ensure-wolf-steam-config" naboo.systemd.services.docker-wolf.preStart;
       detail = "docker-wolf preStart or tmpfiles missing WolfSteam NVMe library setup";
     }
+    # Persistent OpenCode & OpenChamber server invariants (naboo, dagobah, kamino)
+    {
+      name = "naboo manages persistent opencode and openchamber systemd user services ordered after sops-nix";
+      ok =
+        builtins.hasAttr "opencode" nabooHm.systemd.user.services
+        && builtins.elem "sops-nix.service" nabooHm.systemd.user.services.opencode.Unit.After
+        && builtins.elem "default.target" nabooHm.systemd.user.services.opencode.Install.WantedBy
+        && builtins.hasAttr "openchamber" nabooHm.systemd.user.services
+        && builtins.elem "opencode.service" nabooHm.systemd.user.services.openchamber.Unit.After
+        && builtins.elem "sops-nix.service" nabooHm.systemd.user.services.openchamber.Unit.After
+        && builtins.elem "default.target" nabooHm.systemd.user.services.openchamber.Install.WantedBy
+        && builtins.hasAttr "opencode/server-password" nabooHm.sops.secrets;
+      detail = "naboo systemd.user.services.{opencode,openchamber} or sops secret missing/misconfigured";
+    }
+    {
+      name = "dagobah manages persistent opencode launchd agent and sets OpenChamber env vars";
+      ok =
+        dagobahHm.launchd.agents.opencode.enable
+        && dagobah.launchd.user.envVariables.OPENCODE_HOST == "http://127.0.0.1:4096"
+        && dagobah.launchd.user.envVariables.OPENCODE_SKIP_START == "true"
+        && builtins.hasAttr "opencode/server-password" dagobahHm.sops.secrets;
+      detail = "dagobah launchd opencode agent, OpenChamber env vars, or sops secret misconfigured";
+    }
+    {
+      name = "kamino disables systemd opencode/openchamber service management";
+      ok =
+        kamino.programs.openchamber.opencodeServer.enable
+        && !kamino.programs.openchamber.opencodeServer.manageService
+        && !(builtins.hasAttr "opencode" kamino.systemd.user.services)
+        && !(builtins.hasAttr "openchamber" kamino.systemd.user.services)
+        && builtins.hasAttr "opencode/server-password" kamino.sops.secrets;
+      detail = "kamino should not define systemd.user.services.{opencode,openchamber} and should declare sops secret";
+    }
   ];
 
   failedInvariants = builtins.filter (x: !x.ok) invariants;

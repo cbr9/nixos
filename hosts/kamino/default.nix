@@ -5,6 +5,9 @@
   ...
 }:
 let
+  ocServer = config.programs.openchamber.opencodeServer;
+  opencodeUrl = "http://${ocServer.host}:${toString ocServer.port}";
+  opencodePasswordPath = config.sops.secrets."opencode/server-password".path;
   opencodeServeEnsure = pkgs.writeShellApplication {
     name = "opencode-serve-ensure";
     runtimeInputs = [
@@ -33,10 +36,15 @@ let
         . "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
       fi
       export PATH="${config.home.profileDirectory}/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+      if [ -r "${opencodePasswordPath}" ]; then
+        OPENCODE_SERVER_PASSWORD="$(cat "${opencodePasswordPath}")"
+        export OPENCODE_SERVER_PASSWORD
+        export OPENCODE_PASSWORD="$OPENCODE_SERVER_PASSWORD"
+      fi
 
       # shellcheck disable=SC2016
       setsid -f sh -c 'echo $$ > "$1"; shift; exec "$@"' _ "$pid_file" \
-        "${config.programs.opencode.package}/bin/opencode" serve --hostname 127.0.0.1 --port 4096 \
+        "${config.programs.opencode.package}/bin/opencode" serve --hostname "${ocServer.host}" --port "${toString ocServer.port}" \
         >>"$log_file" 2>&1 </dev/null
     '';
   };
@@ -54,6 +62,14 @@ let
         . "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
       fi
       export PATH="${config.home.profileDirectory}/bin:${openchamberPrefix}/bin:$PATH"
+      ${opencodeServeEnsure}/bin/opencode-serve-ensure
+      if [ -r "${opencodePasswordPath}" ]; then
+        OPENCODE_SERVER_PASSWORD="$(cat "${opencodePasswordPath}")"
+        export OPENCODE_SERVER_PASSWORD
+        export OPENCODE_PASSWORD="$OPENCODE_SERVER_PASSWORD"
+      fi
+      export OPENCODE_HOST="${opencodeUrl}"
+      export OPENCODE_SKIP_START="true"
       exec "$bin" "$@"
     '';
   };
@@ -86,6 +102,8 @@ in
   programs.openchamber = {
     enable = true;
     headless = true;
+    # kamino has no systemd; opencode-serve-ensure manages the daemon instead.
+    opencodeServer.manageService = false;
   };
 
   programs.fish.loginShellInit = ''
