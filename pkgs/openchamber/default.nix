@@ -1,7 +1,7 @@
 { pkgs, lib }:
 let
   inherit (pkgs.stdenv.hostPlatform) system isDarwin;
-  version = "2.10.0";
+  version = "2.10.2";
   releaseUrl = "https://github.com/openchamber/openchamber/releases/download/v${version}";
 in
 if isDarwin then
