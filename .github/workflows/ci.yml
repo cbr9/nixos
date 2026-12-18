@@ -56,6 +56,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
+      - name: Free disk space on Linux runner
+        run: |
+          df -h / /mnt 2>/dev/null || df -h /
+          sudo swapoff -a && sudo rm -f /mnt/swapfile || true
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache \
+            /usr/share/swift \
+            /usr/local/share/boost
+          if mountpoint -q /mnt; then
+            sudo mkdir -p /mnt/nix /nix
+            sudo mount --bind /mnt/nix /nix
+          fi
+          df -h / /nix
       - name: Enable KVM for Nix sandbox
         run: |
           if [ -e /dev/kvm ]; then
@@ -75,6 +92,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
+      - name: Free disk space on Linux runner
+        run: |
+          df -h / /mnt 2>/dev/null || df -h /
+          sudo swapoff -a && sudo rm -f /mnt/swapfile || true
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache \
+            /usr/share/swift \
+            /usr/local/share/boost
+          if mountpoint -q /mnt; then
+            sudo mkdir -p /mnt/nix /nix
+            sudo mount --bind /mnt/nix /nix
+          fi
+          df -h / /nix
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
       - name: Build pkgs/*
@@ -119,7 +153,26 @@ jobs:
       - name: Free disk space on Linux runner
         if: runner.os == 'Linux'
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h / /mnt 2>/dev/null || df -h /
+          sudo swapoff -a && sudo rm -f /mnt/swapfile || true
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache \
+            /usr/share/swift \
+            /usr/local/share/boost \
+            /usr/local/share/powershell \
+            /usr/local/graalvm \
+            /usr/share/miniconda \
+            /opt/az
+          sudo docker system prune -af --volumes || true
+          if mountpoint -q /mnt; then
+            sudo mkdir -p /mnt/nix /nix
+            sudo mount --bind /mnt/nix /nix
+          fi
+          df -h / /nix
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
       - name: Build ${{ matrix.host }} system
