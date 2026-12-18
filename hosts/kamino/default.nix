@@ -62,6 +62,8 @@ in
 
   home.packages = [ opencodeServeEnsure ];
 
+  programs.openchamber.enable = true;
+
   programs.fish.loginShellInit = ''
     ${opencodeServeEnsure}/bin/opencode-serve-ensure
   '';
