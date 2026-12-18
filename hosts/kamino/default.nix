@@ -1,8 +1,45 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
+let
+  opencodeServeEnsure = pkgs.writeShellApplication {
+    name = "opencode-serve-ensure";
+    runtimeInputs = [
+      pkgs.procps
+      pkgs.util-linux
+    ];
+    text = ''
+      state_dir="${config.xdg.stateHome}/opencode"
+      pid_file="$state_dir/serve.pid"
+      log_file="$state_dir/serve.log"
+      mkdir -p "$state_dir"
+
+      if [ -f "$pid_file" ]; then
+        pid="$(cat "$pid_file" 2>/dev/null || true)"
+        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+          exit 0
+        fi
+      fi
+
+      if pgrep -u "$(id -u)" -f "opencode serve" >/dev/null 2>&1; then
+        exit 0
+      fi
+
+      if [ -f "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh" ]; then
+        # shellcheck disable=SC1091
+        . "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
+      fi
+      export PATH="${config.home.profileDirectory}/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+
+      setsid -f sh -c 'echo $$ > "$1"; shift; exec "$@"' _ "$pid_file" \
+        "${config.programs.opencode.package}/bin/opencode" serve --hostname 127.0.0.1 --port 4096 \
+        >>"$log_file" 2>&1 </dev/null
+    '';
+  };
+in
 {
   sops = {
     defaultSopsFile = ../../secrets/work.yaml;
@@ -21,6 +58,12 @@
       ${builtins.head config.systemd.user.services.sops-nix.Service.ExecStart}
     ''
   );
+
+  home.packages = [ opencodeServeEnsure ];
+
+  programs.fish.loginShellInit = ''
+    ${opencodeServeEnsure}/bin/opencode-serve-ensure
+  '';
 
   imports = [
     ../../profiles/work/hm.nix
