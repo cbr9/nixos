@@ -54,7 +54,7 @@
   outputs =
     { self, ... }@inputs:
     let
-      mkLib = nixpkgs: nixpkgs.lib.extend (final: prev: (import ./lib final));
+      mkLib = nixpkgs: nixpkgs.lib.extend (final: _prev: (import ./lib final));
       lib = mkLib inputs.nixpkgs;
 
       mkNixOSHost = import ./lib/mkNixOSHost.nix { inherit inputs lib; };
@@ -129,6 +129,8 @@
           }
         )
       );
+
+      formatter = forAllSystems (system: inputs.nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
       checks = forAllSystems (
         system:

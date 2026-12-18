@@ -19,6 +19,7 @@ pkgs.testers.runNixOSTest {
         virtualisation.vlans = [
           1
           2
+          3
         ];
 
         networking = {
@@ -36,6 +37,13 @@ pkgs.testers.runNixOSTest {
               prefixLength = 24;
             }
           ];
+          # Simulates a remote Tailscale peer on CGNAT (100.64.0.0/10)
+          interfaces.eth3.ipv4.addresses = lib.mkForce [
+            {
+              address = "100.64.0.10";
+              prefixLength = 24;
+            }
+          ];
           interfaces.lo.ipv4.addresses = [
             {
               address = "198.51.100.10"; # Mock Mullvad relay endpoint
@@ -50,6 +58,7 @@ pkgs.testers.runNixOSTest {
 
         boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
         environment.systemPackages = with pkgs; [
+          curl
           wireguard-tools
           iproute2
         ];
@@ -101,6 +110,7 @@ pkgs.testers.runNixOSTest {
           virtualisation.vlans = [
             1
             2
+            3
           ];
 
           networking = {
@@ -137,6 +147,7 @@ pkgs.testers.runNixOSTest {
                 }
               ];
             };
+            interfaces.eth3.ipv4.addresses = lib.mkForce [ ];
           };
 
           # Prevent media-tailscale-route from waiting on tailscale0 in the VM.
@@ -229,6 +240,23 @@ pkgs.testers.runNixOSTest {
     # 2. Inbound WebUI replies (port 8080) MUST still work while the egress kill switch is active.
     webui = host.succeed("curl -sS --max-time 5 http://10.100.0.2:8080/").strip()
     assert webui == "webui-ok", f"expected webui-ok, got {webui!r}"
+
+    # 2b. Tailscale DNAT (tailscale0:8080 -> 10.100.0.2:8080) and exit-node bypass (table 52 vs priority 5200).
+    host.succeed("""
+      ip link set eth3 down
+      ip link set eth3 name tailscale0
+      ip addr add 100.64.0.2/24 dev tailscale0
+      ip link set tailscale0 up
+      ip route replace 100.64.0.0/10 dev tailscale0
+      # Simulate an active Tailscale exit node sending default traffic to table 52 (priority 5270)
+      # while preserving local subnet reachability via throw routes (as tailscaled does).
+      ip route replace throw 10.100.0.0/24 table 52
+      ip route replace throw 100.64.0.0/24 table 52
+      ip route replace default via 100.64.0.10 dev tailscale0 table 52
+      ip rule add lookup 52 priority 5270
+    """)
+    ts_webui = router.succeed("curl -sS --max-time 5 http://100.64.0.2:8080/").strip()
+    assert ts_webui == "webui-ok", f"expected Tailscale DNAT webui-ok, got {ts_webui!r}"
 
     # 3. Bring up a real WireGuard tunnel (wg0-mullvad) with Mullvad's mole fwmark (0x6d6f6c65).
     router_priv = router.succeed("wg genkey").strip()

@@ -7,19 +7,36 @@ let
   naboo = self.nixosConfigurations.naboo.config;
   endor = self.nixosConfigurations.endor.config;
 
+  # Evaluate work hosts offline by overriding my.work.pluginsSrc with an empty stub
+  # instead of running fetchGit against private work GitLab.
+  stubPluginsSrc = pkgs.emptyDirectory;
+  dagobah =
+    (self.darwinConfigurations.dagobah.extendModules {
+      modules = [
+        { home-manager.users.cabero.my.work.pluginsSrc = stubPluginsSrc; }
+      ];
+    }).config;
+  kamino =
+    (self.homeConfigurations.kamino.extendModules {
+      modules = [
+        { my.work.pluginsSrc = stubPluginsSrc; }
+      ];
+    }).config;
+
   nabooHm = naboo.home-manager.users.${naboo.my.user.name};
+  dagobahHm = dagobah.home-manager.users.${dagobah.my.user.name};
   servarr = naboo.containers.servarr.config;
 
   failedAssertions =
-    name: assertions:
-    map (a: "${name}: ${a.message}") (builtins.filter (a: !a.assertion) assertions);
+    name: assertions: map (a: "${name}: ${a.message}") (builtins.filter (a: !a.assertion) assertions);
 
-  # Note: work hosts (dagobah, kamino) are excluded here because
-  # modules/work/plugins-src.nix uses fetchGit against a private work GitLab repo.
   allFailedAssertions =
     failedAssertions "naboo" naboo.assertions
     ++ failedAssertions "naboo-hm" nabooHm.assertions
-    ++ failedAssertions "endor" endor.assertions;
+    ++ failedAssertions "endor" endor.assertions
+    ++ failedAssertions "dagobah" dagobah.assertions
+    ++ failedAssertions "dagobah-hm" dagobahHm.assertions
+    ++ failedAssertions "kamino" kamino.assertions;
 
   # Pure Nix config invariants
   invariants = [
@@ -86,6 +103,38 @@ let
         !(lib.hasInfix "sftp://*" keymap) && !(lib.hasInfix "sftp://Match" keymap);
       detail = "wildcard or Match SSH block leaked into yazi keymap";
     }
+    # Fava security invariants (naboo)
+    {
+      name = "fava binds only to 127.0.0.1, requires nginx auth_basic, and is only exposed on tailscale0";
+      ok =
+        let
+          favaExec = naboo.systemd.services.fava.serviceConfig.ExecStart;
+          nginxExtra = naboo.services.nginx.virtualHosts."fava".locations."/".extraConfig;
+        in
+        lib.hasInfix "--host 127.0.0.1" favaExec
+        && lib.hasInfix ''auth_basic "Fava";'' nginxExtra
+        && builtins.elem 5000 naboo.networking.firewall.interfaces.tailscale0.allowedTCPPorts
+        && !(builtins.elem 5000 naboo.networking.firewall.allowedTCPPorts);
+      detail = "fava exposure or auth_basic invariant violated";
+    }
+    # Endor appliance security & monitoring invariants
+    {
+      name = "endor SSH is key-only (no password or kbd-interactive auth)";
+      ok =
+        endor.services.openssh.enable
+        && endor.services.openssh.settings.PasswordAuthentication == false
+        && endor.services.openssh.settings.KbdInteractiveAuthentication == false;
+      detail = "endor openssh authentication settings";
+    }
+    {
+      name = "endor monitoring stack (fan-control, prometheus on 127.0.0.1, grafana) is enabled";
+      ok =
+        endor.services.fan-control.enable
+        && endor.services.prometheus.enable
+        && endor.services.prometheus.listenAddress == "127.0.0.1"
+        && endor.services.grafana.enable;
+      detail = "endor monitoring stack config";
+    }
   ];
 
   failedInvariants = builtins.filter (x: !x.ok) invariants;
@@ -101,13 +150,25 @@ let
 
   allSopsDeclarations =
     extractSopsSecrets "naboo-os" naboo.sops.defaultSopsFile naboo.sops.secrets
-    ++ extractSopsSecrets "naboo-hm" nabooHm.sops.defaultSopsFile nabooHm.sops.secrets;
+    ++ extractSopsSecrets "naboo-hm" nabooHm.sops.defaultSopsFile nabooHm.sops.secrets
+    ++ extractSopsSecrets "dagobah-hm" dagobahHm.sops.defaultSopsFile dagobahHm.sops.secrets
+    ++ extractSopsSecrets "kamino-hm" kamino.sops.defaultSopsFile kamino.sops.secrets;
 
   sshChecks = {
     naboo = {
       configText = nabooHm.home.file.".ssh/config".text;
       expectedLocalAgent = "/home/cabero/.1password/agent.sock";
       expectedIdentityFile = nabooHm.sops.secrets."ssh/github".path;
+    };
+    dagobah = {
+      configText = dagobahHm.home.file.".ssh/config".text;
+      expectedLocalAgent = "/Users/cabero/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock";
+      expectedIdentityFile = null;
+    };
+    kamino = {
+      configText = kamino.home.file.".ssh/config".text;
+      expectedLocalAgent = null;
+      expectedIdentityFile = null;
     };
   };
 
