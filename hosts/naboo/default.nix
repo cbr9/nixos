@@ -16,7 +16,6 @@
       password = "wifi/password";
       ipv6Token = "::100";
     };
-    services.servarr.externalInterface = "wlp4s0";
     yubikey.pamU2f.enable = false;
   };
 

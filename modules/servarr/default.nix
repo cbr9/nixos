@@ -21,9 +21,9 @@ in
       description = "Base directory for media files and servarr service state.";
     };
     externalInterface = lib.mkOption {
-      type = lib.types.str;
-      default = "wlp4s0";
-      description = "Host external network interface used for NAT masquerading of the servarr container.";
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Host external network interface used for NAT masquerading of the servarr container, or null to allow any outbound interface.";
     };
     mediaUser = lib.mkOption {
       type = lib.types.str;
