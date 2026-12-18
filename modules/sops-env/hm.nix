@@ -23,7 +23,7 @@ in
     ) entries;
 
     programs.nushell.extraEnv = lib.mkIf config.programs.nushell.enable (
-      lib.concatMapStringsSep "\n" (e: ''$env.${e.var} = (open ${e.path} | str trim)'') entries
+      lib.concatMapStringsSep "\n" (e: "$env.${e.var} = (open ${e.path} | str trim)") entries
     );
   };
 }

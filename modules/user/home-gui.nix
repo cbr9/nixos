@@ -8,13 +8,15 @@ let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
   # GUI apps that produce .app bundles — excluded on Darwin (managed via Homebrew casks instead)
-  guiPackages = with pkgs; lib.optionals (!isDarwin) [
-    vscode
-    # zotero
-    spotify
-    keymapp
-    obsidian
-  ];
+  guiPackages =
+    with pkgs;
+    lib.optionals (!isDarwin) [
+      vscode
+      # zotero
+      spotify
+      keymapp
+      obsidian
+    ];
 
   linuxPackages = with pkgs; [
     appimage-run

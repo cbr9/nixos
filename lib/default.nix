@@ -1,4 +1,4 @@
-lib: rec {
+_lib: rec {
   # Returns the 1Password SSH agent socket path, or "" if 1Password is not enabled
   get1PasswordAgent =
     {

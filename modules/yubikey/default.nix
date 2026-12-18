@@ -9,6 +9,5 @@ let
 in
 {
   imports =
-    lib.optionals isLinux [ ./system-nixos.nix ]
-    ++ lib.optionals isDarwin [ ./system-darwin.nix ];
+    lib.optionals isLinux [ ./system-nixos.nix ] ++ lib.optionals isDarwin [ ./system-darwin.nix ];
 }

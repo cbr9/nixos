@@ -122,12 +122,12 @@ in
             folderTypes = [ "inode/directory" ];
           in
           mkMerge [
-            (genAttrs videoMimeTypes (name: defaultApplications.videoPlayer))
-            (genAttrs browserMimeTypes (name: defaultApplications.browser))
-            (genAttrs documentTypes (name: defaultApplications.documentViewer))
-            (genAttrs textTypes (name: defaultApplications.textEditor))
-            (genAttrs folderTypes (name: defaultApplications.fileManager))
-            (genAttrs imageTypes (name: defaultApplications.imageViewer))
+            (genAttrs videoMimeTypes (_name: defaultApplications.videoPlayer))
+            (genAttrs browserMimeTypes (_name: defaultApplications.browser))
+            (genAttrs documentTypes (_name: defaultApplications.documentViewer))
+            (genAttrs textTypes (_name: defaultApplications.textEditor))
+            (genAttrs folderTypes (_name: defaultApplications.fileManager))
+            (genAttrs imageTypes (_name: defaultApplications.imageViewer))
           ];
       };
     };

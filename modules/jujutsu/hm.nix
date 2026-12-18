@@ -38,19 +38,20 @@ in
     repaint = true;
   };
 
-  programs.nushell.extraConfig = lib.mkIf config.programs.nushell.enable # nu
-    ''
-      $env.config.keybindings = ($env.config.keybindings | append {
-        name: jjui
-        modifier: control
-        keycode: char_j
-        mode: [emacs vi_insert vi_normal]
-        event: {
-          send: executehostcommand
-          cmd: "jjui"
-        }
-      })
-    '';
+  programs.nushell.extraConfig =
+    lib.mkIf config.programs.nushell.enable # nu
+      ''
+        $env.config.keybindings = ($env.config.keybindings | append {
+          name: jjui
+          modifier: control
+          keycode: char_j
+          mode: [emacs vi_insert vi_normal]
+          event: {
+            send: executehostcommand
+            cmd: "jjui"
+          }
+        })
+      '';
 
   home.file = {
     "${config.programs.jjui.configDir}/themes".source = "${themesSrc}/themes";

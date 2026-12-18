@@ -2,7 +2,7 @@
 [
   # Custom overlays (must come after app overlays to not be overridden)
   (
-    final: prev:
+    _final: prev:
     (import ../pkgs prev)
     // {
       stable = import inputs.nixpkgs-stable {
