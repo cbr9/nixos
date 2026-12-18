@@ -6,6 +6,40 @@
 }:
 let
   cfg = config.my.services.servarr;
+  servarrHealth = pkgs.writeShellApplication {
+    name = "servarr-health";
+    runtimeInputs = [
+      pkgs.curl
+      pkgs.systemd
+    ];
+    text = ''
+      set -euo pipefail
+      echo "== Container status =="
+      systemctl is-active container@servarr.service
+
+      echo "== Mullvad status (inside servarr) =="
+      sudo nixos-container run servarr -- mullvad status
+
+      echo "== Mullvad connectivity check (inside servarr) =="
+      sudo nixos-container run servarr -- curl -fsS --max-time 10 https://am.i.mullvad.net/connected
+      echo
+
+      echo "== Local web UI ports =="
+      for port in ${lib.concatStringsSep " " (map toString cfg.webPorts)}; do
+        if [ "$port" = "8080" ]; then
+          host="10.100.0.2"
+        else
+          host="127.0.0.1"
+        fi
+        if curl -sS --max-time 3 -o /dev/null "http://$host:$port/"; then
+          echo "  ok   $host:$port"
+        else
+          echo "  FAIL $host:$port" >&2
+          exit 1
+        fi
+      done
+    '';
+  };
 in
 {
   imports = [
@@ -62,6 +96,8 @@ in
   };
 
   config = {
+    environment.systemPackages = [ servarrHealth ];
+
     # Decrypt the Mullvad account token on the host; bind-mounted into the container.
     sops.secrets."mullvad/account" = { };
 
