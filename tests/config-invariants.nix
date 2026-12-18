@@ -135,6 +135,16 @@ let
         && endor.services.grafana.enable;
       detail = "endor monitoring stack config";
     }
+    # WolfSteam library mount & isolation invariants (naboo)
+    {
+      name = "naboo WolfSteam pre-creates nvme-steam dir and runs ensure-wolf-steam-config";
+      ok =
+        lib.any (
+          r: lib.hasInfix "/etc/wolf/profile-data/user/WolfSteam/nvme-steam" r
+        ) naboo.systemd.tmpfiles.rules
+        && lib.hasInfix "ensure-wolf-steam-config" naboo.systemd.services.docker-wolf.preStart;
+      detail = "docker-wolf preStart or tmpfiles missing WolfSteam NVMe library setup";
+    }
   ];
 
   failedInvariants = builtins.filter (x: !x.ok) invariants;
