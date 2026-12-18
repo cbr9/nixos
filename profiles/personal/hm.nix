@@ -5,6 +5,10 @@
   ...
 }:
 {
+  sops.secrets."ssh/github" = {
+    sopsFile = ../../secrets/personal.yaml;
+  };
+
   programs.ssh.settings = {
     naboo = {
       User = config.my.user.name;
@@ -15,6 +19,9 @@
       User = config.my.user.name;
       HostName = "endor";
       ForwardAgent = true;
+    };
+    "*" = {
+      IdentityFile = config.sops.secrets."ssh/github".path;
     };
   };
 
