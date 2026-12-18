@@ -36,7 +36,19 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
       - uses: DeterminateSystems/nix-installer-action@main
-      - uses: DeterminateSystems/magic-nix-cache-action@main
+        with:
+          extra-conf: |
+            extra-substituters = https://nix-community.cachix.org https://noctalia.cachix.org https://niri.cachix.org
+            extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=
+      - uses: nix-community/cache-nix-action@v6
+        with:
+          primary-key: nix-checks-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+          restore-prefixes-first-match: nix-checks-${{ runner.os }}-
+          gc-max-store-size-linux: 5G
+          purge: true
+          purge-prefixes: nix-checks-${{ runner.os }}-
+          purge-created: 0
+          purge-primary-key: never
       - name: Run unit, invariant, lint, and script checks
         run: |
           nix build --no-link -L \
@@ -82,7 +94,19 @@ jobs:
             sudo udevadm trigger --name-match=kvm
           fi
       - uses: DeterminateSystems/nix-installer-action@main
-      - uses: DeterminateSystems/magic-nix-cache-action@main
+        with:
+          extra-conf: |
+            extra-substituters = https://nix-community.cachix.org https://noctalia.cachix.org https://niri.cachix.org
+            extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=
+      - uses: nix-community/cache-nix-action@v6
+        with:
+          primary-key: nix-servarr-vm-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+          restore-prefixes-first-match: nix-servarr-vm-${{ runner.os }}-
+          gc-max-store-size-linux: 5G
+          purge: true
+          purge-prefixes: nix-servarr-vm-${{ runner.os }}-
+          purge-created: 0
+          purge-primary-key: never
       - name: Run servarr-vm NixOS test
         run: nix build --no-link -L .#checks.x86_64-linux.servarr-vm
 
@@ -112,7 +136,19 @@ jobs:
           fi
           df -h / /nix 2>/dev/null || df -h /
       - uses: DeterminateSystems/nix-installer-action@main
-      - uses: DeterminateSystems/magic-nix-cache-action@main
+        with:
+          extra-conf: |
+            extra-substituters = https://nix-community.cachix.org https://noctalia.cachix.org https://niri.cachix.org
+            extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=
+      - uses: nix-community/cache-nix-action@v6
+        with:
+          primary-key: nix-pkgs-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+          restore-prefixes-first-match: nix-pkgs-${{ runner.os }}-
+          gc-max-store-size-linux: 5G
+          purge: true
+          purge-prefixes: nix-pkgs-${{ runner.os }}-
+          purge-created: 0
+          purge-primary-key: never
       - name: Build pkgs/*
         run: |
           nix build --no-link \
@@ -186,7 +222,18 @@ jobs:
           extra-conf: |
             min-free = 2147483648
             max-free = 8589934592
-      - uses: DeterminateSystems/magic-nix-cache-action@main
+            extra-substituters = https://nix-community.cachix.org https://noctalia.cachix.org https://niri.cachix.org
+            extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=
+      - uses: nix-community/cache-nix-action@v6
+        with:
+          primary-key: nix-host-${{ matrix.host }}-${{ hashFiles('flake.lock') }}
+          restore-prefixes-first-match: nix-host-${{ matrix.host }}-
+          gc-max-store-size-linux: 8G
+          gc-max-store-size-macos: 8G
+          purge: true
+          purge-prefixes: nix-host-${{ matrix.host }}-
+          purge-created: 0
+          purge-primary-key: never
       - name: Build ${{ matrix.host }} system
         run: ${{ matrix.cmd }}
 
