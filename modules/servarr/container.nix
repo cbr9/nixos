@@ -22,6 +22,10 @@ in
         hostPath = config.sops.secrets."mullvad/account".path;
         isReadOnly = true;
       };
+      "/run/secrets/qbittorrent/password-pbkdf2" = {
+        hostPath = config.sops.secrets."qbittorrent/password-pbkdf2".path;
+        isReadOnly = true;
+      };
 
     };
     config =
@@ -156,8 +160,23 @@ in
               script = rotateScript;
             };
 
-            qbittorrent.after = [ "mullvad-setup.service" ];
-            qbittorrent.wants = [ "mullvad-setup.service" ];
+            qbittorrent = {
+              after = [ "mullvad-setup.service" ];
+              wants = [ "mullvad-setup.service" ];
+              serviceConfig.ExecStartPre = lib.mkAfter [
+                (pkgs.writeShellScript "inject-qbittorrent-password" ''
+                  set -euo pipefail
+                  conf="${cfg.dataDir}/qbittorrent/qBittorrent/config/qBittorrent.conf"
+                  secret="/run/secrets/qbittorrent/password-pbkdf2"
+                  ${pkgs.python3}/bin/python3 - "$conf" "$secret" <<'PY'
+                  import pathlib, sys
+                  conf = pathlib.Path(sys.argv[1])
+                  pw = pathlib.Path(sys.argv[2]).read_text().strip()
+                  conf.write_text(conf.read_text().replace("__QBITTORRENT_PASSWORD_PBKDF2__", pw))
+                  PY
+                '')
+              ];
+            };
           };
 
         systemd.timers.mullvad-rotate = {

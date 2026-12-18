@@ -89,9 +89,14 @@ let
       detail = servarr.networking.nftables.tables.egress-killswitch.content;
     }
     {
-      name = "servarr container bind-mounts mullvad account secret read-only";
-      ok = naboo.containers.servarr.bindMounts."/run/secrets/mullvad/account".isReadOnly;
-      detail = "bindMounts./run/secrets/mullvad/account.isReadOnly";
+      name = "servarr container bind-mounts mullvad and qbittorrent secrets read-only without hardcoded hash";
+      ok =
+        naboo.containers.servarr.bindMounts."/run/secrets/mullvad/account".isReadOnly
+        && naboo.containers.servarr.bindMounts."/run/secrets/qbittorrent/password-pbkdf2".isReadOnly
+        &&
+          servarr.services.qbittorrent.serverConfig.Preferences.WebUI.Password_PBKDF2
+          == "__QBITTORRENT_PASSWORD_PBKDF2__";
+      detail = "servarr secret bindMounts or qbittorrent Password_PBKDF2 placeholder";
     }
     # Yazi SFTP filtering invariant
     {

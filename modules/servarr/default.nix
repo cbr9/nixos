@@ -98,8 +98,13 @@ in
   config = {
     environment.systemPackages = [ servarrHealth ];
 
-    # Decrypt the Mullvad account token on the host; bind-mounted into the container.
+    # Decrypt secrets on the host; bind-mounted read-only into the container.
     sops.secrets."mullvad/account" = { };
+    sops.secrets."qbittorrent/password-pbkdf2" = {
+      owner = cfg.mediaUser;
+      group = cfg.mediaGroup;
+      mode = "0400";
+    };
 
     # Create a matching media user/group on the host so bind-mounted
     # files have consistent ownership across the boundary.
