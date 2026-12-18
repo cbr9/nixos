@@ -34,6 +34,7 @@ let
       fi
       export PATH="${config.home.profileDirectory}/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 
+      # shellcheck disable=SC2016
       setsid -f sh -c 'echo $$ > "$1"; shift; exec "$@"' _ "$pid_file" \
         "${config.programs.opencode.package}/bin/opencode" serve --hostname 127.0.0.1 --port 4096 \
         >>"$log_file" 2>&1 </dev/null
