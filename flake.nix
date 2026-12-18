@@ -130,7 +130,14 @@
         )
       );
 
-      checks = forAllSystems (system: inputs.deploy-rs.lib.${system}.deployChecks self.deploy);
+      checks = forAllSystems (
+        system:
+        let
+          pkgs = inputs.nixpkgs.legacyPackages.${system};
+        in
+        (inputs.deploy-rs.lib.${system}.deployChecks self.deploy)
+        // (import ./tests { inherit self pkgs lib; })
+      );
 
       devShells = forAllSystems (
         system:
