@@ -29,7 +29,6 @@
     beancount
     beanquery
     beancount-language-server
-    zotero
   ];
 
   programs.helix.languages = lib.mkIf config.programs.helix.enable {
