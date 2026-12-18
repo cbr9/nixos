@@ -36,6 +36,7 @@
     imports = [
       ../../profiles/personal/hm.nix
       ../../profiles/desktop/hm.nix
+      ../../modules/gh/hm.nix
     ];
 
     sops = {
