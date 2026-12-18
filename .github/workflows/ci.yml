@@ -36,7 +36,7 @@ jobs:
           ref: ${{ inputs.ref }}
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
-      - name: Run unit, invariant, lint, script, and deploy checks
+      - name: Run unit, invariant, lint, and script checks
         run: |
           nix build --no-link -L \
             .#checks.x86_64-linux.lib-unit \
@@ -46,8 +46,7 @@ jobs:
             .#checks.x86_64-linux.jj-split-commit-selftest \
             .#checks.x86_64-linux.jj-ws-selftest \
             .#checks.x86_64-linux.script-lints \
-            .#checks.x86_64-linux.nix-lints \
-            .#checks.x86_64-linux.deploy-schema
+            .#checks.x86_64-linux.nix-lints
 
   servarr-vm:
     name: Servarr VM integration test
@@ -72,7 +71,7 @@ jobs:
             sudo mkdir -p /mnt/nix /nix
             sudo mount --bind /mnt/nix /nix
           fi
-          df -h / /nix
+          df -h / /nix 2>/dev/null || df -h /
       - name: Enable KVM for Nix sandbox
         run: |
           if [ -e /dev/kvm ]; then
@@ -108,7 +107,7 @@ jobs:
             sudo mkdir -p /mnt/nix /nix
             sudo mount --bind /mnt/nix /nix
           fi
-          df -h / /nix
+          df -h / /nix 2>/dev/null || df -h /
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
       - name: Build pkgs/*
@@ -133,7 +132,7 @@ jobs:
             cmd: nix build --no-link .#nixosConfigurations.naboo.config.system.build.toplevel
           - host: endor
             runner: ubuntu-24.04-arm
-            cmd: nix build --no-link .#nixosConfigurations.endor.config.system.build.toplevel
+            cmd: nix build --no-link .#nixosConfigurations.endor.config.system.build.toplevel .#checks.aarch64-linux.deploy-schema
           # Build dagobah and kamino with an empty pluginsSrc stub so runners never
           # pull proprietary Work repositories while still verifying the full Nix closure.
           - host: dagobah
@@ -172,7 +171,7 @@ jobs:
             sudo mkdir -p /mnt/nix /nix
             sudo mount --bind /mnt/nix /nix
           fi
-          df -h / /nix
+          df -h / /nix 2>/dev/null || df -h /
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
       - name: Build ${{ matrix.host }} system
