@@ -2,6 +2,7 @@
 
 ## Version Control
 - This is a colocated **Jujutsu (`jj`) + Git** repository. Prefer `jj` commands (`jj status`, `jj diff`, `jj commit`, `jj log`) over `git commit`.
+- Always commit atomically (one focused, self-contained change per commit).
 - Follow Conventional Commits (e.g. `fix(servarr): ...`, `feat(ssh): ...`, `test(ci): ...`).
 
 ## Testing Policy
