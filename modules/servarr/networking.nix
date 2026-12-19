@@ -94,7 +94,13 @@ in
           iifname "tailscale0" tcp dport ${toString containerPort} dnat to 10.100.0.2
         }
 
-
+        chain postrouting {
+          type nat hook postrouting priority srcnat;
+          # Masquerade Tailscale -> container traffic to 10.100.0.1 (br-media) so
+          # servarr sees RFC1918 LAN source traffic (allowed by Mullvad's LAN rule
+          # and routed back via eth0 instead of wg0-mullvad).
+          iifname "tailscale0" oifname "br-media" tcp dport ${toString containerPort} masquerade
+        }
       '';
     };
   };

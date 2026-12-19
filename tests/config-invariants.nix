@@ -67,6 +67,16 @@ let
         && lib.hasInfix ''iifname "docker0" accept'' naboo.networking.firewall.extraForwardRules;
       detail = naboo.networking.firewall.extraForwardRules;
     }
+    {
+      name = "naboo media-forward DNATs and masquerades tailscale0:8080 to br-media";
+      ok =
+        let
+          mf = naboo.networking.nftables.tables.media-forward.content;
+        in
+        lib.hasInfix ''iifname "tailscale0" tcp dport 8080 dnat to 10.100.0.2'' mf
+        && lib.hasInfix ''iifname "tailscale0" oifname "br-media" tcp dport 8080 masquerade'' mf;
+      detail = naboo.networking.nftables.tables.media-forward.content;
+    }
     # Servarr container VPN & killswitch invariants
     {
       name = "servarr container enables privateNetwork, tun, mullvad, and firewall";

@@ -280,6 +280,9 @@ pkgs.testers.runNixOSTest {
         printf '%s' '{client_priv}' > /tmp/wg-client.key
         wg set wg0-mullvad private-key /tmp/wg-client.key fwmark 0x6d6f6c65 peer '{router_pub}' endpoint 198.51.100.10:51820 allowed-ips 0.0.0.0/0
         ip link set wg0-mullvad up
+        # Mirror Mullvad's allow-LAN routing: RFC1918 local bridge throws to main,
+        # everything else (including Tailscale CGNAT 100.64.0.0/10) routes via wg0-mullvad.
+        ip route add throw 10.100.0.0/24 table 51820
         ip route add default dev wg0-mullvad table 51820
         ip rule add not fwmark 0x6d6f6c65 lookup 51820 priority 100
       "
@@ -288,6 +291,11 @@ pkgs.testers.runNixOSTest {
     # 4. Container reaches internet ONLY through wg0-mullvad (source IP is tunnel IP 10.64.0.2).
     via_eth = host.succeed("nixos-container run servarr -- curl -sS --max-time 5 http://203.0.113.10/").strip()
     assert via_eth == "10.64.0.2", f"expected traffic via wg0-mullvad (10.64.0.2) over eth1, got {via_eth!r}"
+
+    # 4b. Remote Tailscale WebUI access (:8080) MUST still work while wg0-mullvad is active
+    # (requires host postrouting masquerade so servarr sees RFC1918 10.100.0.1, not 100.64.0.10).
+    ts_webui_vpn = router.succeed("curl -sS --max-time 5 http://100.64.0.2:8080/").strip()
+    assert ts_webui_vpn == "webui-ok", f"expected Tailscale DNAT webui-ok with VPN up, got {ts_webui_vpn!r}"
 
     # 5. Failover test: bring down primary uplink (eth1) so host falls back to secondary uplink (eth2).
     host.succeed("ip link set eth1 down")
