@@ -40,7 +40,8 @@ and unplugging the USB. Then restore automatic mounting with
    `0700`, owned by root, and provision `wifi.env` with mode `0600`, owned by root.
    The existing decrypted `wifi/password` secret on naboo is already in the
    required environment-file format (`password=...`); copy it directly without
-   printing its contents. Never put this file in the repository or Nix store.
+   printing its contents, and append `iot_ssid=<iot-wifi-ssid>` for the primary
+   IoT Wi-Fi profile. Never put this file in the repository or Nix store.
 4. Unmount cleanly, insert the USB in the Pi, and power it on. The Pi's EEPROM
    must already support and enable USB boot; otherwise it needs a separate
    bootloader update. Remove other boot media to avoid booting the wrong system.

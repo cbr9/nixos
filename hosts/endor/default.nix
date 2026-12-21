@@ -22,7 +22,7 @@ in
       # Never put its contents into the repository or a Nix expression.
       environmentFiles = [ "/var/lib/endor/wifi.env" ];
       profiles = {
-        "iot" = {
+        iot = {
           connection = {
             id = "iot";
             type = "wifi";
@@ -31,7 +31,7 @@ in
             autoconnect-retries = 0;
           };
           wifi = {
-            ssid = "iot";
+            ssid = "$iot_ssid";
             mode = "infrastructure";
           };
           wifi-security = {
