@@ -14,7 +14,7 @@ Test as much as possible, and keep tests fast, deterministic, and offline so the
   - Runtime networking, firewall, container, or service interactions (e.g. `servarr` NAT/killswitch/WireGuard): add or extend NixOS VM tests (`pkgs.testers.runNixOSTest`) such as `tests/servarr-vm.nix`.
   - Standalone scripts (Python, shell, jj skills): add unit/self-tests and wire them into `tests/default.nix`.
 - **Keep `checks` offline and credential-free**:
-  - Do not make default flake checks depend on private work repositories. The work configuration lives in the private `andres.busto/nixos-work` repo, fetched by `lib/work-src.nix`, so `dagobah` and `kamino` can only be evaluated with SSH access to it and are not part of the offline checks.
+  - Do not make default flake checks depend on private work repositories. The work configuration lives in a private repo fetched by `lib/work-src.nix`, so `dagobah` and `kamino` can only be evaluated with SSH access to it and are not part of the offline checks.
   - Never commit plaintext secrets; encrypt secrets with `sops` into `secrets/*.yaml` and verify key presence via `config-invariants`.
 - **Format Nix files**: run `nix fmt` (checked by `nix-lints`, along with `deadnix`).
 - **Run relevant checks before committing**:
