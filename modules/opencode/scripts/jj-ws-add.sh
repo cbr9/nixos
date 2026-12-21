@@ -2,7 +2,7 @@
 # the opencode session that owns it in <workspace>/.jj/opencode-session.
 #
 # Usage: jj-ws-add <name> [jj workspace add args...]
-# Example: jj-ws-add fix-login-timeout -r main -m 'fix: login timeout'
+# Example: jj-ws-add fix-login -r main -m 'fix: login timeout'
 
 if [[ $# -lt 1 || $1 == -* ]]; then
   echo "usage: jj-ws-add <name> [jj workspace add args...]" >&2
@@ -40,7 +40,7 @@ grep -qxF '/.ws/' "$exclude" 2>/dev/null || printf '/.ws/\n' >>"$exclude"
 jj -R "$root" workspace add --name "$name" "$@" "$dest"
 
 # Submodules under vendor/ directories are not checked out by jj; link the
-# main checkout's copies (e.g. example-repo) instead of leaving them empty.
+# main checkout's copies instead of leaving them empty.
 if [[ -f "$main/.gitmodules" ]]; then
   while read -r path; do
     [[ $path == */vendor/* && -d "$main/$path" ]] || continue
