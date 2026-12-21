@@ -5,6 +5,7 @@
   ...
 }:
 let
+  work = "${import ../../lib/work-src.nix}";
   ocServer = config.programs.openchamber.opencodeServer;
   opencodeUrl = "http://${ocServer.host}:${toString ocServer.port}";
   opencodePasswordPath = config.sops.secrets."opencode/server-password".path;
@@ -76,7 +77,7 @@ let
 in
 {
   sops = {
-    defaultSopsFile = ../../secrets/work.yaml;
+    defaultSopsFile = "${work}/secrets/work.yaml";
     age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
     # Without systemd there is no $XDG_RUNTIME_DIR, so decrypt into the home directory.
     defaultSecretsMountPoint = "${config.home.homeDirectory}/.local/state/sops/secrets.d";
@@ -111,6 +112,6 @@ in
   '';
 
   imports = [
-    ../../profiles/work/hm.nix
+    (import "${work}/profiles/work/hm.nix")
   ];
 }

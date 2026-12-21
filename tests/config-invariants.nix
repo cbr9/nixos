@@ -7,24 +7,7 @@ let
   naboo = self.nixosConfigurations.naboo.config;
   endor = self.nixosConfigurations.endor.config;
 
-  # Evaluate work hosts offline by overriding my.work.pluginsSrc with an empty stub
-  # instead of running fetchGit against private work GitLab.
-  stubPluginsSrc = pkgs.emptyDirectory;
-  dagobah =
-    (self.darwinConfigurations.dagobah.extendModules {
-      modules = [
-        { home-manager.users.cabero.my.work.pluginsSrc = stubPluginsSrc; }
-      ];
-    }).config;
-  kamino =
-    (self.homeConfigurations.kamino.extendModules {
-      modules = [
-        { my.work.pluginsSrc = stubPluginsSrc; }
-      ];
-    }).config;
-
   nabooHm = naboo.home-manager.users.${naboo.my.user.name};
-  dagobahHm = dagobah.home-manager.users.${dagobah.my.user.name};
   servarr = naboo.containers.servarr.config;
 
   failedAssertions =
@@ -33,10 +16,7 @@ let
   allFailedAssertions =
     failedAssertions "naboo" naboo.assertions
     ++ failedAssertions "naboo-hm" nabooHm.assertions
-    ++ failedAssertions "endor" endor.assertions
-    ++ failedAssertions "dagobah" dagobah.assertions
-    ++ failedAssertions "dagobah-hm" dagobahHm.assertions
-    ++ failedAssertions "kamino" kamino.assertions;
+    ++ failedAssertions "endor" endor.assertions;
 
   # Pure Nix config invariants
   invariants = [
@@ -160,7 +140,7 @@ let
         && lib.hasInfix "ensure-wolf-steam-config" naboo.systemd.services.docker-wolf.preStart;
       detail = "docker-wolf preStart or tmpfiles missing WolfSteam NVMe library setup";
     }
-    # Persistent OpenCode & OpenChamber server invariants (naboo, dagobah, kamino)
+    # Persistent OpenCode & OpenChamber server invariants (naboo)
     {
       name = "naboo manages persistent opencode and openchamber systemd user services ordered after sops-nix";
       ok =
@@ -173,25 +153,6 @@ let
         && builtins.elem "default.target" nabooHm.systemd.user.services.openchamber.Install.WantedBy
         && builtins.hasAttr "opencode/server-password" nabooHm.sops.secrets;
       detail = "naboo systemd.user.services.{opencode,openchamber} or sops secret missing/misconfigured";
-    }
-    {
-      name = "dagobah manages persistent opencode launchd agent and sets OpenChamber env vars";
-      ok =
-        dagobahHm.launchd.agents.opencode.enable
-        && dagobah.launchd.user.envVariables.OPENCODE_HOST == "http://127.0.0.1:4096"
-        && dagobah.launchd.user.envVariables.OPENCODE_SKIP_START == "true"
-        && builtins.hasAttr "opencode/server-password" dagobahHm.sops.secrets;
-      detail = "dagobah launchd opencode agent, OpenChamber env vars, or sops secret misconfigured";
-    }
-    {
-      name = "kamino disables systemd opencode/openchamber service management";
-      ok =
-        kamino.programs.openchamber.opencodeServer.enable
-        && !kamino.programs.openchamber.opencodeServer.manageService
-        && !(builtins.hasAttr "opencode" kamino.systemd.user.services)
-        && !(builtins.hasAttr "openchamber" kamino.systemd.user.services)
-        && builtins.hasAttr "opencode/server-password" kamino.sops.secrets;
-      detail = "kamino should not define systemd.user.services.{opencode,openchamber} and should declare sops secret";
     }
   ];
 
@@ -208,25 +169,13 @@ let
 
   allSopsDeclarations =
     extractSopsSecrets "naboo-os" naboo.sops.defaultSopsFile naboo.sops.secrets
-    ++ extractSopsSecrets "naboo-hm" nabooHm.sops.defaultSopsFile nabooHm.sops.secrets
-    ++ extractSopsSecrets "dagobah-hm" dagobahHm.sops.defaultSopsFile dagobahHm.sops.secrets
-    ++ extractSopsSecrets "kamino-hm" kamino.sops.defaultSopsFile kamino.sops.secrets;
+    ++ extractSopsSecrets "naboo-hm" nabooHm.sops.defaultSopsFile nabooHm.sops.secrets;
 
   sshChecks = {
     naboo = {
       configText = nabooHm.home.file.".ssh/config".text;
       expectedLocalAgent = "/home/cabero/.1password/agent.sock";
       expectedIdentityFile = nabooHm.sops.secrets."ssh/github".path;
-    };
-    dagobah = {
-      configText = dagobahHm.home.file.".ssh/config".text;
-      expectedLocalAgent = "/Users/cabero/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock";
-      expectedIdentityFile = null;
-    };
-    kamino = {
-      configText = kamino.home.file.".ssh/config".text;
-      expectedLocalAgent = null;
-      expectedIdentityFile = null;
     };
   };
 

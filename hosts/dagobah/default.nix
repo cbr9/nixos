@@ -4,6 +4,7 @@
   ...
 }:
 let
+  work = "${import ../../lib/work-src.nix}";
   ocServer = config.home-manager.users.${config.my.user.name}.programs.openchamber.opencodeServer;
 in
 {
@@ -17,12 +18,12 @@ in
     ../../modules/1password
     ../../modules/fonts
     ../../modules/homebrew
-    ../../profiles/work/darwin.nix
+    (import "${work}/profiles/work/darwin.nix")
   ];
 
   home-manager.users.${config.my.user.name} = {
     imports = [
-      ../../profiles/work/desktop-hm.nix
+      (import "${work}/profiles/work/desktop-hm.nix")
       ../../profiles/desktop/hm.nix
     ];
 

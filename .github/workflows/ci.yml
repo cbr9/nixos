@@ -146,18 +146,6 @@ jobs:
           - host: endor
             runner: ubuntu-24.04-arm
             cmd: nix build --no-link .#nixosConfigurations.endor.config.system.build.toplevel .#checks.aarch64-linux.deploy-schema
-          # Build dagobah and kamino with an empty pluginsSrc stub so runners never
-          # pull proprietary Work repositories while still verifying the full Nix closure.
-          - host: dagobah
-            runner: macos-latest
-            cmd: >-
-              nix build --no-link --impure --expr
-              'let f = builtins.getFlake (toString ./.); pkgs = f.inputs.nixpkgs.legacyPackages.aarch64-darwin; in (f.darwinConfigurations.dagobah.extendModules { modules = [ { home-manager.users.cabero.my.work.pluginsSrc = pkgs.emptyDirectory; } ]; }).system'
-          - host: kamino
-            runner: ubuntu-latest
-            cmd: >-
-              nix build --no-link --impure --expr
-              'let f = builtins.getFlake (toString ./.); pkgs = f.inputs.nixpkgs.legacyPackages.x86_64-linux; in (f.homeConfigurations.kamino.extendModules { modules = [ { my.work.pluginsSrc = pkgs.emptyDirectory; } ]; }).activationPackage'
     steps:
       - uses: actions/checkout@v4
         with:
