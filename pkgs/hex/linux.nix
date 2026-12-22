@@ -9,11 +9,11 @@ let
     {
       "x86_64-linux" = {
         file = "linux-x64";
-        sha256 = "95f8b500691be908c9e501f2ba20cc875debd729abd9f74bab2aa457cb2cc7e5";
+        sha256 = "c954afdfa9cc596fe56c4b8cd4f7c48a72544ff62c453c1ab85669a2d8a5889e";
       };
       "aarch64-linux" = {
         file = "linux-arm64";
-        sha256 = "60733e20d879cfe44ada96ee476768c6061d27dc683183b7efb361104a32c792";
+        sha256 = "9fafffd0b1da47dcc01deed822cfe00ee8a965f15560e1e282091ac8fbdb6ff1";
       };
     }
     .${system};

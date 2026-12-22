@@ -5,7 +5,7 @@
 let
   asset = {
     file = "macos-arm64.zip";
-    sha256 = "dc6046879d69053b1766a3e4dd67eaa85726104b294eae6ef82be9555740a648";
+    sha256 = "5ff121c1438710d85830904ccf0c7100b607acbdca07272166e6235ff250e277";
   };
 in
 pkgs.stdenv.mkDerivation {
