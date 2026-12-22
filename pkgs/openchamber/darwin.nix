@@ -9,12 +9,12 @@ let
     if system == "aarch64-darwin" then
       {
         name = "OpenChamber-${version}-mac-arm64.zip";
-        sha256 = "a4adb451db0593e3a8315b400a4d1d042815b5ec7872c9124a770da211cf2232";
+        sha256 = "5b274afa086566c94e09fefd9f85a5875118777acbb596997cf596647a381930";
       }
     else
       {
         name = "OpenChamber-${version}-mac-x64.zip";
-        sha256 = "feb99fbe3a9cf467bdf0dd29dd6e9e83b6f42623acfa897701145c5c1fff4386";
+        sha256 = "a402be7b383927c6f8bb042698bb53951d6833591dc3a1ce595538bf198b9cb9";
       };
 in
 {
