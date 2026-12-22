@@ -6,24 +6,24 @@
 }:
 let
   system = stdenv.hostPlatform.system;
-  version = "2.6.4";
+  version = "2.6.7";
   asset =
     {
       "x86_64-linux" = {
         url = "https://github.com/anomalyco/opencode/releases/download/v${version}/opencode-linux-x64.tar.gz";
-        sha256 = "df2551f1e95cb7f2a2582643303693faf09d0cda16689d5f9f7b1ff380bdd170";
+        sha256 = "528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217";
       };
       "aarch64-linux" = {
         url = "https://github.com/anomalyco/opencode/releases/download/v${version}/opencode-linux-arm64.tar.gz";
-        sha256 = "14416c34a8b777a9f4f1631eb17b6c4d075c0c7b9a715d45eb7782217437af19";
+        sha256 = "0dfa90d9c80b232d017b6d14432306e47ed491eb9e99efdf2a8c2b4e261ee184";
       };
       "aarch64-darwin" = {
         url = "https://github.com/anomalyco/opencode/releases/download/v${version}/opencode-darwin-arm64.zip";
-        sha256 = "48cf893a28a3df18c03a541a2174dfe35fd0cdb316ceb841544500bcfaafc197";
+        sha256 = "d9e33dc8611784f98bfdf290a43fa3cd08c6c3da81e241bea583fe09c728ce51";
       };
       "x86_64-darwin" = {
         url = "https://github.com/anomalyco/opencode/releases/download/v${version}/opencode-darwin-x64.zip";
-        sha256 = "f96d1a9c8db1c083edcff77414a8ff401449d66f388a817d3492eca99da63a18";
+        sha256 = "b13e35a091aa5660a878ec47f572665c954259de610bdcbbe8377f2a6ee9350c";
       };
     }
     .${system} or null;
