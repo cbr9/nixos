@@ -11,12 +11,12 @@ let
     if isX86 then
       {
         name = "OpenChamber-${version}-linux-amd64.deb";
-        sha256 = "ca94efe729000458293dfba19a2cb96e2e3f920a74c9c84b912a2f2e7af808f0";
+        sha256 = "c8ccb681f4e1fa43eb616adbf4477824140c15d09cf6e7b1053cae69a95049a5";
       }
     else
       {
         name = "OpenChamber-${version}-linux-arm64.deb";
-        sha256 = "c23f2cc304142dc06406f76abef9644d8c13140360e99728ffc4228acd5b4edc";
+        sha256 = "273d27c3794c6ae1a4e8828b85f1a87774984e7e0c1a04bf8402c54e52c5452a";
       };
 in
 {
